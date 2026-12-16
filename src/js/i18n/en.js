@@ -164,4 +164,9 @@ I18N.en = {
   'data.err.invalid': 'Invalid file or code. Nothing was changed.', 'data.err.newer': 'This backup is from a newer app version. Update the app first.',
   'data.erase': 'Erase everything', 'data.erase.text': 'Erases players, tasks, stars, pets and settings on this device.', 'data.erase.q': 'Erase all data?',
   'data.erase.type': 'This cannot be undone. Type {word} to confirm.', 'data.erase.word': 'DELETE', 'data.erase.mismatch': 'Type the word exactly.', 'data.erased': 'All data was erased.',
+  'prefs.lang': 'Language', 'prefs.full': 'Full screen', 'prefs.full.on': 'Enter full screen', 'prefs.full.off': 'Exit full screen', 'prefs.full.na': 'unavailable',
+  'prefs.full.fail': 'The browser did not allow full screen.',
+  'credits.title': 'Credits', 'credits.art': 'Pixel art (characters, pets, items, boxes)', 'credits.original': 'Made for this app',
+  'credits.font': 'Title font', 'credits.privacy': 'No accounts, no internet, no ads: data stays only on this device.',
+  'credits.free': 'No purchases, paid currency or ads, in any version.',
 };

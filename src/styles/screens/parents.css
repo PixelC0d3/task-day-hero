@@ -54,3 +54,5 @@
 .field.code{font:12px/1.4 ui-monospace,monospace;word-break:break-all;resize:vertical}
 .filebtn{cursor:pointer}
 .pcardp.danger{border-color:#F0B4AE}
+.credit{display:flex;flex-direction:column;gap:2px;background:#fff;border:2px solid var(--pline);border-radius:14px;padding:10px 12px}
+.credit small{color:var(--muted);font-weight:600}

@@ -34,3 +34,9 @@ const RULES = {
   rewardTextMax: 60,
   potGoals: [300, 500, 800, 1200], // RF-V1-02
 };
+
+/* Credits (RF-AJU-02). Add a line here when a third-party asset is used. */
+const CREDITS = [
+  { what: 'credits.art', who: 'Task Day Hero', license: 'credits.original' },
+  { what: 'credits.font', who: 'Pixel-boy & AAA — Ninja Adventure Asset Pack', license: 'CC0', url: 'https://pixel-boy.itch.io/ninja-adventure-asset-pack' },
+];

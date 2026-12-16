@@ -164,4 +164,9 @@ I18N['pt-BR'] = {
   'data.err.invalid': 'Arquivo ou código inválido. Nada foi alterado.', 'data.err.newer': 'Este backup é de uma versão mais nova do app. Atualize o app primeiro.',
   'data.erase': 'Apagar tudo', 'data.erase.text': 'Apaga jogadores, tarefas, estrelas, pets e configurações deste aparelho.', 'data.erase.q': 'Apagar todos os dados?',
   'data.erase.type': 'Isso não pode ser desfeito. Digite {word} para confirmar.', 'data.erase.word': 'APAGAR', 'data.erase.mismatch': 'Digite a palavra exatamente.', 'data.erased': 'Todos os dados foram apagados.',
+  'prefs.lang': 'Idioma', 'prefs.full': 'Tela cheia', 'prefs.full.on': 'Entrar em tela cheia', 'prefs.full.off': 'Sair da tela cheia', 'prefs.full.na': 'indisponível',
+  'prefs.full.fail': 'O navegador não permitiu a tela cheia.',
+  'credits.title': 'Créditos', 'credits.art': 'Pixel art (personagens, pets, itens, caixas)', 'credits.original': 'Feita para este app',
+  'credits.font': 'Fonte dos títulos', 'credits.privacy': 'Sem contas, sem internet, sem anúncios: os dados ficam só neste aparelho.',
+  'credits.free': 'Nenhuma compra, moeda paga ou anúncio, em nenhuma versão.',
 };
