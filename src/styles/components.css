@@ -147,3 +147,17 @@
 @media (min-width:760px){.petstage{--ps:8}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 button.chip{min-height:40px;border:2px solid #E5D5BF;padding:4px 12px;font-size:13.5px}
+/* pet care (T18) and missing pet (RF-PET-08) */
+.care .btn small{opacity:.8;margin-left:4px}
+.treats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.treat{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 10px;font:inherit;font-weight:800;text-align:left;min-height:56px}
+.treat small{display:block;color:var(--muted);font-weight:700}
+.petstage{position:relative}
+.petstage .loveheart{position:absolute;left:55%;top:10%;animation:heart 1.3s ease-out both;pointer-events:none}
+.petstage.love .fig{animation:jump .8s ease-in-out}
+.sad{filter:saturate(.45) brightness(.95);animation:none}
+.petwrap.missing{position:relative}
+.miss-bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid var(--line);border-radius:12px;padding:3px 8px;font-size:12px;font-weight:800;line-height:1.2;margin-bottom:4px}
+.miss-bubble::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
+.confetti{position:absolute;inset:0;background:radial-gradient(circle,#F2C14E 2px,transparent 3px) 0 0/22px 26px,radial-gradient(circle,#E0457B 2px,transparent 3px) 11px 9px/26px 22px,radial-gradient(circle,#23877A 2px,transparent 3px) 5px 15px/30px 30px;animation:fall 1.6s linear infinite;pointer-events:none;opacity:.8}
+@keyframes fall{from{background-position:0 -30px,11px -21px,5px -15px}to{background-position:0 30px,11px 31px,5px 45px}}

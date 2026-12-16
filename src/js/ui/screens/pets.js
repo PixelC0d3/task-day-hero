@@ -50,3 +50,39 @@ SCREENS.pet = {
 ACTIONS['pet-adopt'] = d => {
   if (Engine.setActivePet(currentProfile(), d.pet)) { commit(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
 };
+
+/* RF-PET-06 / RF-ITM-05: cuddle (once a day) and treats, on the pet page. */
+function petCareHtml(P, petId) {
+  const can = Engine.canCuddle(P, petId);
+  const treats = ITEMS.filter(it => it.type === 'treat' && Engine.owns(P, it.id));
+  return '<div class="care"><button class="btn ' + (can ? 'gold' : '') + '" data-act="pet-cuddle" data-pet="' + petId + '"' + (can ? '' : ' disabled') + '>' +
+    (can ? '🤗 ' + t('pets.cuddle') + ' <small>+' + FRIENDSHIP.perPet + '</small>' : '✓ ' + t('pets.cuddled')) + '</button>' +
+    '<p class="lbl mt">' + t('bag.tab.treat') + '</p>' + (treats.length ? '<div class="treats">' + treats.map(it => '<button class="treat" data-act="pet-treat" data-pet="' + petId + '" data-i="' + it.id + '">' +
+      itemIcon(it.id, 3) + '<span>' + t('item.' + it.id) + '<small>×' + P.inventory[it.id] + ' · +' + it.friendship + '</small></span></button>').join('') + '</div>' :
+      '<p class="sub">' + t('pets.noTreats') + '</p>') + '</div>';
+}
+function petLove() {
+  const st = $('.petstage');
+  if (!st) return;
+  st.insertAdjacentHTML('beforeend', '<i class="loveheart" aria-hidden="true">' + sprite('heart', 3) + '</i>');
+  st.classList.remove('love'); void st.offsetWidth; st.classList.add('love');
+}
+function afterCare(added, petId) {
+  const P = currentProfile();
+  commit();
+  petLove();
+  toast(added > 0 ? t('pets.friend.plus', { n: added, Pet: petWithArticle(petId, true) }) : t('pets.friend.max'));
+  startCelebrations(P);
+}
+ACTIONS['pet-cuddle'] = d => { const n = Engine.cuddle(S, currentProfile(), d.pet); if (n) afterCare(n, d.pet); };
+ACTIONS['pet-treat'] = d => {
+  const n = Engine.giveTreat(S, currentProfile(), d.pet, d.i);
+  if (n === null) return;
+  closeModal();
+  if (ui.screen !== 'pet' || ui.params.id !== d.pet) go('pet', { id: d.pet });
+  afterCare(n, d.pet);
+};
+/* From the backpack: give the treat to the companion. */
+function treatButton(P, it) {
+  return Engine.owns(P, it.id) ? '<button class="btn gold" data-act="pet-treat" data-pet="' + P.activePet + '" data-i="' + it.id + '" autofocus>' + t('pets.give', { Pet: petWithArticle(P.activePet, false) }) + '</button>' : '';
+}

@@ -189,4 +189,8 @@ I18N.en = {
   'rewards.empty': 'No vouchers yet. Without them, milestone boxes come without a voucher.', 'rewards.placeholder': 'E.g.: pick tonight’s movie', 'rewards.add': 'Add',
   'rewards.idea.1': 'Pick tonight’s movie', 'rewards.idea.2': 'Special dessert', 'rewards.idea.3': '15 more minutes of play', 'rewards.idea.4': 'A walk in the park',
   'rewards.earned': 'Vouchers earned',
+  'pets.cuddle': 'Cuddle', 'pets.cuddled': 'Today’s cuddle done', 'pets.noTreats': 'No treats. They come in boxes!', 'pets.give': 'Give to {Pet}',
+  'pets.friend.plus': '+{n} friendship with {Pet}!', 'pets.missing.bubble': '{Pet} misses you!',
+  'celeb.level': 'Friendship level {n}!', 'celeb.level.text': '{Pet} likes you more and more!', 'celeb.exclusive': 'A special gift!',
+  'celeb.exclusive.text': '{Pet} really trusts you and gave you an accessory of its own.', 'celeb.party': 'Party time!', 'celeb.party.text': '{Pet} missed you and is so happy now!',
 };

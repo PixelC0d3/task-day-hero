@@ -189,4 +189,8 @@ I18N['pt-BR'] = {
   'rewards.empty': 'Nenhum vale ainda. Sem vales, as caixas dos marcos vêm sem vale.', 'rewards.placeholder': 'Ex.: escolher o filme da noite', 'rewards.add': 'Adicionar',
   'rewards.idea.1': 'Escolher o filme da noite', 'rewards.idea.2': 'Sobremesa especial', 'rewards.idea.3': '15 min a mais de brincadeira', 'rewards.idea.4': 'Passeio no parque',
   'rewards.earned': 'Vales ganhos',
+  'pets.cuddle': 'Fazer carinho', 'pets.cuddled': 'Carinho de hoje feito', 'pets.noTreats': 'Sem petiscos. Eles saem nas caixas!', 'pets.give': 'Dar para {Pet}',
+  'pets.friend.plus': '+{n} de amizade com {Pet}!', 'pets.missing.bubble': '{Pet} está com saudade!',
+  'celeb.level': 'Amizade nível {n}!', 'celeb.level.text': '{Pet} está cada vez mais amig{o|a} de você!', 'celeb.exclusive': 'Presente especial!',
+  'celeb.exclusive.text': '{Pet} confia em você de verdade e deu um acessório só dele(a).', 'celeb.party': 'Que festa!', 'celeb.party.text': '{Pet} estava com saudade e ficou muito feliz!',
 };

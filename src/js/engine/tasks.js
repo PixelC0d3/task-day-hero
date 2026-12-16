@@ -78,12 +78,14 @@ Engine.approve = (S, e) => {
   e.note = null;
   e.pet = P.activePet;
   P.stats.tasksApproved++;
+  const missed = Engine.isMissing(S, P);
   P.lastApprovedDate = Dates.today();
   // RF-APR-03, in this order: the task card, stars, friendship, then the day goal (bonus, box) and unlocks
   const card = Engine.celebrate(P, { type: 'task', date: e.date, task: e.task, title: e.title, icon: e.icon, stars: 0, pet: e.pet, praise: pick(PRAISES) });
   e.stars = card.stars = Engine.credit(S, P, Engine.taskStars(S, e.base), 'task', e.task);
   Engine.addFriendship(S, P, e.pet, FRIENDSHIP.perTask);
   if (e.onTime && e.required && Engine.dayInfo(S, P, e.date).complete) Engine.completeDay(S, P, e.date);
+  if (missed) Engine.celebrate(P, { type: 'party', pet: e.pet }); // RF-PET-08: the missing goes away with a party
   return e;
 };
 /** "Done!": once per task per day per profile; a trusted task is approved right away. */

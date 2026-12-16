@@ -471,3 +471,39 @@ test('RF-PAI-03 / RF-ITM-06: multiplier only for future credits; rewards list an
   assert.equal(T.Engine.useVoucher(S, P.id, v.id), false);
   assert.ok(P.vouchers[0].usedAt);
 });
+
+test('RF-PET-06/07 / RF-ITM-05: cuddle once a day, treats, levels and the exclusive at level 5', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  assert.equal(T.Engine.cuddle(S, P, 'capi'), 1);
+  assert.equal(T.Engine.cuddle(S, P, 'capi'), 0, 'once a day per pet');
+  assert.equal(T.Engine.cuddle(S, P, 'caramelo'), 1, 'each pet has its own');
+  assert.equal(T.Engine.cuddle(S, P, 'pintada'), 0, 'locked pet');
+  P.inventory.special_treat = 6; P.inventory.bone_treat = 1;
+  assert.equal(T.Engine.giveTreat(S, P, 'capi', 'bone_treat'), 5);
+  assert.equal(T.Engine.owns(P, 'bone_treat'), false, 'consumed');
+  assert.equal(T.Engine.giveTreat(S, P, 'capi', 'bone_treat'), null);
+  for (let i = 0; i < 6; i++) T.Engine.giveTreat(S, P, 'capi', 'special_treat');
+  assert.equal(P.pets.capi.friendship, 96);
+  assert.equal(P.inventory.special_treat, undefined);
+  assert.equal(P.inventory.capi_kerchief, 1, 'exclusive at level 5');
+  assert.equal(P.pets.capi.exclusiveGiven, true);
+  const cs = T.Engine.takeCelebrations(P);
+  assert.deepEqual(plain(cs.filter(c => c.type === 'level').map(c => c.level)), [2, 3, 4, 5]);
+  assert.equal(cs.filter(c => c.type === 'exclusive').length, 1);
+  P.inventory.special_treat = 2;
+  T.Engine.giveTreat(S, P, 'capi', 'special_treat'); T.Engine.giveTreat(S, P, 'capi', 'special_treat');
+  assert.equal(P.pets.capi.friendship, 100, 'max 100');
+  assert.equal(P.inventory.capi_kerchief, 1, 'given only once');
+});
+
+test('RF-PET-08: missing after 3 days without approval; the next approval throws a party', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 1 });
+  assert.equal(T.Engine.isMissing(S, P), false);
+  T.at('2026-12-19T10:00');
+  assert.equal(T.Engine.isMissing(S, P), true);
+  T.Engine.approve(S, markAll(T, S, P)[0]);
+  assert.equal(T.Engine.isMissing(S, P), false);
+  assert.ok(T.Engine.takeCelebrations(P).some(c => c.type === 'party'));
+});

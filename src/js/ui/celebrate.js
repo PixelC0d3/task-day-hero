@@ -21,6 +21,14 @@ function showCelebration() {
   if (b) b.focus();
 }
 ACTIONS['celeb-next'] = () => { if (ui.celeb) { ui.celeb.queue.shift(); showCelebration(); } };
+/* Exclusive accessory: equip it on its pet, and make that pet the companion. */
+ACTIONS['celeb-equip'] = d => {
+  const P = currentProfile();
+  Engine.setActivePet(P, d.pet);
+  Engine.equip(P, d.i);
+  save();
+  ACTIONS['celeb-next']();
+};
 ACTIONS['celeb-adopt'] = d => {
   if (Engine.setActivePet(currentProfile(), d.pet)) { save(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
   ACTIONS['celeb-next']();
@@ -44,6 +52,15 @@ const CELEBRATIONS = {
     '<p class="b big">' + t('celeb.box', { box: t('tier.' + c.tier) }) + '</p><div class="row ctr gap">' +
     (typeof openBoxFromCelebration === 'function' ? '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button>' :
       '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>') + '</div>',
+  level: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.level', { n: c.level }) + '</h2>' + celebStage(P, c.pet) +
+    '<p class="b big">' + t('celeb.level.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><p>' + hearts(FRIENDSHIP.levels[c.level - 1]) + '</p>' +
+    '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
+  exclusive: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.exclusive') + '</h2><div class="celeb-stage item">' + petFigure(c.pet, c.item, 7, 'jump') + '</div>' +
+    '<p class="pf t-m">' + t('item.' + c.item) + '</p><p>' + rarityChip('exclusive') + '</p><p class="b">' + t('celeb.exclusive.text', { Pet: petWithArticle(c.pet, true) }) + '</p>' +
+    '<div class="row ctr gap"><button class="btn gold" data-act="celeb-equip" data-i="' + c.item + '" data-pet="' + c.pet + '" autofocus>' + t('box.use') + '</button>' +
+    '<button class="btn ghost" data-act="celeb-next">' + t('box.keep') + '</button></div>',
+  party: (P, c) => '<h2 class="pf t-l" id="celeb-t">🎉 ' + t('celeb.party') + '</h2>' + celebStage(P, c.pet, '<i class="confetti" aria-hidden="true"></i>') +
+    '<p class="b big">' + t('celeb.party.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
   pet: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.pet') + '</h2><div class="celeb-stage reveal">' + petFigure(c.pet, null, 8, 'jump') + '</div>' +
     '<p class="pf t-m">' + t('pet.' + c.pet) + '</p><p class="sub">' + t('species.' + c.pet) + '</p>' +
     '<p class="fact"><b>' + t('celeb.fact') + '</b> ' + t('fact.' + c.pet) + '</p><div class="row ctr gap">' +

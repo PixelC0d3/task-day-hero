@@ -79,9 +79,36 @@ Engine.addFriendship = (S, P, petId, n) => {
   if (!ps || n <= 0) return 0;
   const before = ps.friendship;
   ps.friendship = Math.min(FRIENDSHIP.max, before + n);
-  if (Engine.onFriendship) Engine.onFriendship(S, P, petId, before, ps.friendship);
+  const lvBefore = Engine.friendLevel(before);
+  const lv = Engine.friendLevel(ps.friendship);
+  if (lv > lvBefore) Engine.celebrate(P, { type: 'level', pet: petId, level: lv });
+  // RF-PET-07: the pet's exclusive accessory when friendship reaches level 5
+  if (lv >= FRIENDSHIP.levels.length && !ps.exclusiveGiven && PET[petId].exclusive) {
+    const item = PET[petId].exclusive;
+    ps.exclusiveGiven = true;
+    P.inventory[item] = (P.inventory[item] || 0) + 1;
+    P.collected[item] = true;
+    Engine.celebrate(P, { type: 'exclusive', pet: petId, item });
+  }
   return ps.friendship - before;
 };
+/* RF-PET-06: one cuddle a day per pet (+1). RF-ITM-05: treats are consumables (+5 or +15). */
+Engine.canCuddle = (P, petId) => !!P.pets[petId] && P.petCare[petId] !== Dates.today();
+Engine.cuddle = (S, P, petId) => {
+  if (!Engine.canCuddle(P, petId)) return 0;
+  P.petCare[petId] = Dates.today();
+  P.lastPetCareDate = Dates.today();
+  return Engine.addFriendship(S, P, petId, FRIENDSHIP.perPet) || -1; // -1: cuddled, friendship already at max
+};
+Engine.giveTreat = (S, P, petId, itemId) => {
+  const it = ITEM[itemId];
+  if (!it || it.type !== 'treat' || !P.pets[petId] || !Engine.owns(P, itemId)) return null;
+  P.inventory[itemId]--;
+  if (!P.inventory[itemId]) delete P.inventory[itemId];
+  return Engine.addFriendship(S, P, petId, it.friendship);
+};
+/** RF-PET-08: the companion misses the kid after 3 days in a row without an approved task (visual only). */
+Engine.isMissing = (S, P) => !!P.lastApprovedDate && Dates.diff(P.lastApprovedDate, Dates.today()) >= RULES.missingDays;
 
 /* ---------- the day goal (RF-SEQ-02, RF-CX-01, RN-19) ---------- */
 Engine.clockBehind = S => !!S.lastSeenDate && Dates.today() < S.lastSeenDate;

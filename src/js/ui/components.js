@@ -42,7 +42,8 @@ function houseScene(P, opts) {
   const bg = P.equipped && P.equipped.background && ITEM[P.equipped.background];
   return '<div class="scene bg-' + (bg ? bg.scene : 'house') + ' ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' +
     '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
-    '<span class="petwrap" id="petwrap">' + petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', 'hop') + '</span></div></div>';
+    '<span class="petwrap' + (opts.missing ? ' missing' : '') + '" id="petwrap">' + (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble', { Pet: petWithArticle(P.activePet, true), _g: PET[P.activePet].gender === 'f' ? 'f' : 'm' }) + '</span>' : '') +
+    petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', opts.missing ? 'sad' : 'hop') + '</span></div></div>';
 }
 
 /* ---------- PIN keypad (used by the first-use setup and by T19) ---------- */
