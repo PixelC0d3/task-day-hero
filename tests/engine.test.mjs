@@ -52,3 +52,31 @@ test('RNF-10: erro de espaço marca aviso para os pais', () => {
   assert.equal(T.Store.save(S), false);
   assert.equal(S.storageError, true);
 });
+
+test('RF-PER-03: validação do nome', () => {
+  const T = loadEngine();
+  const S = T.newState();
+  const v = n => T.Engine.validateName(S, n);
+  assert.equal(v('').code, 'empty');
+  assert.equal(v('   ').code, 'empty');
+  assert.equal(v('Maria Eduarda Souza').code, 'long');
+  assert.equal(v('Ana3').code, 'chars');
+  assert.equal(v('Ana!').code, 'chars');
+  assert.equal(v('João').ok, true);
+  assert.equal(v('  Lívia   Sá ').value, 'Lívia Sá');
+  T.Engine.createProfile(S, { name: 'Ana', gender: 'F', avatar: 'menina_1', pet: 'capi' });
+  assert.equal(v('ana').dup, true);
+  assert.equal(v('ana').ok, true, 'nome repetido é permitido com aviso');
+});
+
+test('RF-PER-02 / RN-21: cria perfil com 3 pets iniciais e no máximo 6 perfis', () => {
+  const T = loadEngine();
+  const S = T.newState();
+  const P = T.Engine.createProfile(S, { name: 'Bia', gender: 'F', avatar: 'menina_2', pet: 'mingau' });
+  assert.equal(P.activePet, 'mingau');
+  assert.deepEqual(Object.keys(P.pets).sort(), ['capi', 'caramelo', 'mingau']);
+  assert.equal(P.starsTotal, 0);
+  for (let i = 0; i < 5; i++) T.Engine.createProfile(S, { name: 'Kid', gender: 'M', avatar: 'menino_1', pet: 'capi' });
+  assert.equal(S.profiles.length, 6);
+  assert.throws(() => T.Engine.createProfile(S, { name: 'Sete', gender: 'M', avatar: 'menino_1', pet: 'capi' }));
+});
