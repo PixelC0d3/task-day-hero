@@ -17,7 +17,7 @@ function taskRow(P, tk, today) {
   if (state === 'approved') action = '<span class="st">✓ ' + t('home.approved') + '</span>';
   else if (state === 'waiting') action = '<span class="st waiting">⏳ ' + t('home.waiting') + '</span><button class="btn sm" data-act="undo" data-t="' + tk.id + '">↩ ' + t('home.undo') + '</button>';
   else action = '<button class="btn sm teal" data-act="done" data-t="' + tk.id + '">✋ ' + t('home.done') + '</button>';
-  const note = state === 'retry' && entry.note ? '<span class="note">💬 ' + esc(entry.note) + '</span>' : '';
+  const note = state === 'retry' ? '<span class="note">↺ ' + t('home.retry') + (entry.note ? ' · 💬 ' + esc(entry.note) : '') + '</span>' : '';
   return '<div class="task ' + state + '"><span class="ico" aria-hidden="true">' + esc(tk.icon) + '</span><span class="nm">' + esc(tk.title) +
     (tk.required ? '' : '<small>' + t('home.extra') + '</small>') + note + '</span><span class="act">' + stars + action + '</span></div>';
 }

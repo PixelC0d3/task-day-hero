@@ -174,4 +174,7 @@ I18N['pt-BR'] = {
   'dev.box': 'Ganhar caixa', 'dev.reset': 'Zerar perfil', 'dev.rarity': 'Forçar raridade da próxima caixa', 'dev.off': 'Sair do modo teste',
   'dev.reset.q': 'Zerar todo o progresso de {name}?', 'dev.done.day': 'Agora é {day}.', 'dev.done.miss': 'Hoje ficou para trás sem a meta.',
   'dev.done.reset': 'Perfil zerado.', 'dev.done.off': 'Modo teste desligado. Data real de volta.',
+  'retry.note': 'Recado para {name} (opcional)', 'retry.placeholder': 'Ex.: faltou guardar as meias', 'retry.send': 'Devolver',
+  'retry.chip.1': 'Quase lá!', 'retry.chip.2': 'Faltou caprichar um pouquinho.', 'retry.chip.3': 'Dá uma olhada de novo? 😉', 'retry.chip.4': 'Vem que eu te mostro!',
+  'home.retry': 'Tenta de novo',
 };

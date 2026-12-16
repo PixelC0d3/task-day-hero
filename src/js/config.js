@@ -31,7 +31,7 @@ const RULES = {
   backupReminderDays: 7,   // RF-DAD-04
   multipliers: [0.5, 0.75, 1, 1.5, 2], // RF-PAI-03
   groupCelebrationsAbove: 3, // RF-APR-03
-  rewardTextMax: 60,
+  rewardTextMax: 60, retryNoteMax: 60,
   potGoals: [300, 500, 800, 1200], // RF-V1-02
 };
 

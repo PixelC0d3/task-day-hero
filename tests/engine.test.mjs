@@ -420,3 +420,14 @@ test('UC-07 / RF-DAD-02/03: backup file and code reimport without differences; i
   }
   assert.equal(T.Backup.parse(JSON.stringify({ version: 99, profiles: [], tasks: [] })).error, 'newer');
 });
+
+test('RF-TAR-07: the "try again" message stays until the kid marks it again', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 0, { tasks: 1 });
+  const e = T.Engine.markDone(S, P, S.tasks[0].id);
+  T.Engine.retry(S, e, '  faltou   a meia  ' + 'x'.repeat(80));
+  assert.equal(e.note.length, 60);
+  assert.ok(e.note.startsWith('faltou a meia'));
+  T.Engine.markDone(S, P, S.tasks[0].id);
+  assert.equal(e.note, null);
+});

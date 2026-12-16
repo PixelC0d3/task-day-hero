@@ -145,3 +145,5 @@
 .hearts i{font-style:normal;color:#D9DEE3}
 .petstage{--ps:6;display:flex;justify-content:center;padding:10px 0;min-height:140px}
 @media (min-width:760px){.petstage{--ps:8}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip{min-height:40px;border:2px solid #E5D5BF;padding:4px 12px;font-size:13.5px}

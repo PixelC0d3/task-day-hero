@@ -150,7 +150,7 @@ Engine.queue = S => S.profiles.map(P => ({ profile: P, entries: S.log.filter(e =
 Engine.retry = (S, e, note) => {
   if (!e || e.status !== 'done') return false;
   e.status = 'retry';
-  e.note = note ? String(note).slice(0, RULES.retryNoteMax || 60) : null;
+  e.note = note ? String(note).replace(/\s+/g, ' ').trim().slice(0, RULES.retryNoteMax) || null : null;
   e.retryAt = Dates.stamp();
   return true;
 };

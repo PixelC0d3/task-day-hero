@@ -52,9 +52,24 @@ ACTIONS['apr-all'] = d => {
   commit();
   if (last) afterApproval(last[0], before.get(last[0].id), last[1]);
 };
+/* RF-TAR-07: "try again" with an optional message the kid sees on the task until marking it again. */
+const RETRY_CHIPS = ['retry.chip.1', 'retry.chip.2', 'retry.chip.3', 'retry.chip.4'];
 ACTIONS['apr-retry'] = d => {
   const e = findEntry(d.k);
-  if (e && Engine.retry(S, e)) { commit(); toast(t('approve.retried')); }
+  if (!e) return;
+  const P = Engine.profile(S, e.profile);
+  openModal('<h2 class="pf t-m">↺ ' + t('approve.retry') + '</h2><p class="b mt">' + esc(e.icon) + ' ' + esc(e.title) + '</p>' +
+    '<label class="lbl mt" for="retry-note">' + t('retry.note', { name: esc(P.name) }) + '</label>' +
+    '<input class="field" id="retry-note" maxlength="' + RULES.retryNoteMax + '" autocomplete="off" placeholder="' + t('retry.placeholder') + '">' +
+    '<div class="chips mt">' + RETRY_CHIPS.map(k => '<button class="chip" data-act="retry-chip" data-v="' + esc(t(k)) + '">' + t(k) + '</button>').join('') + '</div>' +
+    '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn navy" data-act="retry-send" data-k="' + esc(d.k) + '">' + t('retry.send') + '</button></div>');
+};
+ACTIONS['retry-chip'] = d => { const f = $('#retry-note'); f.value = d.v; f.focus(); };
+ACTIONS['retry-send'] = d => {
+  const e = findEntry(d.k);
+  const note = $('#retry-note').value;
+  closeModal();
+  if (e && Engine.retry(S, e, note)) { commit(); toast(t('approve.retried')); }
 };
 ACTIONS['go-approve'] = () => go('approve');
 /* The lock opens straight on the queue when there is something to approve. */

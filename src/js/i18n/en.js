@@ -174,4 +174,7 @@ I18N.en = {
   'dev.box': 'Get a box', 'dev.reset': 'Reset profile', 'dev.rarity': 'Force the rarity of the next box', 'dev.off': 'Leave test mode',
   'dev.reset.q': 'Reset all of {name}’s progress?', 'dev.done.day': 'It is now {day}.', 'dev.done.miss': 'Today was left behind without the goal.',
   'dev.done.reset': 'Profile reset.', 'dev.done.off': 'Test mode off. Real date is back.',
+  'retry.note': 'Message for {name} (optional)', 'retry.placeholder': 'E.g.: the socks are still on the floor', 'retry.send': 'Send back',
+  'retry.chip.1': 'Almost there!', 'retry.chip.2': 'Needs a little more care.', 'retry.chip.3': 'Take another look? 😉', 'retry.chip.4': 'Come, I’ll show you!',
+  'home.retry': 'Try again',
 };
