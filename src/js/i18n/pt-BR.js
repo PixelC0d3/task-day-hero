@@ -130,4 +130,10 @@ I18N['pt-BR'] = {
   'box.next': 'Abrir a próxima ({n})', 'box.used': '{item} equipado!', 'box.range': 'Mais {a} a {b} estrelas em toda caixa.',
   'box.odds.saved': 'Sua caixa guardada', 'box.odds.next': 'Sua próxima caixa', 'box.odds.level': 'Próximo nível: {box} (sequência {n})',
   'box.odds.days': 'Faltam {n} dias de sequência', 'box.odds.days.one': 'Falta 1 dia de sequência', 'box.odds.dup': 'Se sair um item que você já tem, ele vira estrelas.',
+  'bag.tab.acc': 'Acessórios', 'bag.tab.bg': 'Fundos', 'bag.tab.treat': 'Petiscos', 'bag.tab.sticker': 'Figurinhas', 'bag.tab.voucher': 'Vales',
+  'bag.count': '{a} de {b}', 'bag.unknown': 'Ainda não encontrado', 'bag.equip': 'Equipar', 'bag.remove': 'Tirar', 'bag.onlyFor': 'Só serve para {Pet}.',
+  'bag.treat': 'Você tem {n}. Cada um dá +{f} de amizade.', 'bag.voucher.ok': 'Ganho em {day} · peça para os pais', 'bag.voucher.used': 'Usado · ganho em {day}',
+  'bag.voucher.empty': 'Os vales aparecem nas caixas dos dias 7, 14, 21 e 30 da sequência.',
+  'pets.count': '{a} de {b}', 'pets.missing': 'Faltam {n} ⭐', 'pets.stars.ok': 'Estrelas suficientes', 'pets.legendary': 'Recorde de {n} dias (o seu: {best})',
+  'pets.companion': 'Companheiro', 'pets.level': 'Nível {n}', 'pets.friendship': 'Amizade', 'pets.friend.next': 'Mais {n} para o próximo nível', 'pets.friend.max': 'Amizade máxima!',
 };

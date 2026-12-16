@@ -137,6 +137,7 @@ Engine.tick = S => {
       Engine.finalizeDay(S, P, d);
     }
     Engine.recompute(P);
+    Engine.checkPets(S, P); // e.g. after importing a backup or a migration
   }
   return true;
 };

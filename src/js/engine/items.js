@@ -22,6 +22,7 @@ Engine.openBox = (S, P) => {
   if (pool.length) {
     res.item = pick(pool).id;
     P.inventory[res.item] = (P.inventory[res.item] || 0) + 1;
+    P.collected[res.item] = true;
   } else {
     res.duplicate = true;
     res.item = pick(Engine.boxItems().filter(it => it.rarity === res.rarity)).id;

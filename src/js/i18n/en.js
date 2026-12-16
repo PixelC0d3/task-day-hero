@@ -130,4 +130,10 @@ I18N.en = {
   'box.next': 'Open the next one ({n})', 'box.used': '{item} equipped!', 'box.range': 'Plus {a} to {b} stars in every box.',
   'box.odds.saved': 'Your saved box', 'box.odds.next': 'Your next box', 'box.odds.level': 'Next level: {box} (streak {n})',
   'box.odds.days': '{n} more streak days', 'box.odds.days.one': '1 more streak day', 'box.odds.dup': 'If you get an item you already have, it turns into stars.',
+  'bag.tab.acc': 'Accessories', 'bag.tab.bg': 'Backgrounds', 'bag.tab.treat': 'Treats', 'bag.tab.sticker': 'Stickers', 'bag.tab.voucher': 'Vouchers',
+  'bag.count': '{a} of {b}', 'bag.unknown': 'Not found yet', 'bag.equip': 'Equip', 'bag.remove': 'Take off', 'bag.onlyFor': 'Only fits {Pet}.',
+  'bag.treat': 'You have {n}. Each one gives +{f} friendship.', 'bag.voucher.ok': 'Won on {day} · ask your parents', 'bag.voucher.used': 'Used · won on {day}',
+  'bag.voucher.empty': 'Vouchers come in the boxes of streak days 7, 14, 21 and 30.',
+  'pets.count': '{a} of {b}', 'pets.missing': '{n} ⭐ to go', 'pets.stars.ok': 'Enough stars', 'pets.legendary': '{n}-day record (yours: {best})',
+  'pets.companion': 'Companion', 'pets.level': 'Level {n}', 'pets.friendship': 'Friendship', 'pets.friend.next': '{n} more to the next level', 'pets.friend.max': 'Best friends!',
 };

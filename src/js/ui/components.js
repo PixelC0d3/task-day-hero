@@ -85,7 +85,7 @@ function stepsBar(n) {
 }
 
 /* ---------- kid shell: bottom navigation (phone) or side rail (tablet/PC) ---------- */
-const NAV = [['home', '🏠', 'nav.home']];
+const NAV = [['home', '🏠', 'nav.home'], ['bag', '🎒', 'nav.bag'], ['pets', '🐾', 'nav.pets']];
 function kidShell(active, inner) {
   const nav = NAV.map(([id, icon, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
     '><span class="e">' + icon + '</span>' + t(key) + '</button>').join('');

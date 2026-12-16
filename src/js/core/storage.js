@@ -18,7 +18,7 @@ function profileDefaults() {
   return {
     id: makeId('p'), name: '', gender: 'F', avatar: 'girl_1', look: null, activePet: 'capi', pets: {},
     starsTotal: 0, streak: 0, bestStreak: 0, shields: 0, base: null, days: {},
-    equipped: { head: null, pet: null, background: null }, inventory: {}, vouchers: [], pendingBoxes: [], celebrations: [],
+    equipped: { head: null, pet: null, background: null }, inventory: {}, collected: {}, vouchers: [], pendingBoxes: [], celebrations: [],
     lastPetCareDate: null, petCare: {}, lastApprovedDate: null,
     stats: { tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, achievements: {}, restDays: null, tutorialDone: false, createdAt: Dates.stamp(),
   };
@@ -50,6 +50,8 @@ function normalizeProfile(p) {
   const inv = {};
   for (const [k, v] of Object.entries(o.inventory || {})) if (ITEM[k] && Number(v) > 0) inv[k] = Math.floor(Number(v));
   o.inventory = inv;
+  o.collected = Object.assign({}, o.collected && typeof o.collected === 'object' ? o.collected : {});
+  for (const k of Object.keys(inv)) o.collected[k] = true; // "X of 24" counts what was ever found
   for (const slot of ['head', 'pet', 'background']) if (o.equipped[slot] && !inv[o.equipped[slot]]) o.equipped[slot] = null;
   o.stats = Object.assign({ tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, o.stats || {});
   for (const k of ['starsTotal', 'streak', 'bestStreak', 'shields']) o[k] = Math.max(0, Math.floor(Number(o[k]) || 0));
