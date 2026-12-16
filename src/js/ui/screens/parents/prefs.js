@@ -29,7 +29,9 @@ ACTIONS['go-credits'] = () => go('credits');
 SCREENS.credits = {
   parent: true,
   render() {
-    const rows = CREDITS.map(c => '<div class="credit"><b>' + t(c.what) + '</b><span>' + esc(c.who) + '</span><small>' + (hasKey(c.license) ? t(c.license) : esc(c.license)) +
+    // credits of third-party pet sheets come from their JSON (tools/pet_sheet.py --credit)
+    const sheets = Object.entries(PET_ANIMS).filter(([, a]) => a.credit).map(([id, a]) => ({ what: t('credits.petAnim', { pet: t('pet.' + id) }), who: a.credit.who, license: a.credit.license || '', url: a.credit.url }));
+    const rows = CREDITS.concat(sheets).map(c => '<div class="credit"><b>' + (hasKey(c.what) ? t(c.what) : esc(c.what)) + '</b><span>' + esc(c.who) + '</span><small>' + (c.license && hasKey(c.license) ? t(c.license) : esc(c.license || '')) +
       (c.url ? ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.url.replace(/^https?:\/\//, '')) + '</a>' : '') + '</small></div>').join('');
     return '<div class="page">' + parentHeader(t('credits.title'), parentsUnlocked() ? 'panel-back' : 'credits-back') +
       '<div class="ctr mt"><div class="parade">' + ['caramelo', 'capi', 'mingau'].map(id => sprite(id, 4, 'hop')).join('') + '</div><h2 class="pf t-l mt">' + esc(APP.name) + '</h2><p class="sub">v' + APP.build + '</p></div>' +

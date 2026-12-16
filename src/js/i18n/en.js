@@ -199,4 +199,5 @@ I18N.en = {
   'sound.mute': 'Mute', 'sound.unmute': 'Unmute', 'sound.effects': 'Sound effects', 'sound.music': 'Music',
   'profiles.look': '{name}’s look', 'profiles.lookBtn': 'Look', 'profiles.look.note': 'Changing it keeps stars, items and pets.',
   'rest.family': 'Family rest days', 'rest.players': 'Per player', 'rest.own': 'Own rest days',
+  'credits.petAnim': 'Animation: {pet}',
 };

@@ -65,6 +65,8 @@ function petLove() {
   const st = $('.petstage');
   if (!st) return;
   st.insertAdjacentHTML('beforeend', '<i class="loveheart" aria-hidden="true">' + sprite('heart', 3) + '</i>');
+  const body = st.querySelector('.body.st-idle');
+  if (body && petState(ui.params.id, 'happy') === 'happy') { body.classList.replace('st-idle', 'st-happy'); setTimeout(() => body.classList.replace('st-happy', 'st-idle'), 2000); }
   st.classList.remove('love'); void st.offsetWidth; st.classList.add('love');
 }
 function afterCare(added, petId) {

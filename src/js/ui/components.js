@@ -15,16 +15,31 @@ function avatarFigure(P, scale, opts) {
 /** Sprite class of the character: the composed custom look, or the ready-made sprite as a fallback. */
 function avatarClass(P) { return Looks.classFor(P.look) || 'sp-' + P.avatar; }
 
-/** Pet with an accessory anchored on its head, neck or back. */
-function petFigure(petId, accessoryId, scale, cls) {
+/* RF-V1-04: animated sheet when there is one (assets/sprites/pets/anim). A missing state falls back to a close one. */
+const STATE_FALLBACK = { sad: 'idle', sleep: 'idle', party: 'happy', walk: 'idle', happy: 'idle' };
+function petState(petId, want) {
+  const a = typeof PET_ANIMS !== 'undefined' && PET_ANIMS[petId];
+  if (!a) return null;
+  let s = want || 'idle';
+  while (s && !a.states.includes(s)) s = STATE_FALLBACK[s];
+  return s || a.states[0];
+}
+/** Pet with an accessory anchored on its head, neck or back. state: idle, happy, sad, sleep or party. */
+function petFigure(petId, accessoryId, scale, cls, state) {
   const pet = PET[petId];
   const it = accessoryId && ITEM[accessoryId];
+  const st = petState(petId, state || (cls === 'sad' ? 'sad' : cls === 'jump' ? 'happy' : 'idle'));
+  const anim = st && PET_ANIMS[petId];
+  if (anim && cls === 'hop') cls = ''; // the sheet already moves
+  if (anim && cls === 'sad' && anim.states.includes('sad')) cls = '';
   let acc = '';
   if (pet && it && it.type === 'pet' && (!it.pet || it.pet === petId)) {
-    const [ax, ay] = pet.anchors[it.slot];
+    const off = (anim && anim.offset) || [0, 0];
+    const [ax, ay] = anim && anim.anchors && anim.anchors[it.slot] ? anim.anchors[it.slot] : [pet.anchors[it.slot][0] + off[0], pet.anchors[it.slot][1] + off[1]];
     acc = '<i class="sp sp-' + it.id + ' acc slot-' + it.slot + (it.slot === 'back' ? ' back' : '') + '" style="--x:' + ax + ';--y:' + ay + '" aria-hidden="true"></i>';
   }
-  return '<span class="fig petfig ' + (cls || '') + '" style="--s:' + scale + '">' + acc + '<i class="sp sp-' + petId + ' body" aria-hidden="true"></i></span>';
+  const body = anim ? 'pa-' + petId + ' st-' + st : 'sp-' + petId;
+  return '<span class="fig petfig ' + (cls || '') + '" style="--s:' + scale + '">' + acc + '<i class="sp ' + body + ' body" aria-hidden="true"></i></span>';
 }
 function faceBadge(P, large) {
   return '<span class="face ' + P.gender + (large ? ' lg' : '') + '">' + avatarFigure(P, large ? 4 : 3) + '</span>';
@@ -43,7 +58,7 @@ function houseScene(P, opts) {
   return '<div class="scene bg-' + (bg ? bg.scene : 'house') + ' ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' +
     '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
     '<span class="petwrap' + (opts.missing ? ' missing' : '') + '" id="petwrap">' + (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble', { Pet: petWithArticle(P.activePet, true), _g: PET[P.activePet].gender === 'f' ? 'f' : 'm' }) + '</span>' : '') +
-    petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', opts.missing ? 'sad' : 'hop') + '</span></div></div>';
+    petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', opts.missing ? 'sad' : 'hop', opts.missing ? 'sad' : bg && bg.scene === 'night' ? 'sleep' : 'idle') + '</span></div></div>';
 }
 
 /* ---------- PIN keypad (used by the first-use setup and by T19) ---------- */

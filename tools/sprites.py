@@ -8,7 +8,16 @@ The app never needs this script to run. It is only for whoever changes the art.
    --force is given, so a sprite you replaced by hand is kept.
 2. Scans assets/sprites/**.png and writes src/styles/sprites.css with one
    class per file:  .sp-<file name>{--w;--h;background-image:url(...)}
-   Files in a folder named "anim" get the prefix .pa- (4-frame pet sheets).
+   Files in a folder named "anim" get the prefix .pa- (pet animation sheets, see 3).
+3. Pet animations (RF-V1-04): assets/sprites/pets/anim/<pet>.png + <pet>.json.
+   Missing sheets are generated from the still sprite (idle x2 + happy x2).
+   A third-party sheet (e.g. a capybara pack) only needs its PNG and a JSON:
+     {"frame": [w, h], "density": 1, "offset": [0, 0],
+      "states": {"idle": {"row": 0, "start": 0, "frames": 4, "fps": 6}, "happy": {...},
+                 "sad": {...}, "sleep": {...}, "party": {...}},
+      "anchors": {"head": [x, y], "neck": [x, y], "back": [x, y]},          (optional)
+      "credit": {"who": "Author", "url": "https://...", "license": "..."}}   (optional)
+   then run this script: it writes the CSS animations and src/js/generated/pet-anims.js.
 
 Swapping a sprite:
   - same size: just replace the PNG, nothing else to do;
@@ -24,6 +33,8 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, 'assets', 'sprites')
 CSS_OUT = os.path.join(ROOT, 'src', 'styles', 'sprites.css')
+ANIM = os.path.join(SPRITES, 'pets', 'anim')
+JS_OUT = os.path.join(ROOT, 'src', 'js', 'generated', 'pet-anims.js')
 OUTLINE = '#2B2420'
 
 # '#' = outline, '.' = transparent, any other letter = palette color of that sprite.
@@ -177,10 +188,76 @@ def draw_items(force):
     return made
 
 
+def make_pet_sheets(force):
+    """4 frames from the still sprite, 1 px of headroom: idle, idle breathing, happy jump, happy squash."""
+    import json
+    os.makedirs(ANIM, exist_ok=True)
+    made = 0
+    for f in sorted(os.listdir(os.path.join(SPRITES, 'pets'))):
+        if not f.endswith('.png'):
+            continue
+        name = f[:-4]
+        png, js = os.path.join(ANIM, name + '.png'), os.path.join(ANIM, name + '.json')
+        if (os.path.exists(png) or os.path.exists(js)) and not force:
+            continue
+        src = Image.open(os.path.join(SPRITES, 'pets', f)).convert('RGBA')
+        w, h = src.size
+        def squash(im):  # the upper part goes 1 px down (breathing)
+            out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+            cut = int(h * 0.6)
+            out.paste(im.crop((0, 0, w, cut)), (0, 1))
+            out.paste(im.crop((0, cut, w, h)), (0, cut))
+            return out
+        sheet = Image.new('RGBA', (w * 4, h + 1), (0, 0, 0, 0))
+        for i, (im, y) in enumerate([(src, 1), (squash(src), 1), (src, 0), (squash(src), 1)]):
+            sheet.paste(im, (i * w, y))
+        sheet.save(png, optimize=True)
+        json.dump({'frame': [w, h + 1], 'offset': [0, 1], 'states': {
+            'idle': {'row': 0, 'start': 0, 'frames': 2, 'fps': 2},
+            'happy': {'row': 0, 'start': 2, 'frames': 2, 'fps': 6}}}, open(js, 'w'), indent=1)
+        made += 1
+    return made
+
+
+def anim_rules():
+    """CSS for every sheet in pets/anim with a JSON, and the JS table of states/anchors/credits."""
+    import json
+    css, table = [], {}
+    if not os.path.isdir(ANIM):
+        return css, table
+    for f in sorted(os.listdir(ANIM)):
+        if not f.endswith('.json'):
+            continue
+        name = f[:-5]
+        png = os.path.join(ANIM, name + '.png')
+        if not os.path.exists(png):
+            continue
+        meta = json.load(open(os.path.join(ANIM, f), encoding='utf-8'))
+        W, H = Image.open(png).size
+        fw, fh = meta['frame']
+        cols, rows, dens = W // fw, H // fh, meta.get('density', 1)
+        pos = lambda c, r: '%g%% %g%%' % (c * 100 / (cols - 1) if cols > 1 else 0, r * 100 / (rows - 1) if rows > 1 else 0)
+        rel = os.path.relpath(png, os.path.dirname(CSS_OUT)).replace(os.sep, '/')
+        idle = meta['states'].get('idle', {'row': 0, 'start': 0})
+        css.append('.pa-%s{--w:%g;--h:%g;background-image:url(%s);background-size:%d00%% %d00%%;background-position:%s}' % (
+            name, fw / dens, fh / dens, rel, cols, rows, pos(idle.get('start', 0), idle.get('row', 0))))
+        for st, d in meta['states'].items():
+            n, start, row = d.get('frames', 1), d.get('start', 0), d.get('row', 0)
+            frames = ''.join('%g%%{background-position:%s}' % (i * 100 / n, pos(start + i, row)) for i in range(n))
+            frames += '100%%{background-position:%s}' % pos(start + n - 1, row)
+            css.append('@keyframes pa-%s-%s{%s}' % (name, st, frames))
+            css.append('.pa-%s.st-%s{animation:pa-%s-%s %gs steps(1,end) infinite}' % (name, st, name, st, n / d.get('fps', 4)))
+        table[name] = {k: meta[k] for k in ('offset', 'anchors', 'credit') if k in meta}
+        table[name]['states'] = list(meta['states'])
+    return css, table
+
+
 def write_css():
     rules = []
     for folder, _, files in sorted(os.walk(SPRITES)):
         if os.path.basename(folder) == 'parts':  # character layers are composed by the app, not used as classes
+            continue
+        if folder == ANIM:  # pet sheets: frame size and animations come from their JSON (anim_rules)
             continue
         for f in sorted(files):
             if not f.lower().endswith('.png'):
@@ -191,14 +268,21 @@ def write_css():
             rel = os.path.relpath(os.path.join(folder, f), os.path.dirname(CSS_OUT)).replace(os.sep, '/')
             prefix = 'pa' if os.path.basename(folder) == 'anim' else 'sp'
             rules.append('.%s-%s{--w:%g;--h:%g;background-image:url(%s)}' % (prefix, name, w / density, h / density, rel))
+    css, table = anim_rules()
     head = '/* GENERATED by tools/sprites.py from assets/sprites/ — do not edit by hand. */\n'
-    open(CSS_OUT, 'w', encoding='utf-8').write(head + '\n'.join(rules) + '\n')
-    return len(rules)
+    open(CSS_OUT, 'w', encoding='utf-8').write(head + '\n'.join(rules + css) + '\n')
+    import json
+    os.makedirs(os.path.dirname(JS_OUT), exist_ok=True)
+    open(JS_OUT, 'w', encoding='utf-8').write("'use strict';\n/* GENERATED by tools/sprites.py from assets/sprites/pets/anim/*.json — do not edit by hand.\n"
+        " * Pet animation sheets (RF-V1-04): states available, accessory offset/anchors and credits. */\n"
+        "const PET_ANIMS = " + json.dumps(table, ensure_ascii=False, sort_keys=True) + ";\n")
+    return len(rules) + len(css)
 
 
 if __name__ == '__main__':
     force = '--force' in sys.argv
     made = draw_items(force)
     parts = make_parts(force)
+    sheets = make_pet_sheets(force)
     n = write_css()
-    print('item sprites drawn:', made, '| character parts:', parts, '| css rules:', n, '->', os.path.relpath(CSS_OUT, ROOT))
+    print('item sprites drawn:', made, '| character parts:', parts, '| pet sheets:', sheets, '| css rules:', n, '->', os.path.relpath(CSS_OUT, ROOT))

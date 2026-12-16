@@ -37,8 +37,8 @@ ACTIONS['celeb-adopt'] = d => {
 const CELEB_SOUND = { task: 'star', tasks: 'star', day: 'approve', pet: 'unlock', level: 'unlock', exclusive: 'unlock', party: 'approve' };
 const petG = id => (PET[id] && PET[id].gender === 'f' ? 'f' : 'm');
 const plusStars = n => '<span class="plus" aria-label="' + t('home.stars', { n }) + '">+' + n + sprite('star', 3) + '</span>';
-function celebStage(P, petId, extra) {
-  return '<div class="celeb-stage">' + petFigure(petId, petId === P.activePet ? P.equipped.pet : null, 7, 'jump') +
+function celebStage(P, petId, extra, state) {
+  return '<div class="celeb-stage">' + petFigure(petId, petId === P.activePet ? P.equipped.pet : null, 7, 'jump', state || 'happy') +
     '<i class="heart" aria-hidden="true">' + sprite('heart', 3) + '</i>' + (extra || '') + '</div>';
 }
 const CELEBRATIONS = {
@@ -61,7 +61,7 @@ const CELEBRATIONS = {
     '<p class="pf t-m">' + t('item.' + c.item) + '</p><p>' + rarityChip('exclusive') + '</p><p class="b">' + t('celeb.exclusive.text', { Pet: petWithArticle(c.pet, true) }) + '</p>' +
     '<div class="row ctr gap"><button class="btn gold" data-act="celeb-equip" data-i="' + c.item + '" data-pet="' + c.pet + '" autofocus>' + t('box.use') + '</button>' +
     '<button class="btn ghost" data-act="celeb-next">' + t('box.keep') + '</button></div>',
-  party: (P, c) => '<h2 class="pf t-l" id="celeb-t">🎉 ' + t('celeb.party') + '</h2>' + celebStage(P, c.pet, '<i class="confetti" aria-hidden="true"></i>') +
+  party: (P, c) => '<h2 class="pf t-l" id="celeb-t">🎉 ' + t('celeb.party') + '</h2>' + celebStage(P, c.pet, '<i class="confetti" aria-hidden="true"></i>', 'party') +
     '<p class="b big">' + t('celeb.party.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
   pet: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.pet') + '</h2><div class="celeb-stage reveal">' + petFigure(c.pet, null, 8, 'jump') + '</div>' +
     '<p class="pf t-m">' + t('pet.' + c.pet) + '</p><p class="sub">' + t('species.' + c.pet) + '</p>' +

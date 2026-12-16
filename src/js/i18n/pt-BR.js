@@ -199,4 +199,5 @@ I18N['pt-BR'] = {
   'sound.mute': 'Desligar som', 'sound.unmute': 'Ligar som', 'sound.effects': 'Efeitos sonoros', 'sound.music': 'Música',
   'profiles.look': 'Visual de {name}', 'profiles.lookBtn': 'Visual', 'profiles.look.note': 'Trocar não muda estrelas, itens nem pets.',
   'rest.family': 'Folgas da família', 'rest.players': 'Por jogador', 'rest.own': 'Folgas próprias',
+  'credits.petAnim': 'Animação: {pet}',
 };

@@ -1,0 +1,24 @@
+{
+ "frame": [
+  22,
+  16
+ ],
+ "offset": [
+  0,
+  1
+ ],
+ "states": {
+  "idle": {
+   "row": 0,
+   "start": 0,
+   "frames": 2,
+   "fps": 2
+  },
+  "happy": {
+   "row": 0,
+   "start": 2,
+   "frames": 2,
+   "fps": 6
+  }
+ }
+}

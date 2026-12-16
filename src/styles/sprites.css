@@ -55,3 +55,53 @@
 .sp-shield{--w:10;--h:10;background-image:url(../../assets/sprites/ui/shield.png)}
 .sp-star{--w:11;--h:9;background-image:url(../../assets/sprites/ui/star.png)}
 .sp-voucher{--w:13;--h:7;background-image:url(../../assets/sprites/ui/voucher.png)}
+.pa-bicudo{--w:22;--h:14;background-image:url(../../assets/sprites/pets/anim/bicudo.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-bicudo-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-bicudo.st-idle{animation:pa-bicudo-idle 1s steps(1,end) infinite}
+@keyframes pa-bicudo-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-bicudo.st-happy{animation:pa-bicudo-happy 0.333333s steps(1,end) infinite}
+.pa-bolinha{--w:22;--h:13;background-image:url(../../assets/sprites/pets/anim/bolinha.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-bolinha-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-bolinha.st-idle{animation:pa-bolinha-idle 1s steps(1,end) infinite}
+@keyframes pa-bolinha-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-bolinha.st-happy{animation:pa-bolinha-happy 0.333333s steps(1,end) infinite}
+.pa-capi{--w:22;--h:15;background-image:url(../../assets/sprites/pets/anim/capi.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-capi-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-capi.st-idle{animation:pa-capi-idle 1s steps(1,end) infinite}
+@keyframes pa-capi-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-capi.st-happy{animation:pa-capi-happy 0.333333s steps(1,end) infinite}
+.pa-caramelo{--w:22;--h:15;background-image:url(../../assets/sprites/pets/anim/caramelo.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-caramelo-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-caramelo.st-idle{animation:pa-caramelo-idle 1s steps(1,end) infinite}
+@keyframes pa-caramelo-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-caramelo.st-happy{animation:pa-caramelo-happy 0.333333s steps(1,end) infinite}
+.pa-dourado{--w:22;--h:16;background-image:url(../../assets/sprites/pets/anim/dourado.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-dourado-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-dourado.st-idle{animation:pa-dourado-idle 1s steps(1,end) infinite}
+@keyframes pa-dourado-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-dourado.st-happy{animation:pa-dourado-happy 0.333333s steps(1,end) infinite}
+.pa-guara{--w:22;--h:16;background-image:url(../../assets/sprites/pets/anim/guara.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-guara-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-guara.st-idle{animation:pa-guara-idle 1s steps(1,end) infinite}
+@keyframes pa-guara-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-guara.st-happy{animation:pa-guara-happy 0.333333s steps(1,end) infinite}
+.pa-mingau{--w:22;--h:14;background-image:url(../../assets/sprites/pets/anim/mingau.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-mingau-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-mingau.st-idle{animation:pa-mingau-idle 1s steps(1,end) infinite}
+@keyframes pa-mingau-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-mingau.st-happy{animation:pa-mingau-happy 0.333333s steps(1,end) infinite}
+.pa-pintada{--w:22;--h:14;background-image:url(../../assets/sprites/pets/anim/pintada.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-pintada-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-pintada.st-idle{animation:pa-pintada-idle 1s steps(1,end) infinite}
+@keyframes pa-pintada-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-pintada.st-happy{animation:pa-pintada-happy 0.333333s steps(1,end) infinite}
+.pa-rosinha{--w:22;--h:13;background-image:url(../../assets/sprites/pets/anim/rosinha.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-rosinha-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-rosinha.st-idle{animation:pa-rosinha-idle 1s steps(1,end) infinite}
+@keyframes pa-rosinha-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-rosinha.st-happy{animation:pa-rosinha-happy 0.333333s steps(1,end) infinite}
+.pa-soneca{--w:22;--h:17;background-image:url(../../assets/sprites/pets/anim/soneca.png);background-size:400% 100%;background-position:0% 0%}
+@keyframes pa-soneca-idle{0%{background-position:0% 0%}50%{background-position:33.3333% 0%}100%{background-position:33.3333% 0%}}
+.pa-soneca.st-idle{animation:pa-soneca-idle 1s steps(1,end) infinite}
+@keyframes pa-soneca-happy{0%{background-position:66.6667% 0%}50%{background-position:100% 0%}100%{background-position:100% 0%}}
+.pa-soneca.st-happy{animation:pa-soneca-happy 0.333333s steps(1,end) infinite}
