@@ -36,7 +36,7 @@ só é usado nos testes e nas ferramentas; o Python 3 com Pillow, só para gerar
 ## Rodar
 
 ```bash
-npm start                      # http://localhost:5173
+npm start                      # http://localhost:5173 (e o Pixel Studio em /tools/studio/)
 node tools/serve.mjs 8080      # outra porta
 node tools/serve.mjs --host    # visível na rede local (celular e tablet na mesma Wi-Fi)
 ```
@@ -75,7 +75,8 @@ instalado não se misturam. Para levar para outro aparelho, use o backup no pain
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | testes do motor de regras (`tests/`, node:test) |
+| `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
+| `npm test` | testes do motor de regras e das funções do Pixel Studio (`tests/`, node:test) |
 | `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho, PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
@@ -114,7 +115,8 @@ assets/
   icons/                ícones do app (gerados por tools/icons.py)
   fonts/
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
-tests/                  testes do motor
+  studio/               Pixel Studio: editor de pixel art e animações (só no desenvolvimento)
+tests/                  testes do motor e do Pixel Studio
 docs/                   requisitos, GDD e a página do itch.io (docs/itch: guia, descrição e imagens)
 ```
 
@@ -128,6 +130,30 @@ no código (`capi.png`, `santa_hat.png`…).
 - **Alta resolução:** salve como `<id>@4x.png` (ou `@2x`, `@8x`) e rode `npm run sprites`.
 
 Os detalhes estão no cabeçalho de `tools/sprites.py`.
+
+### Pixel Studio (editor de pixel art)
+
+Com `npm start`, abra <http://localhost:5173/tools/studio/>. O estúdio não entra no app, no build do itch.io
+nem no `sw.js`. Ele também abre no GitHub Pages (`…/task-day-hero/tools/studio/`), mas lá só converte, desenha e
+baixa: a biblioteca e o **Salvar no projeto** dependem do servidor local.
+
+- **Ver a arte do projeto:** à esquerda ficam todos os PNGs de `assets/sprites`, com busca. As folhas dos pets
+  (`pets/anim`) abrem já divididas em quadros, com os estados (`idle`, `happy`…) e a prévia da animação no fps de
+  cada um. `?open=assets/sprites/pets/anim/capi.png` no endereço abre direto uma arte.
+- **Imagem → pixel art:** solte um PNG ou JPG na tela, cole (Ctrl+V) ou use **Abrir imagem…**. O estúdio tira o
+  fundo, corta as sobras, reduz para a largura escolhida e limita as cores, com a prévia lado a lado. Também dá
+  para usar só as cores do desenho aberto e pôr contorno. Se a imagem já for pixel art, abra como está; se for
+  uma folha de animação, **É uma folha de animação?** divide em quadros (por exemplo 32×32) e espelha.
+- **Desenhar e animar:** lápis, borracha, balde, conta-gotas e mover, espelho horizontal, grade, casca de cebola
+  (o quadro anterior por baixo), desfazer e refazer. Os quadros podem ser adicionados, duplicados, reordenados e
+  apagados, e a prévia toca a animação.
+- **Salvar no projeto** grava o PNG em `assets/sprites` (e o `.json` da folha, para os pets) e roda
+  `tools/sprites.py` e `npm run sw`: recarregue o app para ver a arte nova. **Baixar PNG** baixa a folha com os
+  quadros lado a lado.
+
+Os atalhos estão em **Atalhos e como salvar**, no painel da direita. As funções de imagem ficam em
+`tools/studio/pixel.js`, testadas em `tests/pixel.test.mjs`. O servidor só aceita gravar quando o pedido vem do
+próprio estúdio, aberto em `localhost`, e só PNGs dentro de `assets/sprites`.
 
 ### Animação dos pets e folhas de sprites de terceiros
 

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Studio · Task Day Hero</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="top">
+  <b class="brand">🎨 Pixel Studio</b>
+  <span class="docname" id="docname">Novo sprite</span>
+  <span class="dirty" id="dirty" hidden>● não salvo</span>
+  <div class="spacer"></div>
+  <button data-act="new">Novo</button>
+  <button data-act="open">Abrir imagem…</button>
+  <input type="file" id="file" accept="image/*" hidden>
+  <button data-act="download">Baixar PNG</button>
+  <button data-act="save" class="primary">Salvar no projeto</button>
+</header>
+
+<main class="work">
+  <aside class="lib">
+    <h2>Arte do projeto</h2>
+    <input id="lib-filter" class="field" placeholder="Filtrar (capi, hat, box…)">
+    <div id="lib" class="lib-list"><p class="muted">Carregando…</p></div>
+  </aside>
+
+  <section class="stage">
+    <div class="tools" role="toolbar" aria-label="Ferramentas">
+      <button class="tool on" data-tool="pencil" title="Lápis (B)">✏️</button>
+      <button class="tool" data-tool="eraser" title="Borracha (E) · botão direito também apaga">🧽</button>
+      <button class="tool" data-tool="fill" title="Balde (G)">🪣</button>
+      <button class="tool" data-tool="picker" title="Conta-gotas (I) · Alt + clique também">💧</button>
+      <button class="tool" data-tool="move" title="Mover o desenho (M)">✋</button>
+      <span class="sep"></span>
+      <button class="tog" data-toggle="mirror" title="Desenhar espelhado (X)">⇋ Espelho</button>
+      <button class="tog on" data-toggle="grid" title="Grade (H)"># Grade</button>
+      <button class="tog" data-toggle="onion" title="Ver o quadro anterior por baixo (O)">🧅 Casca</button>
+      <span class="sep"></span>
+      <button data-act="undo" title="Desfazer (Ctrl+Z)">↶</button>
+      <button data-act="redo" title="Refazer (Ctrl+Shift+Z)">↷</button>
+      <span class="sep"></span>
+      <button data-act="zoom-out" title="Menos zoom (−)">−</button>
+      <span class="zoom" id="zoom">16×</span>
+      <button data-act="zoom-in" title="Mais zoom (+)">+</button>
+      <button data-act="zoom-fit" title="Caber na tela (0)">Caber</button>
+      <span class="spacer"></span>
+      <span class="muted" id="cursor"></span>
+    </div>
+    <div class="canvas-wrap" id="wrap"><canvas id="cv" aria-label="Tela de pintura"></canvas></div>
+    <div class="framesbar">
+      <div class="states" id="states"></div>
+      <div class="frames-row">
+        <div class="frames" id="frames"></div>
+        <div class="frame-actions">
+          <button data-act="frame-add" title="Quadro vazio depois deste">+ Quadro</button>
+          <button data-act="frame-dup" title="Copiar este quadro">Duplicar</button>
+          <button data-act="frame-left" title="Mover para a esquerda">◀</button>
+          <button data-act="frame-right" title="Mover para a direita">▶</button>
+          <button data-act="frame-del" title="Apagar este quadro">Apagar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Animação</h2>
+      <div class="pv-box"><canvas id="pv" width="200" height="160"></canvas></div>
+      <div class="row">
+        <button data-act="play" id="play">⏸ Pausar</button>
+        <label class="fps">fps <input type="number" id="fps" class="field" min="1" max="30" value="6"></label>
+      </div>
+      <p class="muted small" id="pv-info"></p>
+    </section>
+    <section class="panel">
+      <h2>Cor</h2>
+      <div class="row"><input type="color" id="color" value="#2b2420"><code id="color-hex">#2b2420</code></div>
+      <div class="palette" id="palette"></div>
+      <p class="muted small">Cores deste desenho, das mais usadas. Clique para pintar com ela.</p>
+    </section>
+    <section class="panel">
+      <h2>Tela</h2>
+      <p class="muted small" id="size-info"></p>
+      <div class="row wrap">
+        <input type="number" id="rw" class="field n" min="1" max="512"> × <input type="number" id="rh" class="field n" min="1" max="512">
+        <select id="ranchor" class="field" title="Onde o desenho fica">
+          <option value="bottom">no chão</option><option value="center">no centro</option><option value="topleft">no canto</option>
+        </select>
+      </div>
+      <div class="row wrap">
+        <button data-act="resize">Mudar tamanho</button>
+        <button data-act="trim" title="Corta a sobra transparente em volta, igual em todos os quadros">Cortar sobras</button>
+        <button data-act="flip" title="Espelha este quadro">Espelhar</button>
+        <button data-act="flip-all" title="Espelha todos os quadros">Espelhar todos</button>
+      </div>
+    </section>
+    <details class="panel help">
+      <summary>Atalhos e como salvar</summary>
+      <p class="small">B lápis · E borracha · G balde · I conta-gotas · M mover · X espelho · H grade · O casca de cebola ·
+        ← → quadros · espaço toca/pausa · + − zoom · Ctrl+Z / Ctrl+Shift+Z · Ctrl+V cola uma imagem.</p>
+      <p class="small"><b>Salvar no projeto</b> grava o PNG em <code>assets/sprites</code> e roda o gerador de sprites:
+        abra o app de novo para ver. Só funciona pelo <code>npm start</code>; fora dele, o PNG é baixado.</p>
+    </details>
+  </aside>
+</main>
+
+<div class="drop" id="drop">Solte a imagem para virar pixel art</div>
+
+<dialog id="convert" class="dlg">
+  <form method="dialog">
+    <h2>Imagem para pixel art</h2>
+    <p class="muted small" id="c-hint"></p>
+    <div class="conv">
+      <figure><figcaption>Original</figcaption><div class="conv-box"><canvas id="c-src"></canvas></div></figure>
+      <figure><figcaption id="c-info">Pixel art</figcaption><div class="conv-box"><canvas id="c-out"></canvas></div></figure>
+    </div>
+    <div class="opts">
+      <label>Largura <input type="range" id="c-width" min="8" max="128" value="32"><output for="c-width"></output></label>
+      <label>Cores <input type="range" id="c-colors" min="2" max="32" value="12"><output for="c-colors"></output></label>
+      <label>Saturação <input type="range" id="c-sat" min="0" max="200" value="115"><output for="c-sat"></output></label>
+      <label>Contraste <input type="range" id="c-con" min="50" max="200" value="110"><output for="c-con"></output></label>
+      <label class="chk"><input type="checkbox" id="c-bg" checked> Tirar o fundo</label>
+      <label>Tolerância <input type="range" id="c-tol" min="0" max="120" value="40"><output for="c-tol"></output></label>
+      <label class="chk"><input type="checkbox" id="c-trim" checked> Cortar as sobras</label>
+      <label class="chk"><input type="checkbox" id="c-outline"> Contorno <input type="color" id="c-outline-color" value="#2b2420"></label>
+      <label class="chk"><input type="checkbox" id="c-pal"> Só as cores do desenho aberto</label>
+    </div>
+    <details id="c-slice">
+      <summary>É uma folha de animação (vários quadros lado a lado)?</summary>
+      <div class="row">
+        Quadro de <input type="number" id="c-fw" class="field n" min="1"> × <input type="number" id="c-fh" class="field n" min="1"> px
+        <label class="chk"><input type="checkbox" id="c-flip"> Espelhar</label>
+        <button type="button" id="c-sliceit">Abrir os quadros</button>
+      </div>
+      <p class="muted small" id="c-slice-info"></p>
+    </details>
+    <menu>
+      <button value="cancel">Cancelar</button>
+      <button type="button" id="c-raw" title="Sem converter: para arte que já é pixel art">Abrir como está</button>
+      <button type="button" id="c-frame">Adicionar como quadro</button>
+      <button type="button" id="c-new" class="primary">Abrir como sprite novo</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="newdoc" class="dlg small-dlg">
+  <form method="dialog">
+    <h2>Novo sprite</h2>
+    <div class="row">
+      <input type="number" id="n-w" class="field n" min="1" max="512" value="32"> × <input type="number" id="n-h" class="field n" min="1" max="512" value="32"> px,
+      <input type="number" id="n-f" class="field n" min="1" max="64" value="1"> quadro(s)
+    </div>
+    <menu><button value="cancel">Cancelar</button><button value="ok" class="primary">Criar</button></menu>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="pixel.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
