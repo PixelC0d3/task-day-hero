@@ -50,7 +50,7 @@ SCREENS.home = {
     const tasks = list.length ? list.map(tk => taskRow(P, tk, today)).join('') :
       '<div class="empty">' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : '🙋 ' + t('home.empty')) + '</div>';
     return kidShell('home', '<div class="casa"><div class="col col-l">' + hud(P) + '<div id="msg-slot">' + noticesHtml(P) + '</div>' + houseScene(P) + goalBox(info) +
-      '<div id="box-slot"></div><div id="pot-slot"></div></div><div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') +
+      '<div id="box-slot">' + boxButton(P) + '</div><div id="pot-slot"></div></div><div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') +
       '<span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
   },
 };

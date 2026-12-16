@@ -124,4 +124,10 @@ I18N['pt-BR'] = {
   'celeb.streak': '{n} dias seguidos', 'celeb.streak.one': '1 dia seguido', 'celeb.bonus': '+{n} ⭐ de bônus do dia', 'celeb.box': 'Liberou: {box}!', 'celeb.later': 'Depois',
   'celeb.pet': 'Um novo amigo chegou!', 'celeb.fact': 'Você sabia?', 'celeb.adopt': 'Ser meu companheiro', 'pet.companion.set': '{Pet} agora é seu companheiro!',
   'notice.reset': 'Recomeçar também é coragem! {Pet} está pront{o|a}.', 'notice.shield': 'Seu escudo salvou a sequência!',
+  'box.open': 'Abrir caixa', 'box.odds': 'O que pode sair?', 'box.today.done': 'Caixa de hoje garantida!', 'box.missing': 'Faltam {n} tarefas', 'box.missing.one': 'Falta 1 tarefa',
+  'box.waiting': '{n} esperando os pais', 'box.waiting.one': '1 esperando os pais', 'box.tap': 'Toque na caixa para abrir!', 'box.opening': 'Abrindo…', 'box.skip': 'Pular',
+  'box.new': 'Você ganhou!', 'box.dup.title': 'Repetido!', 'box.dup': 'Você já tinha! +{n} estrelas', 'box.voucher': 'Vale especial!', 'box.use': 'Usar agora', 'box.keep': 'Guardar na mochila',
+  'box.next': 'Abrir a próxima ({n})', 'box.used': '{item} equipado!', 'box.range': 'Mais {a} a {b} estrelas em toda caixa.',
+  'box.odds.saved': 'Sua caixa guardada', 'box.odds.next': 'Sua próxima caixa', 'box.odds.level': 'Próximo nível: {box} (sequência {n})',
+  'box.odds.days': 'Faltam {n} dias de sequência', 'box.odds.days.one': 'Falta 1 dia de sequência', 'box.odds.dup': 'Se sair um item que você já tem, ele vira estrelas.',
 };

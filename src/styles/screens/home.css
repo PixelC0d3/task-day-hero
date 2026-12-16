@@ -24,3 +24,15 @@
 .task .note{display:block;margin-top:4px;background:var(--rose-soft);border-radius:10px;padding:4px 8px;color:#7A2440;font-size:13.5px}
 .sec-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0}
 @media (max-width:400px){.task{flex-wrap:wrap}.task .act{width:100%}}
+/* daily box button (RF-CX-02) */
+.boxbtn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:12px}
+.boxbtn .btn.ghost{margin-left:auto;min-height:40px;font-size:14px}
+.boxbtn.ready{background:linear-gradient(135deg,#FFF6D8,#FFE7A3);border-color:#F2C14E;box-shadow:0 0 0 0 rgba(242,193,78,.7);animation:glow 1.8s ease-in-out infinite}
+.boxopen{position:relative;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font:inherit;text-align:left;flex:1;min-height:56px;cursor:pointer}
+.boxopen .pf{font-size:18px;color:var(--navy)}
+.boxopen small{display:block;color:var(--muted);font-weight:700}
+.boxopen .badge-n{left:34px;right:auto;top:-4px}
+.boxbtn.locked .lockbox{position:relative;filter:grayscale(.8) opacity(.7);line-height:0}
+.boxbtn.locked .lockbox i{position:absolute;right:-6px;bottom:-4px;filter:none}
+.boxbtn small{display:block;color:var(--muted);font-weight:700}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(242,193,78,0)}}

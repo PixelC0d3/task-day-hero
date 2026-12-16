@@ -3,7 +3,7 @@
  * T9 task approved (+N stars, the pet jumps with a heart: RF-PTS-04, RF-PET-05) → T10 day complete and box → T17 new pet (RF-PET-04). */
 
 function startCelebrations(P) {
-  if (!P || ui.celeb) return;
+  if (!P || ui.celeb || ui.box) return;
   const queue = Engine.takeCelebrations(P);
   if (!queue.length) return;
   save();

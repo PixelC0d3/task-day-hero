@@ -99,3 +99,13 @@ function lockButton() {
   return '<button class="ibtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
     sprite('lock', 3) + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
 }
+
+/* ---------- items: sprite, sticker or background thumbnail ---------- */
+function itemIcon(id, scale, cls) {
+  const it = ITEM[id];
+  if (!it) return '';
+  if (it.type === 'background') return '<span class="bgthumb scene bg-' + it.scene + ' ' + (cls || '') + '" style="--ps:' + (scale / 2.6).toFixed(2) + '" aria-hidden="true"></span>';
+  if (it.type === 'sticker') return '<span class="sticker' + (it.gold ? ' gold' : '') + ' ' + (cls || '') + '" aria-hidden="true">' + sprite(it.art, Math.max(2, scale - 1)) + '</span>';
+  return sprite(id, scale, cls);
+}
+const rarityChip = r => '<span class="rar r-' + r + '">' + t('rarity.' + r) + '</span>';

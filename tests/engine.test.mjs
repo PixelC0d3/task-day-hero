@@ -303,3 +303,52 @@ test('UC-08 / RN-19: clock moved back → nothing processed, no box, parents war
   assert.equal(S.clockWarning.over, true, 'stays for the parents to read');
   assert.equal(P.pendingBoxes.length, 0, 'the 10th was never a valid day');
 });
+
+/* ---------- boxes and items ---------- */
+test('RF-CX-04 / RN-10..13: box stars inside the range, item by the odds, duplicates become stars', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  S.settings.starMultiplier = 2; // RN-03: does not change boxes
+  for (const tier of T.TIERS) {
+    for (let i = 0; i < 60; i++) {
+      P.pendingBoxes.push({ id: 'b' + i, earnedOn: '2026-12-01', tier: tier.id, streakAt: tier.minStreak, voucher: false });
+      const before = P.starsTotal;
+      const r = T.Engine.openBox(S, P);
+      assert.ok(r.stars >= tier.stars[0] && r.stars <= tier.stars[1], tier.id + ' stars ' + r.stars);
+      assert.ok(tier.odds[r.rarity] > 0, tier.id + ' rarity ' + r.rarity);
+      assert.equal(T.ITEM[r.item].rarity, r.rarity);
+      assert.equal(P.starsTotal - before, r.stars + r.dupStars);
+      if (r.duplicate) assert.equal(r.dupStars, T.DUPLICATE_STARS[r.rarity]);
+    }
+  }
+  const epics = T.CATALOG.filter(i => i.rarity === 'epic');
+  assert.ok(epics.every(i => P.inventory[i.id] === 1), 'unique items are never given twice');
+  P.pendingBoxes.push({ id: 'x', earnedOn: '2026-12-02', tier: 'crystal', streakAt: 30, voucher: false });
+  const r = T.Engine.openBox(S, P);
+  assert.deepEqual([r.duplicate, r.dupStars], [true, 40], 'RF-CX-06: all epics owned → +40');
+  assert.equal(T.Engine.openBox(S, P), null);
+});
+
+test('RN-18 / RN-14 / RF-ITM-03/04: oldest box first, voucher on milestones, equip one per slot', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  P.pendingBoxes.push({ id: 'new', earnedOn: '2026-12-15', tier: 'wood', streakAt: 3, voucher: false });
+  P.pendingBoxes.push({ id: 'old', earnedOn: '2026-12-14', tier: 'silver', streakAt: 7, voucher: true });
+  let r = T.Engine.openBox(S, P);
+  assert.equal(r.box.id, 'old');
+  assert.equal(r.voucher, null, 'empty list → no voucher');
+  S.rewards.push({ id: 'r1', text: 'Escolher o filme', active: true });
+  P.pendingBoxes.push({ id: 'v', earnedOn: '2026-12-15', tier: 'silver', streakAt: 7, voucher: true });
+  r = T.Engine.openBox(S, P); // 'new' (12-15) and 'v' (12-15): same day, either
+  r = r.voucher ? r : T.Engine.openBox(S, P);
+  assert.equal(r.voucher.text, 'Escolher o filme');
+  assert.equal(P.vouchers.length, 1);
+  P.inventory.bow = 1; P.inventory.cap = 1; P.inventory.bg_beach = 1;
+  assert.equal(T.Engine.equip(P, 'bow'), true);
+  assert.equal(T.Engine.equip(P, 'cap'), true);
+  assert.equal(P.equipped.head, 'cap', 'replaces the item of the same slot');
+  assert.equal(T.Engine.equip(P, 'bg_beach'), true);
+  assert.equal(T.Engine.equip(P, 'royal_tiara'), false, 'not owned');
+  assert.equal(T.Engine.equip(P, 'bone_treat'), false, 'treats are not equipped');
+  assert.deepEqual(plain(P.equipped), { head: 'cap', pet: null, background: 'bg_beach' });
+});

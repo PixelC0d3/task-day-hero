@@ -14,7 +14,7 @@ function tick() {
   Engine.tick(S);
   if (JSON.stringify(S) === before) return;
   save();
-  if (!ui.modal && !ui.celeb && ['home', 'players', 'panel', 'approve'].includes(ui.screen)) render();
+  if (!ui.modal && !ui.celeb && !ui.box && ['home', 'players', 'panel', 'approve'].includes(ui.screen)) render();
 }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });

@@ -124,4 +124,10 @@ I18N.en = {
   'celeb.streak': '{n} days in a row', 'celeb.streak.one': '1 day in a row', 'celeb.bonus': '+{n} ⭐ day bonus', 'celeb.box': '{box} unlocked!', 'celeb.later': 'Later',
   'celeb.pet': 'A new friend arrived!', 'celeb.fact': 'Did you know?', 'celeb.adopt': 'Be my companion', 'pet.companion.set': '{Pet} is now your companion!',
   'notice.reset': 'Starting over takes courage too! {Pet} is ready.', 'notice.shield': 'Your shield saved the streak!',
+  'box.open': 'Open box', 'box.odds': 'What can I get?', 'box.today.done': 'Today’s box is yours!', 'box.missing': '{n} tasks to go', 'box.missing.one': '1 task to go',
+  'box.waiting': '{n} waiting for the parents', 'box.waiting.one': '1 waiting for the parents', 'box.tap': 'Tap the box to open it!', 'box.opening': 'Opening…', 'box.skip': 'Skip',
+  'box.new': 'You got it!', 'box.dup.title': 'Repeated!', 'box.dup': 'You already had it! +{n} stars', 'box.voucher': 'Special voucher!', 'box.use': 'Use now', 'box.keep': 'Keep in backpack',
+  'box.next': 'Open the next one ({n})', 'box.used': '{item} equipped!', 'box.range': 'Plus {a} to {b} stars in every box.',
+  'box.odds.saved': 'Your saved box', 'box.odds.next': 'Your next box', 'box.odds.level': 'Next level: {box} (streak {n})',
+  'box.odds.days': '{n} more streak days', 'box.odds.days.one': '1 more streak day', 'box.odds.dup': 'If you get an item you already have, it turns into stars.',
 };
