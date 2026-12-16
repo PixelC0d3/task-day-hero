@@ -539,3 +539,19 @@ test('RF-PER-07: gender and look change without touching progress', () => {
   assert.deepEqual([P.gender, P.avatar, P.look.hair, P.look.eyes, P.look.top], ['M', 'boy_2', 'short', 'green', T.LOOK_PRESETS.boy_2.top]);
   assert.deepEqual(plain({ stars: P.starsTotal, inv: P.inventory, pets: P.pets, streak: P.streak }), before);
 });
+
+test('RF-V1-05: rest days per profile override the family ones', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 3); // Wednesday
+  const Q = T.Engine.createProfile(S, { name: 'Leo', gender: 'M', avatar: 'boy_1', pet: 'mingau' });
+  S.tasks.forEach(tk => tk.profiles.push(Q.id));
+  T.Engine.setProfileRestDays(S, P, [3]);
+  assert.equal(T.Engine.dayInfo(S, P, '2026-12-16').rest, true);
+  assert.equal(T.Engine.dayInfo(S, Q, '2026-12-16').rest, false);
+  assert.equal(T.Engine.dayInfo(S, P, '2026-12-20').rest, false, 'own list replaces the family Sunday');
+  T.at('2026-12-17T12:30'); T.Engine.tick(S);
+  assert.deepEqual([P.days['2026-12-16'], P.streak], ['rest', 3]);
+  assert.equal(Q.days['2026-12-16'], 'missed');
+  T.Engine.setProfileRestDays(S, P, null);
+  assert.equal(T.Engine.dayInfo(S, P, '2026-12-20').rest, true, 'back to the family days');
+});

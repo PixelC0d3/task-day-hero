@@ -198,4 +198,5 @@ I18N.en = {
   'summary.done': 'days done', 'summary.shield': 'shields used', 'summary.rest': 'rest days', 'summary.tasks': 'tasks approved',
   'sound.mute': 'Mute', 'sound.unmute': 'Unmute', 'sound.effects': 'Sound effects', 'sound.music': 'Music',
   'profiles.look': '{name}’s look', 'profiles.lookBtn': 'Look', 'profiles.look.note': 'Changing it keeps stars, items and pets.',
+  'rest.family': 'Family rest days', 'rest.players': 'Per player', 'rest.own': 'Own rest days',
 };

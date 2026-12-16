@@ -172,3 +172,7 @@ Engine.setDayGoal = (S, value) => {
   return true;
 };
 Engine.setRestDays = (S, days) => { S.settings.restDays = [...new Set(days.map(Number))].filter(x => x >= 0 && x <= 6).sort(); };
+/** RF-V1-05: a profile can have its own rest days (null = the family's). */
+Engine.setProfileRestDays = (S, P, days) => {
+  P.restDays = Array.isArray(days) ? [...new Set(days.map(Number))].filter(x => x >= 0 && x <= 6).sort() : null;
+};

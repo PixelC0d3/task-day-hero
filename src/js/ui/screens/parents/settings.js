@@ -15,12 +15,22 @@ ACTIONS['goal-pick'] = d => {
   if (changed) toast(t('goal.saved', { goal: goalLabel(S.settings.dayGoal) }));
 };
 
-PANEL_ROWS.push({ order: 30, icon: '😴', label: () => t('rest.title'), value: () => S.settings.restDays.map(d => t('weekday.letter.' + d)).join(' ') || '—', act: 'set-rest' });
+PANEL_ROWS.push({ order: 30, icon: '😴', label: () => t('rest.title'), value: () => (S.settings.restDays.map(d => t('weekday.letter.' + d)).join(' ') || '—') + (S.profiles.some(P => P.restDays) ? ' *' : ''), act: 'set-rest' });
+const dayToggles = (days, act, extra) => '<div class="seg days">' + [1, 2, 3, 4, 5, 6, 0].map(n => '<button data-act="' + act + '" data-v="' + n + '"' + (extra || '') +
+  ' aria-pressed="' + days.includes(n) + '" aria-label="' + t('weekday.full.' + n) + '">' + t('weekday.letter.' + n) + '</button>').join('') + '</div>';
 ACTIONS['set-rest'] = () => {
-  const r = S.settings.restDays;
-  openModal('<h2 class="pf t-m">' + t('rest.title') + '</h2><p class="sub">' + t('rest.text') + '</p><div class="seg days mt">' + [1, 2, 3, 4, 5, 6, 0].map(n =>
-    '<button data-act="rest-day" data-v="' + n + '" aria-pressed="' + r.includes(n) + '" aria-label="' + t('weekday.full.' + n) + '">' + t('weekday.letter.' + n) + '</button>').join('') + '</div>' +
-    '<button class="btn navy mt2" data-act="modal-close">' + t('common.ok') + '</button>');
+  // RF-V1-05: each player can follow the family's rest days or have their own
+  const own = S.profiles.map(P => '<div class="restp"><div class="row between"><b class="row gap">' + faceBadge(P) + esc(P.name) + '</b><button class="tog sm" role="switch" data-act="rest-own" data-p="' + P.id +
+    '" aria-checked="' + !!P.restDays + '"><span class="txt">' + t('rest.own') + '</span><span class="sw"></span></button></div>' +
+    (P.restDays ? dayToggles(P.restDays, 'rest-pday', ' data-p="' + P.id + '"') : '') + '</div>').join('');
+  openModal('<h2 class="pf t-m">' + t('rest.title') + '</h2><p class="sub">' + t('rest.text') + '</p><p class="lbl mt">' + t('rest.family') + '</p>' + dayToggles(S.settings.restDays, 'rest-day') +
+    (S.profiles.length ? '<p class="lbl mt">' + t('rest.players') + '</p>' + own : '') + '<button class="btn navy mt2" data-act="modal-close">' + t('common.ok') + '</button>');
+};
+ACTIONS['rest-own'] = d => { const P = Engine.profile(S, d.p); Engine.setProfileRestDays(S, P, P.restDays ? null : S.settings.restDays.slice()); save(); ACTIONS['set-rest'](); render(); };
+ACTIONS['rest-pday'] = d => {
+  const P = Engine.profile(S, d.p), n = Number(d.v);
+  Engine.setProfileRestDays(S, P, P.restDays.includes(n) ? P.restDays.filter(x => x !== n) : P.restDays.concat(n));
+  save(); ACTIONS['set-rest'](); render();
 };
 ACTIONS['rest-day'] = d => {
   const n = Number(d.v);

@@ -69,3 +69,6 @@
 .sumtab tbody th{display:flex;align-items:center;gap:8px;text-align:left;font-weight:800}
 .sumtab tbody th .face{width:34px;height:34px}
 .alert .btn.sm{margin-left:8px}
+.restp{border-top:1px solid #EEF2F5;padding:8px 0;display:flex;flex-direction:column;gap:6px}
+.restp .face{width:34px;height:34px}
+.tog.sm{width:auto;min-height:44px;padding:4px 10px;font-size:13.5px}
