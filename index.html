@@ -251,6 +251,45 @@ textarea.field{min-height:96px;resize:vertical}
 .pcard .stats{display:flex;gap:6px;flex-wrap:wrap}
 .pcard.add{border-style:dashed;box-shadow:none;justify-content:center;color:var(--muted);font-weight:900;font-size:18px}
 .page.wide{max-width:1080px}
+/* ---------- casca da criança: navegação embaixo (celular) ou na lateral (tablet/PC) ---------- */
+.shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.shell>.main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:calc(12px + var(--sat)) 14px calc(96px + var(--sab))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:#fff;border-top:2px solid var(--line);padding:4px 4px calc(4px + var(--sab))}
+.nav button{flex:1;max-width:100px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;border-radius:14px;font-weight:800;font-size:12px;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--teal);background:var(--teal-soft)}
+.nav .e{font-size:23px;line-height:26px;height:26px;display:grid;place-items:center}
+.nav .e .sp{--s:2}
+@media (min-width:760px){
+  .shell{flex-direction:row}
+  .nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:8px;width:108px;flex:none;border-top:0;border-right:2px solid var(--line);padding:calc(20px + var(--sat)) 10px 20px}
+  .nav button{max-width:none;flex:none;min-height:76px;font-size:13.5px}
+  .shell>.main{max-width:1120px;padding:calc(22px + var(--sat)) 28px 40px}
+}
+/* ---------- T8 Casa ---------- */
+.casa{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.casa .col{gap:12px}
+@media (min-width:900px){.casa{grid-template-columns:minmax(340px,1fr) minmax(340px,1fr);gap:24px;align-items:start}.casa .col-l{position:sticky;top:22px}}
+.hud{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 8px 6px 6px}
+.hud .nm{font-family:"NA",ui-rounded,sans-serif;font-size:20px;text-transform:uppercase;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hud .stats{display:flex;gap:6px;flex-wrap:wrap}
+.goal{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.goal .row{margin-bottom:6px}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 10px;min-height:64px;font-weight:700}
+.task .ico{font-size:26px;width:34px;text-align:center;flex:none}
+.task .nm{flex:1;min-width:0;line-height:1.25}
+.task .nm small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.task .act{display:flex;align-items:center;gap:6px;flex:none}
+.task.wait{background:#FFF7E3;border-color:#F2D9A8}
+.task.approved{background:#EEF8EC;border-color:#BFE3B9}
+.task.retry{border-color:#F2B4C6}
+.task .st{font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;color:#35723A}
+.task .stars{font-weight:900;color:#8A5A00;display:flex;align-items:center;gap:3px;font-size:14px}
+.task .stars .sp{--s:2}
+.task .note{display:block;margin-top:4px;background:var(--rose-soft);border-radius:10px;padding:4px 8px;color:#7A2440;font-size:13.5px}
+.empty{text-align:center;padding:22px 12px;color:var(--muted);font-weight:800;background:#fff;border:2px dashed var(--line);border-radius:18px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0}
 /* @@CSS-END */
 </style>
 </head>
@@ -394,6 +433,12 @@ const I18N = {
     'praise.5': 'Mais uma pra conta!', 'praise.6': 'Casa brilhando!', 'praise.7': 'Você é demais!', 'praise.8': 'Ajudante de primeira!',
     'sq.1': 'Nome do primeiro bichinho da família?', 'sq.2': 'Cidade onde um dos pais nasceu?', 'sq.3': 'Comida favorita da família?', 'sq.4': 'Nome da primeira escola de um dos pais?',
     'boot.loading': 'Carregando…',
+    'nav.home': 'Casa', 'nav.pets': 'Pets', 'nav.bag': 'Mochila', 'nav.streak': 'Sequência', 'nav.trophies': 'Troféus', 'nav.switch': 'Trocar jogador',
+    'home.today': 'Tarefas de hoje', 'home.goal': '{a} de {b}', 'home.goal.all': 'meta: todas', 'home.goal.min': 'meta: {n}',
+    'home.done': 'Feito!', 'home.wait': 'aguardando', 'home.undo': 'Desfazer', 'home.approved': 'Aprovada', 'home.extra': 'extra',
+    'home.empty': 'Peça para um adulto criar suas tarefas.', 'home.rest': 'Hoje é dia de folga! As tarefas de hoje dão estrelas extras.',
+    'home.nothing': 'Hoje não tem tarefa obrigatória. Aproveite!', 'home.stars': '{n} estrelas', 'home.streak': '{n} dias seguidos',
+    'home.marked': 'Marcado! Agora é só um adulto aprovar.', 'home.undone': 'Pronto, desfeito.',
     'who.title': 'Quem vai jogar?', 'who.sub': 'Toque no seu rostinho', 'who.new': 'Novo jogador', 'who.parents': 'Área dos pais',
     'who.pending': '{n} para aprovar', 'who.streak': '{n} dias seguidos', 'who.full': 'Máximo de 6 jogadores.',
     'setup.intro.title': 'Agora, um adulto!', 'setup.intro.text': 'Para os pais aprovarem as tarefas, vamos criar um PIN secreto de 4 números. Chame um adulto para continuar.',
@@ -684,6 +729,76 @@ Engine.importPack = function (S, packId, profileIds) {
 
 /** Marcações aguardando aprovação dos pais (fila T20 e número no cadeado, RF-APR-05). */
 Engine.pending = S => S.log.filter(e => e.status === 'done');
+
+/* ---------- tarefas do dia, meta e marcação (RF-TAR-03 a 06, RN-04, RN-05) ---------- */
+Engine.restDays = (S, P) => (P && Array.isArray(P.restDays) ? P.restDays : S.settings.restDays);
+Engine.isRest = (S, P, date) => Engine.restDays(S, P).includes(D.wd(date));
+/** Tarefas do perfil naquele dia da semana, na ordem definida pelos pais. */
+Engine.tasksFor = (S, P, date) => {
+  const wd = D.wd(date);
+  return S.tasks.filter(tk => tk.profiles.includes(P.id) && tk.days.includes(wd)).sort((a, b) => a.order - b.order);
+};
+Engine.entryFor = (S, pid, tid, date) => S.log.find(e => e.profile === pid && e.task === tid && e.date === date) || null;
+/** RF-SEQ-01: a meta escolhida vale a partir do dia seguinte à mudança. */
+Engine.goalSetting = (S, date) => (S.settings.dayGoalFrom && date < S.settings.dayGoalFrom ? S.settings.dayGoalPrev : S.settings.dayGoal);
+/** Situação do dia: obrigatórias, meta (RN-04), aprovadas que contam (no prazo), dia neutro (RN-05). */
+Engine.dayInfo = (S, P, date) => {
+  const required = Engine.tasksFor(S, P, date).filter(tk => tk.required);
+  const rest = Engine.isRest(S, P, date);
+  const total = required.length;
+  const g = Engine.goalSetting(S, date);
+  const goal = g === 'all' ? total : Math.min(Number(g) || total, total);
+  const approved = S.log.filter(e => e.profile === P.id && e.date === date && e.status === 'approved' && e.req && e.onTime).length;
+  const neutral = rest || total === 0;
+  return { required, total, goal, approved, rest, neutral, complete: !neutral && approved >= goal };
+};
+/** Estado da tarefa para a criança: todo, wait (aguardando), approved ou retry. */
+Engine.taskStatus = (S, P, tk, date) => {
+  const e = Engine.entryFor(S, P.id, tk.id, date);
+  if (!e) return { st: 'todo', e: null };
+  return { st: e.status === 'done' ? 'wait' : e.status === 'approved' ? 'approved' : e.status === 'retry' ? 'retry' : 'todo', e };
+};
+/** Crédito de estrelas com registro de origem e valor (RF-PTS-01). As estrelas nunca diminuem (RF-PTS-02). */
+Engine.credit = (S, P, value, source, ref) => {
+  value = Math.max(0, Math.round(value));
+  if (!value) return 0;
+  P.starsTotal += value;
+  S.credits.push({ date: D.today(), at: D.iso(), profile: P.id, source, value, ref: ref || null });
+  return value;
+};
+Engine.taskStars = (S, base) => Math.ceil(base * (S.settings.starMultiplier || 1)); // RN-03
+/** Aprovação de uma marcação: credita as estrelas e registra no histórico. */
+Engine.approve = (S, e) => {
+  const P = Engine.profile(S, e.profile);
+  if (!P || e.status !== 'done') return null;
+  const now = Clock.now();
+  e.status = 'approved';
+  e.approvedAt = D.iso(now);
+  e.onTime = now < D.deadline(e.date);
+  e.stars = Engine.credit(S, P, Engine.taskStars(S, e.base), 'task', e.task);
+  e.note = null;
+  return e;
+};
+/** RF-TAR-04/05: "Feito!" uma vez por dia por perfil; com confiança, aprova na hora. */
+Engine.markDone = (S, P, taskId) => {
+  const tk = S.tasks.find(x => x.id === taskId);
+  const date = D.today();
+  if (!tk || !Engine.tasksFor(S, P, date).includes(tk)) return null;
+  let e = Engine.entryFor(S, P.id, tk.id, date);
+  if (e && (e.status === 'done' || e.status === 'approved')) return null;
+  if (!e) { e = { date, profile: P.id, task: tk.id }; S.log.push(e); }
+  Object.assign(e, { status: 'done', markedAt: D.iso(), approvedAt: null, stars: 0, title: tk.title, icon: tk.icon, base: tk.stars, req: !!tk.required, onTime: false, note: e.note || null });
+  e.note = null; // RF-TAR-07: o recado some quando a criança marca de novo
+  if (tk.trusted) Engine.approve(S, e);
+  return e;
+};
+/** Enquanto aguarda, a criança pode desfazer o "Feito!". */
+Engine.undoDone = (S, P, taskId) => {
+  const e = Engine.entryFor(S, P.id, taskId, D.today());
+  if (!e || e.status !== 'done') return false;
+  S.log.splice(S.log.indexOf(e), 1);
+  return true;
+};
 
 // @@ENGINE-END
 if (typeof globalThis !== 'undefined') globalThis.TDH = { APP, CONTENT, I18N, RARITIES, PET, ITEM, CATALOG, D, Clock, RNG, t, setLang: l => { LANG = l; },
@@ -1021,6 +1136,66 @@ function openProfile(pid) {
   go('home');
 }
 function curP() { return Engine.profile(S, ui.pid); }
+
+/* ---------- casca da criança (barra de navegação) ---------- */
+const NAV = [['home', '🏠', 'nav.home']];
+function shell(active, inner) {
+  const nav = NAV.map(([id, ic, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') + '><span class="e">' + ic + '</span>' + t(key) + '</button>').join('');
+  return '<div class="shell"><nav class="nav" aria-label="' + esc(APP.name) + '">' + nav + '</nav><div class="main">' + inner + '</div></div>';
+}
+ACT.nav = d => go(d.s);
+function hudHTML(P) {
+  return '<div class="hud" id="hud">' + faceHTML(P) + '<div class="who"><span class="nm">' + esc(P.name) + '</span><span class="stats">' +
+    '<span class="pill" aria-label="' + t('home.stars', { n: P.starsTotal }) + '">' + sp('estrela') + '<span id="hud-stars">' + fmtNum(P.starsTotal) + '</span></span>' +
+    '<span class="pill" aria-label="' + t('home.streak', { n: P.streak }) + '">' + sp('fogo') + P.streak + '</span>' +
+    (P.shields ? '<span class="pill">' + sp('escudo') + P.shields + '</span>' : '') + '</span></div>' +
+    '<span id="hud-extra"></span>' + lockBtn() +
+    '<button class="ibtn" data-act="switch" aria-label="' + t('nav.switch') + '">👥</button></div>';
+}
+ACT.switch = () => { ui.pid = null; go('who'); };
+
+/* ---------- T8 · Casa (RF-TAR-03 a 06, RF-PTS-03, RF-PET-05) ---------- */
+function taskRow(P, tk, today) {
+  const { st, e } = Engine.taskStatus(S, P, tk, today);
+  const stars = '<span class="stars">+' + (e && e.stars ? e.stars : Engine.taskStars(S, tk.stars)) + sp('estrela') + '</span>';
+  let act;
+  if (st === 'approved') act = '<span class="st">✓ ' + t('home.approved') + '</span>';
+  else if (st === 'wait') act = '<span class="st" style="color:#8A5A00">⏳ ' + t('home.wait') + '</span><button class="btn sm" data-act="undo" data-t="' + tk.id + '">↩ ' + t('home.undo') + '</button>';
+  else act = '<button class="btn sm teal" data-act="done" data-t="' + tk.id + '">✋ ' + t('home.done') + '</button>';
+  const note = st === 'retry' && e.note ? '<span class="note">💬 ' + esc(e.note) + '</span>' : '';
+  return '<div class="task ' + st + '"><span class="ico" aria-hidden="true">' + esc(tk.icon) + '</span><span class="nm">' + esc(tk.title) +
+    (tk.required ? '' : '<small>' + t('home.extra') + '</small>') + note + '</span><span class="act">' + stars + act + '</span></div>';
+}
+function goalHTML(P, info) {
+  if (info.rest) return '<div class="goal b">😴 ' + t('home.rest') + '</div>';
+  if (!info.total) return '';
+  const g = Engine.goalSetting(S, D.today());
+  const pct = info.goal ? Math.min(100, Math.round(info.approved / info.goal * 100)) : 100;
+  return '<div class="goal"><div class="row between"><b>' + t('home.today') + '</b><span class="b">' + t('home.goal', { a: Math.min(info.approved, info.goal), b: info.goal }) +
+    ' · <span class="sub">' + (g === 'all' ? t('home.goal.all') : t('home.goal.min', { n: info.goal })) + '</span></span></div><div class="bar"><b style="width:' + pct + '%"></b></div></div>';
+}
+SCREENS.home = {
+  render() {
+    const P = curP();
+    if (!P) return '';
+    const today = D.today();
+    const list = Engine.tasksFor(S, P, today);
+    const info = Engine.dayInfo(S, P, today);
+    const sorted = list.slice().sort((a, b) => (Engine.taskStatus(S, P, a, today).st === 'approved') - (Engine.taskStatus(S, P, b, today).st === 'approved'));
+    const tasks = sorted.length ? sorted.map(tk => taskRow(P, tk, today)).join('') :
+      '<div class="empty">' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : '🙋 ' + t('home.empty')) + '</div>';
+    return shell('home', '<div class="casa"><div class="col col-l">' + hudHTML(P) + '<div id="msg-slot"></div>' + sceneHTML(P) + goalHTML(P, info) + '<div id="box-slot"></div><div id="pot-slot"></div></div>' +
+      '<div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') + '<span class="sub">' + t('wdf.' + D.wd(today)) + '</span></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
+  },
+};
+ACT.done = d => {
+  const P = curP();
+  const e = Engine.markDone(S, P, d.t);
+  if (!e) return;
+  commit();
+  if (e.status === 'done') toast(t('home.marked'));
+};
+ACT.undo = d => { if (Engine.undoDone(S, curP(), d.t)) { commit(); toast(t('home.undone')); } };
 
 // @@UI-END
 function boot() {
