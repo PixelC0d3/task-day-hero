@@ -352,3 +352,49 @@ test('RN-18 / RN-14 / RF-ITM-03/04: oldest box first, voucher on milestones, equ
   assert.equal(T.Engine.equip(P, 'bone_treat'), false, 'treats are not equipped');
   assert.deepEqual(plain(P.equipped), { head: 'cap', pet: null, background: 'bg_beach' });
 });
+
+test('RF-TAR-01: create, validate, edit, reorder and delete tasks (stars stay)', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 2 });
+  const bad = T.Engine.saveTask(S, { title: '  ', stars: 60, days: [], profiles: [] });
+  assert.deepEqual(Object.keys(bad.errors).sort(), ['days', 'profiles', 'stars', 'title']);
+  assert.equal(T.Engine.validateTask(S, { title: 'x'.repeat(31), stars: 5, days: [1], profiles: [P.id] }).errors.title, 'long');
+  const ok = T.Engine.saveTask(S, { title: ' Regar  as plantas ', icon: '🪴', stars: 7, days: [3, 1, 3], profiles: [P.id, 'ghost'], required: false, trusted: true });
+  assert.equal(ok.ok, true);
+  assert.deepEqual(plain(T.Engine.validateTask(S, ok.task).value.days), [1, 3]);
+  assert.equal(ok.task.title, 'Regar as plantas');
+  assert.deepEqual(plain(ok.task.profiles), [P.id]);
+  assert.equal(S.tasks.length, 3);
+  const e = T.Engine.markDone(S, P, S.tasks[0].id);
+  T.Engine.approve(S, e);
+  const stars = P.starsTotal;
+  T.Engine.saveTask(S, Object.assign({}, S.tasks[0], { title: 'Novo nome' }));
+  assert.equal(S.tasks[0].title, 'Novo nome');
+  assert.equal(T.Engine.moveTask(S, ok.task.id, -1), true);
+  assert.deepEqual(plain(S.tasks.slice().sort((a, b) => a.order - b.order).map(x => x.title))[1], 'Regar as plantas');
+  assert.equal(T.Engine.moveTask(S, S.tasks.slice().sort((a, b) => a.order - b.order)[0].id, -1), false);
+  T.Engine.deleteTask(S, S.tasks[0].id);
+  assert.equal(P.starsTotal, stars, 'stars earned stay');
+  assert.equal(S.log.length, 1, 'history stays');
+  for (let i = S.tasks.length; i < 20; i++) S.tasks.push({ id: 'x' + i, title: 'x', icon: '⭐', stars: 5, days: [1], profiles: [P.id], required: true, order: 99 + i });
+  assert.ok(T.Engine.validateTask(S, { title: 'mais uma', stars: 5, days: [1], profiles: [P.id] }).errors.limit, 'RN-21');
+});
+
+test('RF-SEQ-01 / RF-PER-06: goal change valid from tomorrow; removing a profile erases its progress', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 4 });
+  assert.equal(T.Engine.setDayGoal(S, 2), true);
+  assert.equal(T.Engine.dayInfo(S, P, '2026-12-16').goal, 4, 'today keeps "all"');
+  assert.equal(T.Engine.dayInfo(S, P, '2026-12-17').goal, 2);
+  assert.equal(T.Engine.setDayGoal(S, 2), false);
+  const Q = T.Engine.createProfile(S, { name: 'Leo', gender: 'M', avatar: 'boy_1', pet: 'mingau' });
+  S.tasks[0].profiles.push(Q.id);
+  T.Engine.approve(S, T.Engine.markDone(S, Q, S.tasks[0].id));
+  assert.equal(T.Engine.renameProfile(S, Q.id, 'ana').duplicate, true, 'repeated name warns');
+  assert.equal(T.Engine.renameProfile(S, Q.id, 'Léo').ok, true);
+  assert.equal(Q.name, 'Léo');
+  assert.equal(T.Engine.removeProfile(S, Q.id), true);
+  assert.equal(S.profiles.length, 1);
+  assert.equal(S.log.some(e => e.profile === Q.id) || S.credits.some(c => c.profile === Q.id), false);
+  assert.ok(S.tasks.every(tk => !tk.profiles.includes(Q.id)));
+});

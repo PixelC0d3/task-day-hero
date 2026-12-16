@@ -1,5 +1,5 @@
 /* T19–T22 · Parents' area (cooler palette to set it apart from the kids' screens) */
-#app.parent,#app.scr-setup{background:var(--pbg)}
+#app.parent,#app.scr-setup{background:var(--pbg);min-height:100vh;min-height:100dvh}
 .adult{background:var(--navy);color:#fff;border-radius:18px;padding:16px}
 .tips li{margin:8px 0;font-weight:700}
 .packlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
@@ -29,3 +29,25 @@
 .arow .acts{display:flex;gap:6px;margin-left:auto}
 .tag{align-self:flex-start;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#EEF2F5;color:#44586A}
 .tag.late{background:#FFE7CC;color:#8A4B00}
+/* T21 tasks */
+.tlist{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--pline);border-radius:14px;padding:6px 8px}
+.trow .ico{font-size:26px;width:34px;text-align:center}
+.trow .nm{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;border:0;padding:4px 0;text-align:left;font:inherit;min-height:48px}
+.trow .meta{font-size:13px;color:var(--muted);font-weight:700}
+.trow .faces{display:flex;gap:4px}
+.trow .faces .face{--fs:26px}
+.trow .move{display:flex;flex-direction:column;gap:4px}
+.ibtn.sm{width:40px;height:34px;min-height:0;font-size:13px}
+.days i{font-style:normal;display:inline-block;width:1.1em;text-align:center;color:#C3CBD3}
+.days i.on{color:var(--navy)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.icons button{min-height:46px;font-size:24px;border:2px solid var(--pline);border-radius:12px;background:#fff}
+.icons button[aria-pressed=true]{border-color:var(--navy);background:#E3EAF2;box-shadow:inset 0 0 0 2px var(--navy)}
+.seg.days button{min-width:40px}
+.pbtn{display:flex;align-items:center;gap:8px;justify-content:center}
+.tog small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.btn.danger{color:#B3261E}
+.prof{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--pline);border-radius:14px;padding:10px 12px}
+.prof small{display:block;color:var(--muted);font-weight:700}
+.col.gap{display:flex;flex-direction:column;gap:8px}

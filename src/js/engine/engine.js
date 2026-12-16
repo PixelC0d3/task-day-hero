@@ -29,3 +29,21 @@ Engine.createProfile = function (S, { name, gender, avatar, look, pet }) {
   S.profiles.push(P);
   return P;
 };
+
+/* ---------- managing profiles (RF-PER-06) ---------- */
+Engine.renameProfile = (S, id, name) => {
+  const P = Engine.profile(S, id);
+  const v = Engine.validateName(S, name, id);
+  if (P && v.ok) P.name = v.value;
+  return v;
+};
+/** Removes the profile and all its progress (history, credits). Tasks stay for the other profiles. */
+Engine.removeProfile = (S, id) => {
+  const i = S.profiles.findIndex(p => p.id === id);
+  if (i < 0) return false;
+  S.profiles.splice(i, 1);
+  for (const tk of S.tasks) tk.profiles = tk.profiles.filter(p => p !== id);
+  S.log = S.log.filter(e => e.profile !== id);
+  S.credits = S.credits.filter(c => c.profile !== id);
+  return true;
+};

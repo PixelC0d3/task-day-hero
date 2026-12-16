@@ -106,3 +106,67 @@ Engine.undoDone = (S, P, taskId) => {
   S.log.splice(S.log.indexOf(e), 1);
   return true;
 };
+
+/* ---------- editing tasks (RF-TAR-01, RN-21) ---------- */
+Engine.blankTask = S => ({ id: null, title: '', icon: TASK_ICONS[0], stars: DIFFICULTY.medium, days: PACK_DAYS.slice(), profiles: S.profiles.map(P => P.id), required: true, trusted: false });
+/** Name 1–30, stars 1–50, at least 1 day and 1 profile, and at most 20 tasks per day per profile. */
+Engine.validateTask = (S, d) => {
+  const errors = {};
+  const title = String(d.title || '').replace(/\s+/g, ' ').trim();
+  if (!title) errors.title = 'empty';
+  else if (title.length > RULES.taskTitleMax) errors.title = 'long';
+  const stars = Math.round(Number(d.stars));
+  if (!(stars >= RULES.taskStarsMin && stars <= RULES.taskStarsMax)) errors.stars = 'range';
+  const days = [...new Set((d.days || []).map(Number))].filter(x => x >= 0 && x <= 6).sort();
+  if (!days.length) errors.days = 'none';
+  const profiles = (d.profiles || []).filter(id => Engine.profile(S, id));
+  if (!profiles.length) errors.profiles = 'none';
+  if (!errors.days && !errors.profiles) {
+    const over = Engine.dayOverflow(S, profiles, days, d.id, 1);
+    if (over) errors.limit = over;
+  }
+  return { ok: !Object.keys(errors).length, errors, value: { title, icon: d.icon || '⭐', stars, days, profiles, required: !!d.required, trusted: !!d.trusted } };
+};
+Engine.saveTask = (S, d) => {
+  const v = Engine.validateTask(S, d);
+  if (!v.ok) return v;
+  let tk = d.id && S.tasks.find(x => x.id === d.id);
+  if (tk) Object.assign(tk, v.value);
+  else {
+    tk = Object.assign({ id: makeId('t'), order: S.tasks.reduce((m, x) => Math.max(m, x.order), -1) + 1 }, v.value);
+    S.tasks.push(tk);
+  }
+  v.task = tk;
+  return v;
+};
+/** Deleting a task keeps the history and the stars already earned (log entries keep a snapshot). */
+Engine.deleteTask = (S, id) => {
+  const i = S.tasks.findIndex(x => x.id === id);
+  if (i < 0) return false;
+  S.tasks.splice(i, 1);
+  return true;
+};
+/** Moves a task up (-1) or down (+1) in the parents' order. */
+Engine.moveTask = (S, id, dir) => {
+  const list = S.tasks.slice().sort((a, b) => a.order - b.order);
+  list.forEach((x, i) => { x.order = i; });
+  const i = list.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return false;
+  list[i].order = j;
+  list[j].order = i;
+  return true;
+};
+
+/* ---------- day goal and rest days (RF-SEQ-01, RF-PAI-02) ---------- */
+/** A new goal is valid from tomorrow; today keeps the rule it started with. */
+Engine.setDayGoal = (S, value) => {
+  value = value === 'all' ? 'all' : Math.max(1, Math.min(RULES.maxTasksPerDay, Math.round(Number(value)) || 1));
+  const today = Dates.today();
+  if (Engine.goalSetting(S, Dates.add(today, 1)) === value) return false;
+  S.settings.dayGoalPrev = Engine.goalSetting(S, today);
+  S.settings.dayGoalFrom = Dates.add(today, 1);
+  S.settings.dayGoal = value;
+  return true;
+};
+Engine.setRestDays = (S, days) => { S.settings.restDays = [...new Set(days.map(Number))].filter(x => x >= 0 && x <= 6).sort(); };
