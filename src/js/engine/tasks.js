@@ -60,6 +60,7 @@ Engine.credit = (S, P, value, source, ref) => {
   P.starsTotal += value;
   S.credits.push({ date: Dates.today(), at: Dates.stamp(), profile: P.id, source, value, ref: ref || null });
   Engine.checkPets(S, P); // RN-15: checked at every credit
+  Engine.checkAchievements(P);
   return value;
 };
 Engine.taskStars = (S, base) => Math.ceil(base * (S.settings.starMultiplier || 1));
@@ -86,6 +87,7 @@ Engine.approve = (S, e) => {
   Engine.addFriendship(S, P, e.pet, FRIENDSHIP.perTask);
   if (e.onTime && e.required && Engine.dayInfo(S, P, e.date).complete) Engine.completeDay(S, P, e.date);
   if (missed) Engine.celebrate(P, { type: 'party', pet: e.pet }); // RF-PET-08: the missing goes away with a party
+  Engine.checkAchievements(P);
   return e;
 };
 /** "Done!": once per task per day per profile; a trusted task is approved right away. */

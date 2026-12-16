@@ -36,7 +36,7 @@ Engine.recompute = P => {
 
 /* ---------- celebrations (RF-APR-03) ---------- */
 /* Modal celebrations show in this order when the profile opens; notices (reset, shield) are banners on the house. */
-const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4 };
+const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4, trophy: 5 };
 const NOTICE_TYPES = ['reset', 'shield'];
 Engine.celebrate = (P, c) => {
   c.id = makeId('c');
@@ -50,7 +50,10 @@ Engine.takeCelebrations = P => {
   if (!list.length) return [];
   P.celebrations = P.celebrations.filter(c => NOTICE_TYPES.includes(c.type));
   const tasks = list.filter(c => c.type === 'task');
-  let out = list.filter(c => c.type !== 'task');
+  const trophies = list.filter(c => c.type === 'trophy');
+  let out = list.filter(c => c.type !== 'task' && c.type !== 'trophy');
+  // all the achievements earned meanwhile in one card (RF-V1-03)
+  if (trophies.length) out.push(Object.assign(trophies[0], { ids: [].concat(...trophies.map(c => c.ids)) }));
   if (tasks.length > RULES.groupCelebrationsAbove) {
     out.push({ id: makeId('c'), type: 'tasks', count: tasks.length, stars: tasks.reduce((s, c) => s + c.stars, 0), pet: tasks[tasks.length - 1].pet });
   } else out = tasks.concat(out);
@@ -58,6 +61,16 @@ Engine.takeCelebrations = P => {
 };
 Engine.notices = P => P.celebrations.filter(c => NOTICE_TYPES.includes(c.type));
 Engine.dismissNotice = (P, id) => { P.celebrations = P.celebrations.filter(c => c.id !== id); };
+
+/* ---------- achievements (RF-V1-03) ---------- */
+/** Gives the achievements reached (once each) and makes one 'trophy' card for them. Cheap: called after every change. */
+Engine.checkAchievements = P => {
+  const got = ACHIEVEMENTS.filter(a => !P.achievements[a.id] && a.value(P) >= a.goal).map(a => a.id);
+  if (!got.length) return got;
+  for (const id of got) P.achievements[id] = Dates.today();
+  Engine.celebrate(P, { type: 'trophy', ids: got });
+  return got;
+};
 
 /* ---------- pets (RF-PET-01, RN-15) and friendship (RN-16) ---------- */
 Engine.petReady = (P, sp) => P.starsTotal >= sp.cost && (!sp.legendary || P.bestStreak >= RULES.legendaryStreak);
@@ -90,6 +103,7 @@ Engine.addFriendship = (S, P, petId, n) => {
     P.collected[item] = true;
     Engine.celebrate(P, { type: 'exclusive', pet: petId, item });
   }
+  Engine.checkAchievements(P);
   return ps.friendship - before;
 };
 /* RF-PET-06: one cuddle a day per pet (+1). RF-ITM-05: treats are consumables (+5 or +15). */
@@ -167,6 +181,7 @@ Engine.tick = S => {
     }
     Engine.recompute(P);
     Engine.checkPets(S, P); // e.g. after importing a backup or a migration
+    Engine.checkAchievements(P);
   }
   Engine.pruneHistory(S);
   return true;

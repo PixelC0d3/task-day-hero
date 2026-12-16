@@ -45,6 +45,7 @@ Engine.openBox = (S, P) => {
   if (box.voucher) res.voucher = Engine.grantVoucher(S, P, box);
   P.stats.boxesOpened++;
   P.lastBox = { at: Dates.stamp(), tier: res.tier, item: res.item, duplicate: res.duplicate };
+  Engine.checkAchievements(P);
   return res;
 };
 

@@ -34,7 +34,7 @@ ACTIONS['celeb-adopt'] = d => {
   if (Engine.setActivePet(currentProfile(), d.pet)) { save(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
   ACTIONS['celeb-next']();
 };
-const CELEB_SOUND = { task: 'star', tasks: 'star', day: 'approve', pet: 'unlock', level: 'unlock', exclusive: 'unlock', party: 'approve' };
+const CELEB_SOUND = { task: 'star', tasks: 'star', day: 'approve', pet: 'unlock', level: 'unlock', exclusive: 'unlock', party: 'approve', trophy: 'unlock' };
 const petG = id => (PET[id] && PET[id].gender === 'f' ? 'f' : 'm');
 const plusStars = n => '<span class="plus" aria-label="' + t('home.stars', { n }) + '">+' + n + sprite('star', 3) + '</span>';
 function celebStage(P, petId, extra, state) {
@@ -63,6 +63,10 @@ const CELEBRATIONS = {
     '<button class="btn ghost" data-act="celeb-next">' + t('box.keep') + '</button></div>',
   party: (P, c) => '<h2 class="pf t-l" id="celeb-t">🎉 ' + t('celeb.party') + '</h2>' + celebStage(P, c.pet, '<i class="confetti" aria-hidden="true"></i>', 'party') +
     '<p class="b big">' + t('celeb.party.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
+  trophy: (P, c) => '<h2 class="pf t-l" id="celeb-t">🏆 ' + tn('trophy.new', c.ids.length) + '</h2><ul class="trophy-list">' +
+    c.ids.filter(id => ACHIEVEMENTS.some(a => a.id === id)).slice(0, 6).map(id => trophyBadge(ACHIEVEMENTS.find(a => a.id === id), true, 'popin')).join('') + '</ul>' +
+    (c.ids.length > 6 ? '<p class="sub">' + t('trophy.more', { n: c.ids.length - 6 }) + '</p>' : '') +
+    '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
   pet: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.pet') + '</h2><div class="celeb-stage reveal">' + petFigure(c.pet, null, 8, 'jump') + '</div>' +
     '<p class="pf t-m">' + t('pet.' + c.pet) + '</p><p class="sub">' + t('species.' + c.pet) + '</p>' +
     '<p class="fact"><b>' + t('celeb.fact') + '</b> ' + t('fact.' + c.pet) + '</p><div class="row ctr gap">' +

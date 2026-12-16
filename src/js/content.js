@@ -157,3 +157,21 @@ const SECURITY_QUESTIONS = ['security.q1', 'security.q2', 'security.q3', 'securi
 const PET = Object.fromEntries(PETS.map(p => [p.id, p]));
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const CATALOG = ITEMS.filter(i => RARITIES.includes(i.rarity)); // the 24 box items
+
+/* Achievements (RF-V1-03): each one is earned once, when value(P) reaches goal. */
+const friendTop = P => Math.max(0, ...Object.values(P.pets).map(p => FRIENDSHIP.levels.filter(x => p.friendship >= x).length));
+const ACHIEVEMENTS = [
+  { id: 'first_task',  icon: '✅', goal: 1,    value: P => P.stats.tasksApproved },
+  { id: 'tasks_25',    icon: '🧹', goal: 25,   value: P => P.stats.tasksApproved },
+  { id: 'tasks_100',   icon: '🏅', goal: 100,  value: P => P.stats.tasksApproved },
+  { id: 'first_day',   icon: '🎯', goal: 1,    value: P => P.stats.daysCompleted },
+  { id: 'streak_3',    icon: '🔥', goal: 3,    value: P => P.bestStreak },
+  { id: 'streak_7',    icon: '📅', goal: 7,    value: P => P.bestStreak },
+  { id: 'streak_30',   icon: '🌟', goal: 30,   value: P => P.bestStreak },
+  { id: 'first_box',   icon: '🎁', goal: 1,    value: P => P.stats.boxesOpened },
+  { id: 'boxes_30',    icon: '🧰', goal: 30,   value: P => P.stats.boxesOpened },
+  { id: 'stars_1000',  icon: '⭐', goal: 1000, value: P => P.starsTotal },
+  { id: 'best_friend', icon: '💛', goal: FRIENDSHIP.levels.length, value: friendTop },
+  { id: 'collector',   icon: '🎒', goal: CATALOG.length, value: P => CATALOG.filter(it => P.collected[it.id]).length },
+  { id: 'all_pets',    icon: '🐾', goal: PETS.length, value: P => PETS.filter(p => P.pets[p.id]).length },
+];

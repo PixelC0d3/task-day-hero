@@ -191,7 +191,7 @@ test('UC-02 / RF-SEQ-02 / RF-CX-01: the approval that closes the goal gives stre
   assert.deepEqual(plain(P.pendingBoxes.map(b => [b.earnedOn, b.tier, b.streakAt])), [['2026-12-16', 'wood', 6]]);
   assert.deepEqual(plain(S.credits.map(c => c.source)), ['task', 'task', 'task', 'task', 'day']);
   const cs = T.Engine.takeCelebrations(P);
-  assert.deepEqual(plain(cs.map(c => c.type)), ['tasks', 'day'], 'more than 3 tasks are grouped, then the box');
+  assert.deepEqual(plain(cs.map(c => c.type)), ['tasks', 'day', 'trophy'], 'more than 3 tasks are grouped, then the box, then the trophies');
   assert.equal(cs[0].count, 4);
   assert.equal(cs[0].stars, sum);
   assert.equal(P.celebrations.length, 0);
@@ -279,13 +279,13 @@ test('UC-06 / RN-15: pets unlock at the threshold; the legendary also needs reco
   T.Engine.approve(S, markAll(T, S, P)[0]);
   assert.ok(P.pets.bicudo, 'Bicudo at 600');
   const cs = T.Engine.takeCelebrations(P);
-  assert.deepEqual(plain(cs.map(c => c.type + ':' + (c.pet || ''))), ['task:capi', 'day:', 'pet:bicudo'], 'tasks → box → new pet');
+  assert.deepEqual(plain(cs.map(c => c.type + ':' + (c.pet || ''))), ['task:capi', 'day:', 'pet:bicudo', 'trophy:'], 'tasks → box → new pet → trophies');
   T.Engine.credit(S, P, 5000, 'test');
   assert.equal(!!P.pets.pintada, false, 'legendary waits for record 7');
   P.bestStreak = 7;
   T.Engine.credit(S, P, 1, 'test');
   assert.ok(P.pets.pintada);
-  const names = T.Engine.takeCelebrations(P).map(c => c.pet);
+  const names = T.Engine.takeCelebrations(P).filter(c => c.type === 'pet').map(c => c.pet);
   assert.deepEqual(plain(names), ['soneca', 'dourado', 'rosinha', 'guara', 'pintada'], 'one scene each, in order');
 });
 
@@ -344,6 +344,7 @@ test('RN-18 / RN-14 / RF-ITM-03/04: oldest box first, voucher on milestones, equ
   assert.equal(r.voucher.text, 'Escolher o filme');
   assert.equal(P.vouchers.length, 1);
   P.inventory.bow = 1; P.inventory.cap = 1; P.inventory.bg_beach = 1;
+  delete P.inventory.royal_tiara; // a box may have given it
   assert.equal(T.Engine.equip(P, 'bow'), true);
   assert.equal(T.Engine.equip(P, 'cap'), true);
   assert.equal(P.equipped.head, 'cap', 'replaces the item of the same slot');
@@ -587,4 +588,31 @@ test('RF-V1-07: seasons by date; a themed box brings the season item once, then 
     assert.notEqual(r.rarity, 'seasonal');
     assert.equal(P.inventory.santa_hat, 1);
   }
+});
+
+test('RF-V1-03: achievements are earned once, when reached, in one trophy card', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 2 });
+  assert.deepEqual(plain(P.achievements), {});
+  assert.equal(T.Engine.checkAchievements(P).length, 0);
+  for (const tk of S.tasks) T.Engine.markDone(S, P, tk.id);
+  T.Engine.approveAll(S, P.id);
+  assert.deepEqual(plain(Object.keys(P.achievements).sort()), ['first_day', 'first_task']);
+  assert.equal(P.achievements.first_task, '2026-12-16');
+  const cards = T.Engine.takeCelebrations(P).filter(c => c.type === 'trophy');
+  assert.equal(cards.length, 1, 'one card for the achievements earned together');
+  assert.deepEqual(plain(cards[0].ids.slice().sort()), ['first_day', 'first_task']);
+  // progress values and goals
+  P.bestStreak = 7;
+  P.stats.boxesOpened = 30;
+  T.Engine.checkAchievements(P);
+  assert.ok(['streak_3', 'streak_7', 'first_box', 'boxes_30'].every(id => P.achievements[id]));
+  assert.equal(P.achievements.streak_30, undefined);
+  for (const sp of T.PETS) P.pets[sp.id] = P.pets[sp.id] || { friendship: 0, unlockedAt: '2026-12-16', exclusiveGiven: false };
+  T.Engine.addFriendship(S, P, 'capi', 80);
+  assert.ok(P.achievements.all_pets && P.achievements.best_friend);
+  // never twice
+  const n = P.celebrations.length;
+  assert.equal(T.Engine.checkAchievements(P).length, 0);
+  assert.equal(P.celebrations.length, n);
 });
