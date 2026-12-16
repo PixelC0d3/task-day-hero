@@ -67,7 +67,7 @@ I18N.en = {
   'tour.box': 'Reaching the goal gives you a surprise box with a gift inside!', 'tour.streak': 'Every day you reach the goal grows your streak 🔥. Bigger streak, better box!',
   'tour.nav': 'This menu has your streak, backpack, pets and trophies.', 'tour.bye': "That's it! Now it's your turn. Ready?",
   'meta.description': 'Chores become an adventure: stars, Brazilian pets and a surprise box every day.',
-  'pwa.install': 'Install the app', 'pwa.installed': 'App installed! Open it from its icon.', 'pwa.updated': 'A new version was installed. Close and reopen the app to see it.',
+  'pwa.install': 'Install the app', 'pwa.installed': 'App installed! Open it from its icon.', 'update.title': 'New version!', 'update.text': "An update for the app is here. Tap OK to update: everyone's progress stays saved.",
   'pwa.ios.title': 'Install on iPhone or iPad', 'pwa.ios.1': 'Open this address in Safari.', 'pwa.ios.2': 'Tap Share (the square with the ⬆️ arrow).',
   'pwa.ios.3': 'Choose “Add to Home Screen” and confirm.', 'pwa.ios.4': 'Done: Task Day Hero opens from its icon, full screen and offline.',
   'tour.skip': 'Skip', 'tour.next': 'Next', 'tour.go': "Let's go!", 'tour.step': '{a} of {b}', 'tour.help': 'How does it work?',

@@ -282,7 +282,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | ID | Categoria | Requisito |
 |---|---|---|
 | RNF-01 | Entrega | Um único `index.html` com CSS e JS inline, sem build e sem dependências externas (nenhum CDN, fonte externa ou biblioteca). |
-| RNF-02 | Rede | Zero requisições de rede depois de carregado. Funciona offline. |
+| RNF-02 | Rede | Zero requisições de rede depois de carregado. Funciona offline. Exceção: na versão do itch.io, o app abre escondida a página de embed do próprio itch para saber se há versão nova (nenhum dado sai do aparelho; sem internet, fica na versão atual). |
 | RNF-03 | Privacidade | Dados apenas no `localStorage` do aparelho. Sem analytics, sem cookies, sem coleta. O único dado pessoal é o nome da criança. |
 | RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
 | RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |

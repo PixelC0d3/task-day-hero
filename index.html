@@ -34,7 +34,8 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Este app precisa de JavaScript. / This app needs JavaScript.</noscript>
 
-<!-- scripts run in this order; engine files have no DOM access (tested in tests/) -->
+<!-- scripts run in this order (probe.js first: see src/js/ui/update.js); engine files have no DOM access (tested in tests/) -->
+<script src="src/js/probe.js"></script>
 <script src="src/js/config.js"></script>
 <script src="src/js/content.js"></script>
 <script src="src/js/generated/pet-anims.js"></script>
@@ -80,6 +81,7 @@
 <script src="src/js/ui/screens/parents/summary.js"></script>
 <script src="src/js/ui/sound.js"></script>
 <script src="src/js/ui/pwa.js"></script>
+<script src="src/js/ui/update.js"></script>
 <script src="src/js/ui/screens/parents/prefs.js"></script>
 <script src="src/js/ui/dev.js"></script>
 <script src="src/js/main.js"></script>

@@ -15,9 +15,12 @@ const Pwa = {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext || !Pwa.installable()) return;
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  // a new version took over: the next opening shows it
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) toast(t('pwa.updated')); });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // the browser only looks for a new sw.js on navigation: an app left open looks again when it comes back
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // a new version took over: the update modal reloads into it (update.js)
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { Update.target = 'reload'; offerUpdate(); } });
 }
 function installButton() {
   return Pwa.canInstall() ? '<button class="btn ghost install" data-act="install">📲 ' + t('pwa.install') + '</button>' : '';

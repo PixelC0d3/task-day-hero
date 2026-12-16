@@ -25,6 +25,7 @@ for (const f of [...refScripts, ...refStyles]) if (!existsSync(join(ROOT, f))) b
 for (const f of walk(join(ROOT, 'src/js')).map(rel)) if (!refScripts.includes(f)) bad('script fora do index.html: ' + f);
 for (const f of walk(join(ROOT, 'src/styles')).map(rel)) if (!refStyles.includes(f)) bad('CSS fora do index.html: ' + f);
 ok(`${refScripts.length} scripts e ${refStyles.length} folhas de estilo referenciados`);
+if (refScripts[0] !== 'src/js/probe.js') bad('src/js/probe.js tem de ser o primeiro script do index.html (atualização no itch.io)');
 
 // The scripts share one global scope: a top-level name declared twice breaks the page at load time.
 const seen = new Map();

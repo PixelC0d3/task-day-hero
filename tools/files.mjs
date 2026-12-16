@@ -8,5 +8,5 @@ export const read = p => readFileSync(join(ROOT, p), 'utf8');
 export const indexHtml = () => read('index.html');
 export const scripts = () => [...indexHtml().matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 export const styles = () => [...indexHtml().matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
-/** Engine-side scripts (no DOM): everything except the UI layer and the boot file. */
-export const engineScripts = () => scripts().filter(s => !s.startsWith('src/js/ui/') && s !== 'src/js/main.js');
+/** Engine-side scripts (no DOM): everything except the UI layer, the boot file and the update probe (probe.js). */
+export const engineScripts = () => scripts().filter(s => !s.startsWith('src/js/ui/') && s !== 'src/js/main.js' && s !== 'src/js/probe.js');

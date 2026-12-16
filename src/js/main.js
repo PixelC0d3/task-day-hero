@@ -7,6 +7,7 @@ function boot() {
   setLanguage((S && S.settings.lang) || detectLanguage());
   render(); // "loading" while the character layers load
   registerServiceWorker(); // PWA: offline + install (pwa.js)
+  startUpdates(); // new version published: a modal offers it (update.js)
   Looks.load().then(() => { tick(); go(startScreen()); devBoot(); });
 }
 /** RF-SEQ-06 / RN-19: processes past days on open, every minute and when the app comes back to the screen. */
@@ -20,4 +21,5 @@ function tick() {
 }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
-boot();
+// the hidden copy opened only to find the newest version (probe.js) does not start
+if (!PROBE) boot();

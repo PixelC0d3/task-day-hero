@@ -6,7 +6,7 @@ const APP = {
   storageKey: 'patinhas_v1', // localStorage key (requirements, section 6)
   devKey: 'patinhas_v1_dev', // test-mode clock (RF-DEV-02)
   version: 1,                // data schema version, used by migrations (RF-DAD-06)
-  build: '1.0.0',
+  build: '1.1.0',
   languages: ['pt-BR', 'en'],
 };
 

@@ -67,7 +67,7 @@ I18N['pt-BR'] = {
   'tour.box': 'Meta cumprida vale uma caixa surpresa com presente dentro!', 'tour.streak': 'Cada dia com a meta cumprida aumenta a sequência 🔥. Sequência maior, caixa melhor!',
   'tour.nav': 'Neste menu ficam a sequência, a mochila, os pets e os troféus.', 'tour.bye': 'Pronto! Agora é com você. Vamos lá?',
   'meta.description': 'Tarefas de casa viram aventura: estrelas, pets brasileiros e uma caixa surpresa por dia.',
-  'pwa.install': 'Instalar o app', 'pwa.installed': 'App instalado! Abra pelo ícone na tela.', 'pwa.updated': 'Nova versão instalada. Feche e abra o app para ver as novidades.',
+  'pwa.install': 'Instalar o app', 'pwa.installed': 'App instalado! Abra pelo ícone na tela.', 'update.title': 'Versão nova!', 'update.text': 'Chegou uma atualização do app. Toque em OK para atualizar: o progresso de todo mundo continua salvo.',
   'pwa.ios.title': 'Instalar no iPhone ou iPad', 'pwa.ios.1': 'Abra este endereço no Safari.', 'pwa.ios.2': 'Toque em Compartilhar (o quadrado com a seta ⬆️).',
   'pwa.ios.3': 'Escolha “Adicionar à Tela de Início” e confirme.', 'pwa.ios.4': 'Pronto: o Task Day Hero abre pelo ícone, em tela cheia e sem internet.',
   'tour.skip': 'Pular', 'tour.next': 'Próximo', 'tour.go': 'Vamos!', 'tour.step': '{a} de {b}', 'tour.help': 'Como funciona?',

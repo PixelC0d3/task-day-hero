@@ -14,7 +14,7 @@ function commit() { Store.save(S); render(); }
 function save() { Store.save(S); }
 
 /* Interface state (not saved). */
-const ui = { screen: 'boot', params: {}, modal: null, celebration: null, celeb: null, box: null, toastTimer: 0, profileId: null };
+const ui = { screen: 'boot', params: {}, modal: null, modalLocked: false, celebration: null, celeb: null, box: null, toastTimer: 0, profileId: null };
 const SCREENS = {};
 const ACTIONS = {};
 
@@ -35,16 +35,18 @@ function render() {
 function renderLayer() {
   let html = '';
   if (ui.celebration) html += ui.celebration;
-  if (ui.modal) html += '<div class="backdrop" data-act="modal-close"></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
+  if (ui.modal) html += '<div class="backdrop"' + (ui.modalLocked ? '' : ' data-act="modal-close"') + '></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
   $('#layer').innerHTML = html;
 }
-function openModal(html) {
+/** locked: tapping outside does not close it, only its own buttons do. */
+function openModal(html, { locked = false } = {}) {
   ui.modal = html;
+  ui.modalLocked = locked;
   renderLayer();
   const f = $('#layer .sheet [autofocus]');
   if (f) f.focus();
 }
-function closeModal() { ui.modal = null; renderLayer(); }
+function closeModal() { ui.modal = null; ui.modalLocked = false; renderLayer(); }
 ACTIONS['modal-close'] = () => closeModal();
 
 function toast(message, ms) {

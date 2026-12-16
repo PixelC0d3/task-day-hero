@@ -38,7 +38,7 @@ qualquer hospedagem estática com HTTPS (GitHub Pages, Netlify, Cloudflare Pages
 basta enviar os arquivos como estão.
 
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo
-`sw.js` (`npm run sw`), e o app instalado se atualiza sozinho na próxima abertura.
+`sw.js` (`npm run sw`); quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK.
 Em `localhost` o service worker busca primeiro na rede, então as edições aparecem na hora;
 publicado, ele responde primeiro do cache.
 
@@ -61,8 +61,10 @@ backup no painel dos pais (arquivo ou código).
 ## Publicar no itch.io
 
 Página: <https://pixelcodes.itch.io/task-day-hero>. Cada versão nova vai com `npm run itch:push`
-(suba antes o `version` do `package.json` e o `APP.build` de `src/js/config.js`). Os campos da página,
-as opções de embed e a descrição pronta para colar estão em [docs/itch](docs/itch/README.md).
+(suba antes o `version` do `package.json` e o `APP.build` de `src/js/config.js`). Quem estiver com o app
+aberto vê a modal **✨ Versão nova!** e atualiza no OK, desde que a versão vá sempre pelo butler, no mesmo upload.
+Os campos da página, as opções de embed (tela cheia), como a atualização funciona e a descrição pronta para colar
+estão em [docs/itch](docs/itch/README.md).
 
 ## Estrutura
 

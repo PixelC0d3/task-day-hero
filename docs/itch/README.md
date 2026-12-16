@@ -11,8 +11,13 @@ use a pasta do projeto publicada numa hospedagem com HTTPS (veja o README princi
 
 ```bash
 npm run itch:push    # build + butler push (versão = "version" do package.json)
-npm run itch         # só gera release/task-day-hero-itch.zip, para enviar à mão
+npm run itch         # só gera release/task-day-hero-itch.zip, se um dia precisar enviar à mão
 ```
+
+**Publique sempre pelo `npm run itch:push`.** O butler atualiza o mesmo upload, e é por ele que o app aberto
+descobre a versão nova (veja [Atualização dentro do app](#atualização-dentro-do-app)). Um arquivo enviado pela
+página do itch vira um upload novo, com outro número: quem estiver com o app aberto não fica sabendo, e só pega a
+versão nova quando abrir a página de novo.
 
 Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
 (é o número que aparece em Pais → Créditos).
@@ -23,7 +28,8 @@ O butler só envia os arquivos. Depois do primeiro `npm run itch:push`, em **Edi
 
 1. **Kind of project:** HTML.
 2. Em **Uploads**, no arquivo do canal `html5`, marque **This file will be played in the browser**.
-3. Preencha os campos e as opções de embed abaixo e salve.
+3. Apague qualquer outro upload HTML (por exemplo um `index.html` enviado à mão), para a página abrir o do butler.
+4. Preencha os campos e as opções de embed abaixo e salve.
 
 ## Campos da página
 
@@ -46,15 +52,34 @@ O butler só envia os arquivos. Depois do primeiro `npm run itch:push`, em **Edi
 
 | Opção | Valor |
 | --- | --- |
-| How should your project be run | Embed in page, **Manually set size** 960 × 720 |
+| How should your project be run | **Click to launch in fullscreen** (Clique para iniciar em tela cheia) |
 | Mobile friendly | Marcado, orientação **Default** (o app se ajusta a retrato e paisagem) |
-| Automatically start on page load | **Marcado** (sem isso aparece a caixa cinza com "Run game") |
-| Fullscreen button | Marcado |
 | Enable scrollbars | Desmarcado |
 | SharedArrayBuffer support | Desmarcado |
 
-Com 960 de largura o app usa o layout de tablet/PC (menu na lateral). No celular o itch sempre mostra
-"Run game" e abre em tela cheia; é regra do site.
+Nenhum navegador deixa uma página entrar em tela cheia sem um toque da pessoa, então o botão "Run game" é
+obrigatório: um toque e o app abre em tela cheia, no PC, no tablet e no celular (no celular o itch faz isso em
+qualquer modo). Para sair, Esc no PC ou o botão voltar no celular.
+
+Se preferir o app dentro da página: **Embed in page**, **Manually set size** 960 × 720, com **Automatically
+start on page load** e **Fullscreen button** marcados. Com 960 de largura o app usa o layout de tablet/PC.
+
+## Atualização dentro do app
+
+Quem abre a página do itch já recebe a versão mais nova. Para quem deixou o app aberto (o tablet da casa, uma aba
+esquecida), o app confere sozinho se saiu versão nova: 3 segundos depois de abrir, quando volta para a tela e a
+cada 30 minutos aberto. Achou, mostra a modal **✨ Versão nova!**, que só fecha pelo **OK**; o OK abre a versão
+nova no mesmo lugar, com os dados intactos (ficam no navegador, no mesmo domínio para todas as versões). Se outra
+modal, uma comemoração ou uma caixa estiver aberta, ela espera terminar.
+
+Como ele descobre (`src/js/ui/update.js` e `src/js/probe.js`): cada upload do itch tem uma página de embed,
+`itch.io/embed-upload/<upload>`, que sempre carrega o build mais novo. O app abre essa página escondida; a cópia do
+app que carrega lá dentro só avisa o endereço e o carimbo do build dela (um hash gerado no `npm run build`) e para.
+Carimbo diferente do seu é versão nova. Nada sai do aparelho, e sem internet o app fica na versão que está.
+
+Para isso funcionar, o app aberto precisa achar o upload dele no itch: por isso publique sempre pelo butler, no
+mesmo upload. Fora do itch (rodando local ou como PWA) não há checagem pelo itch: na PWA, quando o service worker
+novo assume, a mesma modal recarrega o app.
 
 ## Onde ficam os dados
 
