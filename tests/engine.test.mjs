@@ -80,3 +80,32 @@ test('RF-PER-02 / RN-21: cria perfil com 3 pets iniciais e no máximo 6 perfis',
   assert.equal(S.profiles.length, 6);
   assert.throws(() => T.Engine.createProfile(S, { name: 'Sete', gender: 'M', avatar: 'menino_1', pet: 'capi' }));
 });
+
+test('RN-20: SHA-256 próprio igual ao do Node; PIN com sal confere', async () => {
+  const T = loadEngine();
+  const { createHash } = await import('node:crypto');
+  for (const s of ['', 'abc', '1234', 'a'.repeat(200), 'ção:çã']) {
+    assert.equal(T.Crypto.sha256Sync(new TextEncoder().encode(s)), createHash('sha256').update(s).digest('hex'));
+  }
+  const S = T.newState();
+  await T.Engine.setPin(S, '2580');
+  assert.match(S.pinHash, /^[0-9a-f]{64}$/);
+  assert.notEqual(S.pinHash, createHash('sha256').update('2580').digest('hex'), 'usa sal');
+  assert.equal(await T.Engine.checkPinHash(S, '2580'), true);
+  assert.equal(await T.Engine.checkPinHash(S, '0000'), false);
+  await T.Engine.setSecurity(S, 'sq.1', '  Tótó ');
+  assert.equal(await T.Engine.checkAnswer(S, 'toto'), true);
+  assert.equal(await T.Engine.checkAnswer(S, 'rex'), false);
+});
+
+test('RF-TAR-02: importar pacote cria as 7 tarefas para os perfis escolhidos', () => {
+  const T = loadEngine();
+  const S = T.newState();
+  const P = T.Engine.createProfile(S, { name: 'Ana', gender: 'F', avatar: 'menina_1', pet: 'capi' });
+  const made = T.Engine.importPack(S, 'kids', [P.id]);
+  assert.equal(made.length, 7);
+  assert.equal(S.tasks[0].title, 'Arrumar a cama');
+  assert.ok(S.tasks.every(t => t.required && !t.trusted && t.profiles[0] === P.id && t.days.join() === '1,2,3,4,5,6'));
+  T.Engine.importPack(S, 'tweens', [P.id]);
+  assert.throws(() => T.Engine.importPack(S, 'kids', [P.id]), /limite/, 'RN-21: até 20 por dia');
+});

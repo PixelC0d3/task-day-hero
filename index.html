@@ -227,6 +227,19 @@ textarea.field{min-height:96px;resize:vertical}
 .fig>.acc.slot-head{transform:translate(-50%,-100%)}
 .fig>.acc.slot-neck{transform:translate(-50%,-15%)}
 .fig>.acc.slot-back{transform:translate(-50%,-55%)}
+/* ---------- teclado do PIN (T19) ---------- */
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0 18px}
+.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:340px;margin:0 auto}
+.keypad button{min-height:64px;background:#fff;border:3px solid var(--ink);border-radius:16px;font-family:"NA",ui-rounded,sans-serif;font-size:30px;box-shadow:0 3px 0 var(--ink)}
+.keypad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.keypad button.x{background:transparent;border-color:transparent;box-shadow:none;font-family:inherit;font-weight:800;font-size:16px}
+#app.parent,#app.scr-setup{background:var(--pbg)}
+.adult{background:var(--navy);color:#fff;border-radius:18px;padding:16px}
+.tips li{margin:8px 0;font-weight:700}
+.packlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.packlist li{display:flex;gap:8px;align-items:center;font-weight:700}
 /* @@CSS-END */
 </style>
 </head>
@@ -370,6 +383,18 @@ const I18N = {
     'praise.5': 'Mais uma pra conta!', 'praise.6': 'Casa brilhando!', 'praise.7': 'Você é demais!', 'praise.8': 'Ajudante de primeira!',
     'sq.1': 'Nome do primeiro bichinho da família?', 'sq.2': 'Cidade onde um dos pais nasceu?', 'sq.3': 'Comida favorita da família?', 'sq.4': 'Nome da primeira escola de um dos pais?',
     'boot.loading': 'Carregando…',
+    'setup.intro.title': 'Agora, um adulto!', 'setup.intro.text': 'Para os pais aprovarem as tarefas, vamos criar um PIN secreto de 4 números. Chame um adulto para continuar.',
+    'setup.intro.go': 'Sou adulto, vamos lá', 'setup.pin1': 'Crie um PIN de 4 números', 'setup.pin2': 'Digite o PIN de novo',
+    'setup.pin.mismatch': 'Os PINs não batem. Vamos tentar de novo.', 'setup.pin.note': 'O PIN é uma barreira para as crianças, não uma senha de banco.',
+    'setup.q.title': 'Pergunta de segurança', 'setup.q.text': 'Se esquecer o PIN, esta resposta permite criar um novo.',
+    'setup.q.custom': 'Outra pergunta…', 'setup.q.customph': 'Escreva sua pergunta', 'setup.q.answer': 'Resposta', 'setup.q.short': 'Escreva uma resposta com pelo menos 2 letras.',
+    'setup.pack.title': 'Tarefas prontas', 'setup.pack.text': 'Escolha um pacote por idade. Dá para editar tudo depois na área dos pais.',
+    'setup.pack.kids': '6 a 8 anos', 'setup.pack.tweens': '9 a 12 anos', 'setup.pack.skip': 'Pular, crio depois', 'setup.pack.use': 'Usar este pacote',
+    'setup.pack.days': 'Todas obrigatórias, de segunda a sábado (domingo é folga).', 'setup.pack.limit': 'Esse perfil já tem tarefas demais nesses dias (máximo 20 por dia).',
+    'setup.tips.title': 'Dicas para os pais', 'setup.tips.1': 'O elogio na hora de aprovar vale mais que as estrelas.',
+    'setup.tips.2': 'Comece com 3 ou 4 tarefas e aumente aos poucos.', 'setup.tips.3': 'Troque algumas tarefas de tempos em tempos.',
+    'setup.tips.4': 'Vales simples (escolher o filme, a sobremesa) funcionam melhor que dinheiro.', 'setup.tips.go': 'Ir para a Casa',
+    'pin.del': 'Apagar', 'pin.digit': 'Número {n}',
     'wiz.name.title': 'Como você se chama?', 'wiz.name.ph': 'Seu nome', 'wiz.name.ok': 'Que nome bonito!',
     'wiz.name.empty': 'Escreva seu nome aqui em cima.', 'wiz.name.long': 'Nome grande! Use até 12 letras.',
     'wiz.name.chars': 'Use só letras e espaço, sem números ou símbolos.', 'wiz.name.dup': 'Já tem um jogador com esse nome. Pode usar mesmo assim!',
@@ -563,9 +588,90 @@ Engine.createProfile = function (S, { name, gender, avatar, pet }) {
 };
 Engine.profile = (S, id) => S.profiles.find(p => p.id === id) || null;
 
+/* ---------- segredo dos pais (RN-20: PIN de 4 dígitos, SHA-256 com sal) ---------- */
+const Crypto = {
+  hex(buf) { return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join(''); },
+  salt() {
+    const a = new Uint8Array(16);
+    if (globalThis.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
+    return Crypto.hex(a);
+  },
+  /* SHA-256 próprio para quando crypto.subtle não existe (ex.: http fora de localhost). */
+  sha256Sync(bytes) {
+    const primes = []; for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+    const frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+    const K = primes.map(p => frac(Math.cbrt(p)));
+    const H = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+    const l = bytes.length, words = [], bitLen = l * 8;
+    const total = ((l + 9 + 63) >> 6) << 4;
+    for (let i = 0; i < total; i++) words[i] = 0;
+    for (let i = 0; i < l; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    words[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+    words[total - 1] = bitLen >>> 0; words[total - 2] = Math.floor(bitLen / 4294967296);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    const w = new Array(64);
+    for (let j = 0; j < total; j += 16) {
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) w[i] = words[j + i] | 0;
+        else {
+          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  },
+  async sha256(str) {
+    const data = new TextEncoder().encode(str);
+    if (globalThis.crypto && crypto.subtle) { try { return Crypto.hex(await crypto.subtle.digest('SHA-256', data)); } catch (e) { /* usa o próprio */ } }
+    return Crypto.sha256Sync(data);
+  },
+  hash(secret, salt) { return Crypto.sha256(salt + ':' + secret); },
+  normAnswer(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); },
+};
+Engine.validPin = pin => /^\d{4}$/.test(pin);
+Engine.setPin = async function (S, pin) {
+  if (!Engine.validPin(pin)) throw new Error('PIN inválido');
+  S.pinSalt = Crypto.salt();
+  S.pinHash = await Crypto.hash(pin, S.pinSalt);
+  S.pinFails = 0; S.pinLockUntil = 0;
+};
+Engine.checkPinHash = async (S, pin) => !!S.pinHash && (await Crypto.hash(pin, S.pinSalt)) === S.pinHash;
+Engine.setSecurity = async function (S, question, answer) {
+  S.securityQuestion = question;
+  S.securityAnswerHash = await Crypto.hash(Crypto.normAnswer(answer), S.pinSalt || '');
+};
+Engine.checkAnswer = async (S, answer) => !!S.securityAnswerHash && (await Crypto.hash(Crypto.normAnswer(answer), S.pinSalt || '')) === S.securityAnswerHash;
+
+/* ---------- tarefas: pacotes por idade (RF-TAR-02) ---------- */
+/** Quantas tarefas cada perfil teria por dia da semana se 'extra' fosse adicionada (RN-21: até 20). */
+Engine.dayOverflow = function (S, profileIds, days, ignoreTaskId, extraCount) {
+  for (const pid of profileIds) for (const d of days) {
+    const n = S.tasks.filter(tk => tk.id !== ignoreTaskId && tk.profiles.includes(pid) && tk.days.includes(d)).length + (extraCount || 1);
+    if (n > CONTENT.RULES.maxTasksDay) return { pid, day: d };
+  }
+  return null;
+};
+Engine.importPack = function (S, packId, profileIds) {
+  const pack = CONTENT.PACKS[packId];
+  if (!pack || !profileIds.length) throw new Error('pacote');
+  if (Engine.dayOverflow(S, profileIds, CONTENT.PACK_DAYS, null, pack.length)) throw new Error('limite');
+  let order = S.tasks.reduce((m, tk) => Math.max(m, tk.order), -1);
+  const made = pack.map(([icon, key, stars]) => ({ id: uid('t'), title: t(key), icon, stars, days: CONTENT.PACK_DAYS.slice(), profiles: profileIds.slice(), required: true, trusted: false, order: ++order }));
+  S.tasks.push(...made);
+  return made;
+};
+
 // @@ENGINE-END
 if (typeof globalThis !== 'undefined') globalThis.TDH = { APP, CONTENT, I18N, RARITIES, PET, ITEM, CATALOG, D, Clock, RNG, t, setLang: l => { LANG = l; },
-  newState, normalize, normalizeProfile, migrate, Store, Engine, /* @@EXPORT */ };
+  newState, normalize, normalizeProfile, migrate, Store, Engine, Crypto, /* @@EXPORT */ };
 </script>
 <script id="ui">
 'use strict';
@@ -769,6 +875,108 @@ function afterProfileCreated(P) {
   if (!S.pinHash) { ui.setup = { pid: P.id, step: 'intro' }; go('setup'); }
   else openProfile(P.id);
 }
+
+/* ---------- teclado numérico do PIN (reutilizado em T19) ---------- */
+function keypadHTML(buf, opts) {
+  opts = opts || {};
+  let dots = '<div class="dots' + (opts.shake ? ' shake' : '') + '" aria-label="' + buf.length + '/4">';
+  for (let i = 0; i < 4; i++) dots += '<i class="' + (i < buf.length ? 'f' : '') + '"></i>';
+  dots += '</div>';
+  let keys = '';
+  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9']) keys += '<button data-act="pin-key" data-k="' + k + '" aria-label="' + t('pin.digit', { n: k }) + '" ' + (opts.locked ? 'disabled' : '') + '>' + k + '</button>';
+  keys += (opts.left || '<span></span>') + '<button data-act="pin-key" data-k="0" ' + (opts.locked ? 'disabled' : '') + '>0</button><button class="x" data-act="pin-key" data-k="del" aria-label="' + t('pin.del') + '">⌫</button>';
+  return dots + '<div class="keypad">' + keys + '</div>';
+}
+/* ui.pad = { buf, done(pin) } — quem abre o teclado define o que fazer com os 4 dígitos. */
+ACT['pin-key'] = d => {
+  const pad = ui.pad;
+  if (!pad || pad.busy) return;
+  if (d.k === 'del') pad.buf = pad.buf.slice(0, -1);
+  else if (pad.buf.length < 4) pad.buf += d.k;
+  pad.shake = false;
+  render();
+  if (pad.buf.length === 4) { pad.busy = true; const pin = pad.buf; setTimeout(async () => { await pad.done(pin); pad.busy = false; }, 120); }
+};
+document.addEventListener('keydown', e => {
+  if (!ui.pad || ui.modal || !$('.keypad')) return;
+  if (/^\d$/.test(e.key)) ACT['pin-key']({ k: e.key });
+  else if (e.key === 'Backspace') ACT['pin-key']({ k: 'del' });
+});
+
+/* ---------- Configuração dos pais no primeiro uso (RF-PER-04, RF-TAR-02) ---------- */
+SCREENS.setup = {
+  render() {
+    const st = ui.setup;
+    if (!st) return '';
+    const head = '<div class="adult row"><span style="font-size:28px">🔒</span><b>' + esc(APP.name) + '</b></div>';
+    if (st.step === 'intro') {
+      return '<div class="page">' + head + '<div class="grow"></div><div class="ctr col" style="align-items:center">' + sp('capi', 6, 'hop') +
+        '<h1 class="pf t-l">' + t('setup.intro.title') + '</h1><p class="b">' + t('setup.intro.text') + '</p></div><div class="grow"></div>' +
+        '<button class="btn navy" data-act="setup-go">' + t('setup.intro.go') + '</button></div>';
+    }
+    if (st.step === 'pin1' || st.step === 'pin2') {
+      return '<div class="page ctr">' + head + '<h1 class="pf t-l mt2">' + t('setup.' + st.step) + '</h1>' +
+        '<p class="err">' + (st.msg || '') + '</p>' + keypadHTML(ui.pad.buf, { shake: ui.pad.shake }) + '<p class="sub mt">' + t('setup.pin.note') + '</p></div>';
+    }
+    if (st.step === 'question') {
+      const opts = CONTENT.SECURITY_QUESTIONS.map(k => '<option value="' + k + '"' + (st.q === k ? ' selected' : '') + '>' + t(k) + '</option>').join('') +
+        '<option value="custom"' + (st.q === 'custom' ? ' selected' : '') + '>' + t('setup.q.custom') + '</option>';
+      return '<div class="page">' + head + '<h1 class="pf t-l mt2">' + t('setup.q.title') + '</h1><p class="sub">' + t('setup.q.text') + '</p>' +
+        '<select class="field" id="sq-q">' + opts + '</select>' +
+        '<input class="field mt" id="sq-custom" placeholder="' + t('setup.q.customph') + '" maxlength="80" value="' + esc(st.custom || '') + '" ' + (st.q === 'custom' ? '' : 'hidden') + '>' +
+        '<label class="lbl" for="sq-a">' + t('setup.q.answer') + '</label><input class="field" id="sq-a" autocomplete="off" maxlength="60">' +
+        '<p class="err" id="sq-err">' + (st.msg || '') + '</p><div class="grow"></div>' +
+        '<button class="btn navy" data-act="setup-question">' + t('common.next') + '</button></div>';
+    }
+    if (st.step === 'pack') {
+      const card = id => '<div class="card mt"><div class="row between"><b class="t-m">' + t('setup.pack.' + id) + '</b></div><ul class="packlist">' +
+        CONTENT.PACKS[id].map(([ic, k, n]) => '<li><span>' + ic + '</span><span class="grow">' + t(k) + '</span><span class="pill">' + sp('estrela') + n + '</span></li>').join('') + '</ul>' +
+        '<button class="btn sm navy" style="width:100%" data-act="setup-pack" data-p="' + id + '">' + t('setup.pack.use') + '</button></div>';
+      return '<div class="page">' + head + '<h1 class="pf t-l mt2">' + t('setup.pack.title') + '</h1><p class="sub">' + t('setup.pack.text') + '</p><p class="sub b">' + t('setup.pack.days') + '</p>' +
+        '<p class="err">' + (st.msg || '') + '</p>' + card('kids') + card('tweens') +
+        '<button class="btn" data-act="setup-pack" data-p="">' + t('setup.pack.skip') + '</button></div>';
+    }
+    return '<div class="page">' + head + '<h1 class="pf t-l mt2">' + t('setup.tips.title') + '</h1><ul class="tips">' +
+      [1, 2, 3, 4].map(i => '<li>' + t('setup.tips.' + i) + '</li>').join('') + '</ul><div class="grow"></div>' +
+      '<button class="btn teal" data-act="setup-done">' + t('setup.tips.go') + '</button></div>';
+  },
+  after() {
+    const q = $('#sq-q');
+    if (q) q.addEventListener('change', () => { ui.setup.q = q.value; $('#sq-custom').hidden = q.value !== 'custom'; });
+  },
+};
+function setupPin() {
+  const st = ui.setup;
+  st.step = 'pin1';
+  ui.pad = { buf: '', done: pin => {
+    if (st.step === 'pin1') { st.first = pin; st.step = 'pin2'; st.msg = ''; ui.pad.buf = ''; render(); return; }
+    if (pin !== st.first) { st.step = 'pin1'; st.msg = t('setup.pin.mismatch'); ui.pad.buf = ''; ui.pad.shake = true; render(); return; }
+    return Engine.setPin(S, pin).then(() => { ui.pad = null; st.first = null; st.msg = ''; st.step = 'question'; st.q = CONTENT.SECURITY_QUESTIONS[0]; save(); render(); });
+  } };
+  render();
+}
+ACT['setup-go'] = () => setupPin();
+ACT['setup-question'] = async () => {
+  const st = ui.setup;
+  const q = $('#sq-q').value, custom = $('#sq-custom').value.trim(), a = $('#sq-a').value;
+  const question = q === 'custom' ? custom : q;
+  if (!question || Crypto.normAnswer(a).length < 2) { $('#sq-err').textContent = t('setup.q.short'); return; }
+  await Engine.setSecurity(S, question, a);
+  st.step = 'pack'; st.msg = '';
+  save(); render();
+};
+ACT['setup-pack'] = d => {
+  const st = ui.setup;
+  if (d.p) {
+    try { Engine.importPack(S, d.p, [st.pid]); }
+    catch (e) { st.msg = t('setup.pack.limit'); render(); return; }
+  }
+  st.step = 'tips';
+  commit();
+};
+ACT['setup-done'] = () => { const pid = ui.setup.pid; ui.setup = null; openProfile(pid); };
+/** Pergunta de segurança: chave do dicionário ou texto livre. */
+function questionText(q) { return q && I18N.pt[q] ? t(q) : (q || ''); }
 
 // @@UI-END
 function boot() {
