@@ -193,4 +193,7 @@ I18N.en = {
   'pets.friend.plus': '+{n} friendship with {Pet}!', 'pets.missing.bubble': '{Pet} misses you!',
   'celeb.level': 'Friendship level {n}!', 'celeb.level.text': '{Pet} likes you more and more!', 'celeb.exclusive': 'A special gift!',
   'celeb.exclusive.text': '{Pet} really trusts you and gave you an accessory of its own.', 'celeb.party': 'Party time!', 'celeb.party.text': '{Pet} missed you and is so happy now!',
+  'backup.never': 'No backup yet. Data lives only on this device.', 'backup.old': 'Last backup {n} days ago.',
+  'summary.title': 'Week summary', 'summary.this': 'This week', 'summary.prev': 'Previous week', 'summary.next': 'Next week',
+  'summary.done': 'days done', 'summary.shield': 'shields used', 'summary.rest': 'rest days', 'summary.tasks': 'tasks approved',
 };

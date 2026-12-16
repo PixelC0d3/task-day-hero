@@ -507,3 +507,24 @@ test('RF-PET-08: missing after 3 days without approval; the next approval throws
   assert.equal(T.Engine.isMissing(S, P), false);
   assert.ok(T.Engine.takeCelebrations(P).some(c => c.type === 'party'));
 });
+
+test('RF-PAI-04 / RF-DAD-07: week summary matches the history; history keeps 120 days, totals stay', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-14T17:00', 0, { shields: 1 }); // Monday
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e);
+  T.at('2026-12-16T13:00'); T.Engine.tick(S); // Tue: shield
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e);
+  T.at('2026-12-21T13:00'); T.Engine.tick(S); // Thu, Fri, Sat missed; Sun rest
+  const w = T.Engine.weekSummary(S, P, '2026-12-14');
+  const sum = S.tasks.reduce((n, tk) => n + tk.stars, 0);
+  assert.deepEqual(plain(w), { start: '2026-12-14', end: '2026-12-20', done: 2, shield: 1, rest: 1, missed: 3, tasks: 8, stars: 2 * sum + 20 });
+  const stars = P.starsTotal, best = P.bestStreak;
+  T.at('2027-04-20T10:00'); T.Engine.tick(S);
+  assert.equal(S.log.length, 0);
+  assert.equal(S.credits.length, 0);
+  assert.equal(Object.keys(P.days).some(d => d < '2026-12-21'), false);
+  assert.deepEqual([P.starsTotal, P.bestStreak], [stars, best]);
+  assert.equal(T.Engine.backupAge(S), null);
+  S.lastBackupAt = '2027-04-10T10:00:00';
+  assert.equal(T.Engine.backupAge(S), 10);
+});

@@ -64,3 +64,8 @@
 .vuse li.used{opacity:.55}
 .vgroup{margin-top:10px}
 .vgroup>b{display:flex;align-items:center;gap:8px}
+.sumtab{width:100%;border-collapse:collapse;margin-top:8px;font-weight:800}
+.sumtab th,.sumtab td{padding:6px 4px;text-align:center;border-bottom:1px solid #EEF2F5}
+.sumtab tbody th{display:flex;align-items:center;gap:8px;text-align:left;font-weight:800}
+.sumtab tbody th .face{width:34px;height:34px}
+.alert .btn.sm{margin-left:8px}

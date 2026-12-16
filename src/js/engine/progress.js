@@ -168,6 +168,7 @@ Engine.tick = S => {
     Engine.recompute(P);
     Engine.checkPets(S, P); // e.g. after importing a backup or a migration
   }
+  Engine.pruneHistory(S);
   return true;
 };
 
@@ -220,3 +221,26 @@ Engine.nextBoxes = (P, n) => {
   }
   return out;
 };
+
+/* ---------- weekly summary (RF-PAI-04) and history limit (RF-DAD-07) ---------- */
+/** Monday-to-Sunday numbers of one profile: days done, shields used, rest days, missed, tasks approved and stars earned. */
+Engine.weekSummary = (S, P, weekStart) => {
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => Dates.add(weekStart, i));
+  const end = days[6];
+  const out = { start: weekStart, end, done: 0, shield: 0, rest: 0, missed: 0, tasks: 0, stars: 0 };
+  for (const d of days) { const st = Engine.dayStatus(S, P, d); if (st in out) out[st]++; }
+  out.tasks = S.log.filter(e => e.profile === P.id && e.status === 'approved' && e.date >= weekStart && e.date <= end).length;
+  out.stars = S.credits.filter(c => c.profile === P.id && c.date >= weekStart && c.date <= end).reduce((n, c) => n + c.value, 0);
+  return out;
+};
+/** Keeps 120 days of detailed history. Totals, record and stars are kept in the profile and do not change. */
+Engine.pruneHistory = S => {
+  const cutoff = Dates.add(Dates.today(), -RULES.historyDays);
+  const before = S.log.length + S.credits.length;
+  S.log = S.log.filter(e => e.date >= cutoff);
+  S.credits = S.credits.filter(c => c.date >= cutoff);
+  for (const P of S.profiles) for (const d of Object.keys(P.days)) if (d < cutoff && d <= P.base.date) delete P.days[d];
+  return before - S.log.length - S.credits.length;
+};
+/** RF-DAD-04: days since the last backup (null = never, with at least one profile). */
+Engine.backupAge = S => (S.lastBackupAt ? Dates.diff(S.lastBackupAt.slice(0, 10), Dates.today()) : null);

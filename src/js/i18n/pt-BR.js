@@ -193,4 +193,7 @@ I18N['pt-BR'] = {
   'pets.friend.plus': '+{n} de amizade com {Pet}!', 'pets.missing.bubble': '{Pet} está com saudade!',
   'celeb.level': 'Amizade nível {n}!', 'celeb.level.text': '{Pet} está cada vez mais amig{o|a} de você!', 'celeb.exclusive': 'Presente especial!',
   'celeb.exclusive.text': '{Pet} confia em você de verdade e deu um acessório só dele(a).', 'celeb.party': 'Que festa!', 'celeb.party.text': '{Pet} estava com saudade e ficou muito feliz!',
+  'backup.never': 'Ainda não há backup. Os dados ficam só neste aparelho.', 'backup.old': 'Último backup há {n} dias.',
+  'summary.title': 'Resumo da semana', 'summary.this': 'Esta semana', 'summary.prev': 'Semana anterior', 'summary.next': 'Próxima semana',
+  'summary.done': 'dias feitos', 'summary.shield': 'escudos usados', 'summary.rest': 'folgas', 'summary.tasks': 'tarefas aprovadas',
 };
