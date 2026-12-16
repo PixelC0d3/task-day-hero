@@ -90,15 +90,40 @@ ou de aparelho, ou limpar os dados do navegador, apaga: para isso existe o backu
 
 ## Descrição
 
+A descrição está em [`descricao.html`](descricao.html): em inglês (o público do itch é do mundo todo), com um
+resumo em português no fim. Para ver como fica, com as imagens no lugar, abra [`previa.html`](previa.html)
+(`npm run itch:preview` a refaz depois de mexer no texto).
+
+**As imagens vão pelo editor do itch.** A descrição não aceita imagem de fora do itch: um link externo vira
+texto ou some, e um zip enviado em Uploads é um arquivo para baixar, que a descrição não consegue mostrar. O
+editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arrastada para dentro dele.
+
 1. Abra **Edit game** e role até **Description**.
-2. Clique no botão **`<>`** da barra do editor (código-fonte).
-3. Cole todo o conteúdo de [`descricao.html`](descricao.html) e clique em `<>` de novo para ver o resultado.
+2. Clique no botão **`<>`** da barra do editor (código-fonte), apague o que houver, cole todo o
+   `descricao.html` e clique em **`<>`** de novo.
+3. O texto aparece com 4 linhas **[IMAGEM: arquivo]**. Em cada uma, clique na linha, apague o aviso e arraste
+   para ali o arquivo de [`img/`](img) com aquele nome (ou use o botão de imagem do editor):
+
+   | Aviso | Arquivo |
+   | --- | --- |
+   | `[IMAGEM: hero.png]` | `img/hero.png`: nome do app e os pets |
+   | `[IMAGEM: 01-kids.png]` | `img/01-kids.png`: quem vai jogar, o dia da criança, a caixa abrindo |
+   | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: pets, mochila, troféus |
+   | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: aprovar tarefas, Pote da Família, recompensas |
+
 4. Salve em **Save & view page**.
 
-O texto está em inglês (o público do itch é do mundo todo), com um resumo em português no fim.
+## Capa e capturas
 
-## Capturas e capa
+| Onde, em Edit game | Arquivo |
+| --- | --- |
+| **Cover image** (630×500, a imagem da listagem) | `img/cover.png` |
+| **Screenshots** (coluna da direita), nesta ordem | `img/screenshots/01-home.png` … `08-pc-home.png` |
 
-- **Screenshots:** a tela inicial, o dia de tarefas da criança, a caixa surpresa abrindo, a coleção de pets,
-  o Pote da Família e o painel dos pais. Tire em 960×720 (o tamanho do embed) ou no celular.
-- **Cover image:** 630×500. Ainda falta fazer; a Capi com o nome do jogo por cima funciona bem na listagem.
+As capturas de celular mostram uma família de exemplo (Ana, Leo e Bia) montada pelo próprio motor do app, em
+inglês. Para refazer tudo depois de mudar o app:
+
+1. `node tools/serve.mjs 5199` e rode [`tools/itch-shots.js`](../../tools/itch-shots.js) com o Playwright
+   (instruções no cabeçalho dele): grava as capturas em `.playwright-mcp/shots`.
+2. `npm run itch:images` monta capa, topo, banners e capturas em `img/` (Python 3 com Pillow).
+3. `npm run itch:preview` refaz a prévia.

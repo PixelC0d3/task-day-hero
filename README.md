@@ -1,10 +1,32 @@
 # Task Day Hero (Patinhas do Lar)
 
+![Task Day Hero](docs/itch/img/hero.png)
+
 Tarefas de casa viram aventura: a criança marca o que fez, os pais aprovam, e ela ganha
 estrelas, pets brasileiros, caixas surpresa, troféus e um Pote da Família para dividir
 com os irmãos. Funciona no celular, no tablet e no PC, instala como app (PWA) e roda
 sem internet. Português do Brasil e inglês.
 
+**Para as crianças:** escolhem o rosto, marcam as tarefas do dia e abrem a caixa surpresa.
+
+![Quem vai jogar, o dia da criança e a caixa surpresa](docs/itch/img/01-kids.png)
+
+**Para colecionar:** 10 pets brasileiros, acessórios, fundos e troféus.
+
+![Pets, mochila e troféus](docs/itch/img/02-collect.png)
+
+**Para os pais:** aprovam as tarefas, acompanham o Pote da Família e definem as recompensas.
+
+![Aprovar tarefas, Pote da Família e recompensas](docs/itch/img/03-parents.png)
+
+No PC e no tablet, o menu fica na lateral:
+
+![O dia da criança no PC](docs/itch/img/screenshots/08-pc-home.png)
+
+As capturas mostram uma família de exemplo e são as mesmas da página do itch.io
+([docs/itch](docs/itch/README.md#capa-e-capturas) explica como refazê-las).
+
+- Jogar: <https://pixelcodes.itch.io/task-day-hero>
 - Requisitos: [docs/Requisitos-Patinhas-do-Lar.md](docs/Requisitos-Patinhas-do-Lar.md)
 - Game design: [docs/GDD-Patinhas-do-Lar.html](docs/GDD-Patinhas-do-Lar.html)
 
@@ -54,6 +76,8 @@ backup no painel dos pais (arquivo ou código).
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |
+| `npm run itch:images` | capa, topo, banners e capturas da página do itch.io em `docs/itch/img` (a partir de `tools/itch-shots.js`) |
+| `npm run itch:preview` | `docs/itch/previa.html`: a descrição do itch.io com as imagens no lugar |
 | `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`) |
 | `npm run sprites` | regenera `src/styles/sprites.css` e as animações dos pets |
 | `npm run icons` | regenera os ícones do app a partir da Capi |
@@ -87,7 +111,7 @@ assets/
   fonts/
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
 tests/                  testes do motor
-docs/                   requisitos, GDD e a página do itch.io (docs/itch)
+docs/                   requisitos, GDD e a página do itch.io (docs/itch: guia, descrição e imagens)
 ```
 
 ## Trocar a arte

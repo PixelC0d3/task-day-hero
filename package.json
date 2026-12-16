@@ -9,6 +9,8 @@
     "check": "node tools/check.mjs",
     "build": "node tools/sw.mjs && node tools/build.mjs",
     "itch": "npm run build && mkdir -p release && rm -f release/task-day-hero-itch.zip && cd dist && zip -qr ../release/task-day-hero-itch.zip index.html && cd .. && echo release/task-day-hero-itch.zip",
+    "itch:images": "python3 tools/itch_images.py",
+    "itch:preview": "node tools/itch-preview.mjs",
     "itch:push": "command -v butler >/dev/null || { echo 'butler não encontrado: instale (https://itch.io/docs/butler/installing.html) e rode butler login'; exit 1; } && npm run build && butler push dist pixelcodes/task-day-hero:html5 --userversion $(node -p \"require('./package.json').version\")",
     "sw": "node tools/sw.mjs",
     "icons": "python3 tools/icons.py",

@@ -1,0 +1,96 @@
+// Captures of the app for the itch.io page (docs/itch/img, built by tools/itch_images.py).
+// A Playwright snippet: run it with the Playwright MCP (browser_run_code_unsafe, filename tools/itch-shots.js)
+// or any Playwright script that has a `page`, with the app served by `node tools/serve.mjs 5199`.
+// It builds a demo family through the engine (3 kids, 24 days of approved chores, opened boxes, a Family Pot),
+// in English, and saves phone (390x844 @2x) and PC (1280x800 @1.5x) captures to .playwright-mcp/shots.
+// Then: npm run itch:images
+async (page) => {
+  const seed = async () => {
+    localStorage.clear();
+    const setClock = s => { const [d, h] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); const [hh, mi] = h.split(':').map(Number); Clock.offsetMinutes = (new Date(y, m - 1, dd, hh, mi).getTime() - Date.now()) / 60000; };
+    const real = Dates.ymd(new Date());
+    setClock(Dates.add(real, -25) + 'T09:00');
+    const S = newState();
+    S.settings.lang = 'en';
+    await Engine.setPin(S, '1234');
+    const kids = [{ name: 'Ana', gender: 'F', avatar: 'girl_1', pet: 'capi' }, { name: 'Leo', gender: 'M', avatar: 'boy_2', pet: 'caramelo' }, { name: 'Bia', gender: 'F', avatar: 'girl_3', pet: 'mingau' }];
+    const Ps = kids.map(k => Engine.createProfile(S, k));
+    Engine.importPack(S, 'kids', Ps.map(p => p.id));
+    S.tasks = S.tasks.slice(0, 5);
+    ['Ice cream on Sunday', 'Movie night', 'Pick the dinner'].forEach(r => Engine.addReward(S, r));
+    for (let d = 24; d >= 1; d--) {
+      setClock(Dates.add(real, -d) + 'T18:00');
+      Engine.tick(S);
+      if (d === 9) Engine.startPot(S, 1200, 'Pizza night');
+      Ps.forEach((P, i) => {
+        if (i === 2 && d % 7 === 3) return;
+        if (i === 1 && d > 20) return;
+        const es = S.tasks.map(tk => Engine.markDone(S, P, tk.id)).filter(Boolean);
+        es.forEach(e => Engine.approve(S, e));
+        if (!(i === 0 && d === 1)) for (let k = 0; k < 3 && P.pendingBoxes.length; k++) Engine.openBox(S, P);
+        Engine.checkPets(S, P);
+      });
+    }
+    setClock(real + 'T17:30');
+    Engine.tick(S);
+    const A = Ps[0], L = Ps[1];
+    const ea = S.tasks.slice(0, 3).map(tk => Engine.markDone(S, A, tk.id)).filter(Boolean);
+    if (ea[0]) Engine.approve(S, ea[0]);
+    S.tasks.slice(0, 2).map(tk => Engine.markDone(S, L, tk.id));
+    Ps.forEach(P => {
+      for (const id of Object.keys(P.inventory)) { const slot = Engine.slotOf(id); if (slot && !P.equipped[slot]) Engine.equip(P, id); }
+      Engine.takeCelebrations(P); P.celebrations = []; P.tutorialDone = true;
+    });
+    Clock.offsetMinutes = 0;
+    Store.save(S);
+  };
+  const dir = '.playwright-mcp/shots'; // relative to where the Playwright server runs: the project folder
+  const url = 'http://localhost:5199/';
+  const NOBAR = '::-webkit-scrollbar{display:none!important} html,body{scrollbar-width:none!important}';
+  const browser = page.context().browser();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'en-US' });
+  const p = await ctx.newPage();
+  const load = async () => { await p.reload(); await p.waitForTimeout(1300); await p.addStyleTag({ content: NOBAR }); };
+  const shot = async (name, js, wait = 700) => { if (js) await p.evaluate(js); await p.waitForTimeout(wait); await p.screenshot({ path: dir + '/' + name + '.png' }); };
+  await p.goto(url); await p.waitForTimeout(1000);
+  await p.evaluate(() => localStorage.clear()); await load();
+  await shot('p01-welcome', () => { S = null; setLanguage('en'); go('welcome'); });
+  await p.evaluate(seed);
+  const snap = await p.evaluate(() => localStorage.getItem(APP.storageKey));
+  await load();
+  await shot('p02-players');
+  await shot('p03-home', () => openProfile(S.profiles[0].id));
+  await p.evaluate(() => ACTIONS['box-open']());
+  await shot('p04-box-shake', null, 600);
+  await shot('p06-pets', () => { ui.box = null; ui.celebration = null; ui.celeb = null; renderLayer(); go('pets'); });
+  await shot('p07-bag', () => go('bag'));
+  await shot('p08-streak', () => go('streak'));
+  await shot('p09-trophies', () => go('trophies'));
+  await shot('p10-approve', () => { ui.parentSession = { lastTouch: Date.now() }; go('approve'); });
+  await shot('p11-panel', () => go('panel'));
+  await shot('p12-pot', () => go('pot'));
+  await shot('p13-rewards', () => go('rewards'));
+  // box reveal: a new item (only for this shot, Ana keeps just what she is wearing)
+  const trimmed = await p.evaluate(s => { const st = JSON.parse(s); const A = st.profiles[0]; const keep = new Set(Object.values(A.equipped)); for (const id of Object.keys(A.inventory)) if (!keep.has(id)) delete A.inventory[id]; return JSON.stringify(st); }, snap);
+  const tries = [];
+  for (let n = 0; n < 8; n++) {
+    // the app saves its state when the page goes away: off, or it would write over the restored one
+    await p.evaluate(s => { Store.save = () => true; localStorage.setItem(APP.storageKey, s); }, trimmed); await load();
+    await p.evaluate(() => { openProfile(S.profiles[0].id); ACTIONS['box-open'](); });
+    await p.waitForTimeout(400);
+    await p.evaluate(() => ACTIONS['box-tap']()); await p.waitForTimeout(2000);
+    const r = await p.evaluate(() => ui.box && ui.box.result && { item: ui.box.result.item, dup: ui.box.result.duplicate, voucher: !!ui.box.result.voucher });
+    tries.push(r);
+    if (r && r.item && !r.dup && !r.voucher && !/^sticker/.test(r.item)) { await p.screenshot({ path: dir + '/p05-box-reveal.png' }); break; }
+  }
+  // desktop: the kid's home
+  const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, locale: 'en-US' });
+  const q = await dctx.newPage();
+  await q.goto(url); await q.waitForTimeout(800);
+  await q.evaluate(s => { localStorage.clear(); localStorage.setItem(APP.storageKey, s); }, snap);
+  await q.reload(); await q.waitForTimeout(1300); await q.addStyleTag({ content: NOBAR });
+  await q.evaluate(() => openProfile(S.profiles[1].id)); await q.waitForTimeout(700);
+  await q.screenshot({ path: dir + '/d02-home.png' });
+  await ctx.close(); await dctx.close();
+  return tries;
+}
