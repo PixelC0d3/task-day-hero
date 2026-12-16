@@ -196,4 +196,5 @@ I18N.en = {
   'backup.never': 'No backup yet. Data lives only on this device.', 'backup.old': 'Last backup {n} days ago.',
   'summary.title': 'Week summary', 'summary.this': 'This week', 'summary.prev': 'Previous week', 'summary.next': 'Next week',
   'summary.done': 'days done', 'summary.shield': 'shields used', 'summary.rest': 'rest days', 'summary.tasks': 'tasks approved',
+  'sound.mute': 'Mute', 'sound.unmute': 'Unmute', 'sound.effects': 'Sound effects', 'sound.music': 'Music',
 };

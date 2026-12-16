@@ -17,6 +17,7 @@ function showCelebration() {
   ui.celebration = '<div class="celeb t-' + c.type + '" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div>' +
     '<div class="celeb-card">' + CELEBRATIONS[c.type](P, c) + '</div></div>';
   renderLayer();
+  Sound.play(CELEB_SOUND[c.type] || 'star');
   const b = $('#layer .celeb [autofocus]');
   if (b) b.focus();
 }
@@ -33,6 +34,7 @@ ACTIONS['celeb-adopt'] = d => {
   if (Engine.setActivePet(currentProfile(), d.pet)) { save(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
   ACTIONS['celeb-next']();
 };
+const CELEB_SOUND = { task: 'star', tasks: 'star', day: 'approve', pet: 'unlock', level: 'unlock', exclusive: 'unlock', party: 'approve' };
 const petG = id => (PET[id] && PET[id].gender === 'f' ? 'f' : 'm');
 const plusStars = n => '<span class="plus" aria-label="' + t('home.stars', { n }) + '">+' + n + sprite('star', 3) + '</span>';
 function celebStage(P, petId, extra) {

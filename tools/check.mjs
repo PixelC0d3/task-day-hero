@@ -25,6 +25,26 @@ for (const f of walk(join(ROOT, 'src/js')).map(rel)) if (!refScripts.includes(f)
 for (const f of walk(join(ROOT, 'src/styles')).map(rel)) if (!refStyles.includes(f)) bad('CSS fora do index.html: ' + f);
 ok(`${refScripts.length} scripts e ${refStyles.length} folhas de estilo referenciados`);
 
+// The scripts share one global scope: a top-level name declared twice breaks the page at load time.
+const seen = new Map();
+for (const f of refScripts) {
+  for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/^(?:const|let|class|function\*?|async function)\s+([A-Za-z_$][\w$]*)/gm)) {
+    if (seen.has(m[1])) bad(`nome global repetido "${m[1]}" em ${f} e ${seen.get(m[1])}`); else seen.set(m[1], f);
+  }
+}
+ok(`${seen.size} nomes globais sem repetição`);
+
+// i18n: both languages have the same keys (RF-V1-06)
+{
+  const keys = f => new Set([...readFileSync(join(ROOT, f), 'utf8').matchAll(/^\s*'([\w.-]+)':|,\s*'([\w.-]+)':/gm)].map(m => m[1] || m[2]));
+  const pt = keys('src/js/i18n/pt-BR.js'), en = keys('src/js/i18n/en.js');
+  const miss = (a, b) => [...a].filter(k => !b.has(k));
+  const onlyPt = miss(pt, en), onlyEn = miss(en, pt);
+  if (onlyPt.length) bad('faltam em en.js: ' + onlyPt.join(', '));
+  if (onlyEn.length) bad('faltam em pt-BR.js: ' + onlyEn.join(', '));
+  ok(`i18n: ${pt.size} chaves em pt-BR e en`);
+}
+
 // url(...) in CSS must point to existing local files
 for (const css of refStyles) {
   const text = readFileSync(join(ROOT, css), 'utf8');

@@ -41,6 +41,7 @@ function showBox() {
   }
   ui.celebration = html;
   renderLayer();
+  Sound.play(b.stage === 'reveal' ? 'reveal' : b.stage === 'opening' ? 'open' : 'shake');
   const f = $('#layer [autofocus]') || $('#layer .boxtap');
   if (f) f.focus();
 }

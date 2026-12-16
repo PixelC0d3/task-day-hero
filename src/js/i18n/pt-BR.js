@@ -196,4 +196,5 @@ I18N['pt-BR'] = {
   'backup.never': 'Ainda não há backup. Os dados ficam só neste aparelho.', 'backup.old': 'Último backup há {n} dias.',
   'summary.title': 'Resumo da semana', 'summary.this': 'Esta semana', 'summary.prev': 'Semana anterior', 'summary.next': 'Próxima semana',
   'summary.done': 'dias feitos', 'summary.shield': 'escudos usados', 'summary.rest': 'folgas', 'summary.tasks': 'tarefas aprovadas',
+  'sound.mute': 'Desligar som', 'sound.unmute': 'Ligar som', 'sound.effects': 'Efeitos sonoros', 'sound.music': 'Música',
 };

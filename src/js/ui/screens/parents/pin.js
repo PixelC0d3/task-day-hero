@@ -21,6 +21,7 @@ async function checkParentPin(pin) {
     return;
   }
   ui.pad.shake = true;
+  Sound.play('wrong');
   ui.pinPrompt.msg = r.locked ? '' : t('pin.wrong', { n: r.left });
   render();
 }

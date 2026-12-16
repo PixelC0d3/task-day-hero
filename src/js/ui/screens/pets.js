@@ -71,6 +71,7 @@ function afterCare(added, petId) {
   const P = currentProfile();
   commit();
   petLove();
+  Sound.play('pop');
   toast(added > 0 ? t('pets.friend.plus', { n: added, Pet: petWithArticle(petId, true) }) : t('pets.friend.max'));
   startCelebrations(P);
 }

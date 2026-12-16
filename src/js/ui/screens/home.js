@@ -6,7 +6,7 @@ function hud(P) {
     '<span class="pill" aria-label="' + t('home.stars', { n: P.starsTotal }) + '">' + sprite('star') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></span>' +
     '<button class="pill" data-act="nav" data-s="streak" aria-label="' + t('home.streak', { n: P.streak }) + '">' + sprite('fire') + P.streak + '</button>' +
     (P.shields ? '<span class="pill">' + sprite('shield') + P.shields + '</span>' : '') + '</span></div>' +
-    '<span id="hud-extra"></span>' + lockButton() + '<button class="ibtn" data-act="switch-player" aria-label="' + t('nav.switch') + '">👥</button></div>';
+    '<span id="hud-extra"></span>' + muteButton() + lockButton() + '<button class="ibtn" data-act="switch-player" aria-label="' + t('nav.switch') + '">👥</button></div>';
 }
 ACTIONS['switch-player'] = () => { ui.profileId = null; go('players'); };
 
