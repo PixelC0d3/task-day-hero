@@ -4,7 +4,7 @@
 function hud(P) {
   return '<div class="hud" id="hud">' + faceBadge(P) + '<div class="who"><span class="nm">' + esc(P.name) + '</span><span class="stats">' +
     '<span class="pill" aria-label="' + t('home.stars', { n: P.starsTotal }) + '">' + sprite('star') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></span>' +
-    '<span class="pill" aria-label="' + t('home.streak', { n: P.streak }) + '">' + sprite('fire') + P.streak + '</span>' +
+    '<button class="pill" data-act="nav" data-s="streak" aria-label="' + t('home.streak', { n: P.streak }) + '">' + sprite('fire') + P.streak + '</button>' +
     (P.shields ? '<span class="pill">' + sprite('shield') + P.shields + '</span>' : '') + '</span></div>' +
     '<span id="hud-extra"></span>' + lockButton() + '<button class="ibtn" data-act="switch-player" aria-label="' + t('nav.switch') + '">👥</button></div>';
 }

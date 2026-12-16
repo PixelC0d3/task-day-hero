@@ -177,4 +177,10 @@ I18N['pt-BR'] = {
   'retry.note': 'Recado para {name} (opcional)', 'retry.placeholder': 'Ex.: faltou guardar as meias', 'retry.send': 'Devolver',
   'retry.chip.1': 'Quase lá!', 'retry.chip.2': 'Faltou caprichar um pouquinho.', 'retry.chip.3': 'Dá uma olhada de novo? 😉', 'retry.chip.4': 'Vem que eu te mostro!',
   'home.retry': 'Tenta de novo',
+  'streak.best': 'Recorde: {n}', 'streak.week': 'Esta semana', 'streak.shields': 'Escudos', 'streak.shield': 'Ganha um escudo',
+  'streak.shields.text': 'A cada {n} dias seguidos você ganha um escudo (máximo {max}). Ele salva a sequência sozinho num dia perdido.',
+  'streak.toShield': 'Faltam {n} dias para o próximo escudo.', 'streak.toShield.one': 'Falta 1 dia para o próximo escudo!', 'streak.shields.full': 'Escudos cheios!',
+  'streak.next': 'Próximas caixas', 'streak.next.first': 'Próximo dia completo', 'streak.next.day': 'Dia {n}',
+  'streak.st.done': 'feito', 'streak.st.shield': 'escudo', 'streak.st.rest': 'folga', 'streak.st.missed': 'perdido', 'streak.st.waiting': 'esperando os pais',
+  'streak.st.today': 'hoje', 'streak.st.future': 'ainda não chegou', 'streak.st.none': 'antes de começar', 'celeb.shield': '+1 escudo!',
 };

@@ -177,4 +177,10 @@ I18N.en = {
   'retry.note': 'Message for {name} (optional)', 'retry.placeholder': 'E.g.: the socks are still on the floor', 'retry.send': 'Send back',
   'retry.chip.1': 'Almost there!', 'retry.chip.2': 'Needs a little more care.', 'retry.chip.3': 'Take another look? 😉', 'retry.chip.4': 'Come, I’ll show you!',
   'home.retry': 'Try again',
+  'streak.best': 'Record: {n}', 'streak.week': 'This week', 'streak.shields': 'Shields', 'streak.shield': 'Earns a shield',
+  'streak.shields.text': 'Every {n} days in a row you earn a shield (up to {max}). It saves the streak by itself on a missed day.',
+  'streak.toShield': '{n} days to the next shield.', 'streak.toShield.one': '1 day to the next shield!', 'streak.shields.full': 'Shields full!',
+  'streak.next': 'Next boxes', 'streak.next.first': 'Next complete day', 'streak.next.day': 'Day {n}',
+  'streak.st.done': 'done', 'streak.st.shield': 'shield', 'streak.st.rest': 'rest', 'streak.st.missed': 'missed', 'streak.st.waiting': 'waiting for parents',
+  'streak.st.today': 'today', 'streak.st.future': 'not yet', 'streak.st.none': 'before starting', 'celeb.shield': '+1 shield!',
 };

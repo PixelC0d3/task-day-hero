@@ -36,3 +36,25 @@
 .boxbtn.locked .lockbox i{position:absolute;right:-6px;bottom:-4px;filter:none}
 .boxbtn small{display:block;color:var(--muted);font-weight:700}
 @keyframes glow{50%{box-shadow:0 0 0 8px rgba(242,193,78,0)}}
+/* T14 streak */
+.streak-grid{display:grid;gap:12px}
+@media (min-width:900px){.streak-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.bigstreak{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bigstreak .n{display:block;font:56px/1 "NA",system-ui;color:#E8590C}
+.bigstreak .rec{margin-left:auto;font-weight:800;background:#FFF1D6;border-radius:12px;padding:6px 10px}
+.sec{font-size:17px;margin-bottom:8px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;padding:0;margin:0}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;padding:6px 2px;background:#F4F1EC;font-weight:800}
+.wd .l{font-size:12px;color:var(--muted)}
+.wd .m{font-size:20px;min-height:26px}
+.wd small{font-size:11px;color:var(--muted)}
+.wd.done{background:#FFE6CF}.wd.shield{background:#E3EEFA}.wd.rest{background:#EEF2F5}.wd.missed{background:#F7E9E9}
+.wd.is-today{box-shadow:inset 0 0 0 3px var(--teal-btn)}
+.wd.today .m{font-size:14px;line-height:26px}
+.legend{margin-top:8px;font-size:12.5px}
+.shields{display:flex;gap:10px;margin-bottom:6px}
+.shields span{filter:grayscale(1) opacity(.35)}
+.shields span.on{filter:none}
+.nextboxes{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-direction:column;gap:6px}
+.nextboxes li{display:flex;align-items:center;gap:10px}
+button.pill{border:0;font:inherit;cursor:pointer}

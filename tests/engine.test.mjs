@@ -431,3 +431,19 @@ test('RF-TAR-07: the "try again" message stays until the kid marks it again', ()
   T.Engine.markDone(S, P, S.tasks[0].id);
   assert.equal(e.note, null);
 });
+
+test('RF-SEQ-07: week statuses and next boxes match the history', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-14T17:00', 5, { shields: 1 }); // Monday
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e); // Mon done → 6
+  T.at('2026-12-16T13:00'); T.Engine.tick(S); // Tue missed → shield
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e); // Wed done → 7, new shield
+  const st = d => T.Engine.dayStatus(S, P, d);
+  assert.deepEqual(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-20'].map(st), ['done', 'shield', 'done', 'future', 'future']);
+  assert.deepEqual([P.streak, P.shields], [7, 1]);
+  const cs = T.Engine.takeCelebrations(P).filter(c => c.type === 'day');
+  assert.deepEqual(plain(cs.map(c => [c.streak, c.shield])), [[6, false], [7, true]]);
+  const nb = T.Engine.nextBoxes(P, 7);
+  assert.deepEqual(plain(nb.map(b => b.tier)), ['silver', 'silver', 'silver', 'silver', 'silver', 'silver', 'gold']);
+  assert.deepEqual(plain(nb.filter(b => b.voucher || b.shield).map(b => b.streak)), [14]);
+});

@@ -40,7 +40,7 @@ const CELEBRATIONS = {
     '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
   day: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.day') + '</h2>' +
     '<p class="streakbig">' + sprite('fire', 4) + '<b>' + c.streak + '</b><span>' + tn('celeb.streak', c.streak) + '</span></p>' +
-    '<p class="b">' + t('celeb.bonus', { n: c.bonus }) + '</p><div class="celeb-stage box">' + sprite(c.tier, 7, 'wob') + '</div>' +
+    '<p class="b">' + t('celeb.bonus', { n: c.bonus }) + '</p>' + (c.shield ? '<p class="b">' + sprite('shield', 2) + ' ' + t('celeb.shield') + '</p>' : '') + '<div class="celeb-stage box">' + sprite(c.tier, 7, 'wob') + '</div>' +
     '<p class="b big">' + t('celeb.box', { box: t('tier.' + c.tier) }) + '</p><div class="row ctr gap">' +
     (typeof openBoxFromCelebration === 'function' ? '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button>' :
       '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>') + '</div>',

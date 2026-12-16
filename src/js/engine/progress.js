@@ -88,15 +88,17 @@ Engine.clockBehind = S => !!S.lastSeenDate && Dates.today() < S.lastSeenDate;
 /** The approval that closes the goal: streak +1, day bonus, and a box with the tier of that day's streak. */
 Engine.completeDay = (S, P, date) => {
   if (P.days[date] === 'done' || date <= P.base.date || Engine.clockBehind(S)) return null;
+  const shieldsBefore = P.shields;
   P.days[date] = 'done';
   Engine.recompute(P);
+  const shield = P.shields > shieldsBefore; // RN-07: a new shield at 7, 14, 21…
   const streakAt = Engine.fold(P, date).streak;
   const tier = Engine.tierFor(streakAt);
   const box = { id: makeId('b'), earnedOn: date, tier: tier.id, streakAt, voucher: Engine.isVoucherMilestone(streakAt) };
   P.pendingBoxes.push(box);
   P.stats.daysCompleted++;
   const bonus = Engine.credit(S, P, Math.ceil(RULES.dayBonus * (S.settings.starMultiplier || 1)), 'day', date);
-  Engine.celebrate(P, { type: 'day', date, streak: streakAt, bonus, tier: tier.id, box: box.id });
+  Engine.celebrate(P, { type: 'day', date, streak: streakAt, bonus, tier: tier.id, box: box.id, shield });
   return box;
 };
 /** Closes one past day, in order: done → +1; neutral → nothing; missed → a shield or back to 0 (record kept). */
@@ -169,4 +171,25 @@ Engine.setActivePet = (P, petId) => {
   if (!P.pets[petId]) return false;
   P.activePet = petId;
   return true;
+};
+
+/* ---------- T14 data (RF-SEQ-07) ---------- */
+/** Status of a day for the week strip: done, shield, rest, missed, waiting (inside the late window), today or future. */
+Engine.dayStatus = (S, P, date) => {
+  const today = Dates.today();
+  if (P.days[date]) return P.days[date];
+  if (date > today) return 'future';
+  const info = Engine.dayInfo(S, P, date);
+  if (date === today) return info.neutral ? 'rest' : 'today';
+  if (date <= P.base.date || date < (P.createdAt || '').slice(0, 10)) return info.neutral ? 'rest' : 'none';
+  return info.neutral ? 'rest' : 'waiting';
+};
+/** The next boxes if the streak keeps going: tier, and whether it brings a voucher or a shield. */
+Engine.nextBoxes = (P, n) => {
+  const out = [];
+  for (let k = 1; k <= n; k++) {
+    const s = P.streak + k;
+    out.push({ streak: s, tier: Engine.tierFor(s).id, voucher: Engine.isVoucherMilestone(s), shield: s % RULES.shieldEvery === 0 });
+  }
+  return out;
 };
