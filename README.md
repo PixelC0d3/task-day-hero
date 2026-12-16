@@ -1,0 +1,117 @@
+# Task Day Hero (Patinhas do Lar)
+
+Tarefas de casa viram aventura: a criança marca o que fez, os pais aprovam, e ela ganha
+estrelas, pets brasileiros, caixas surpresa, troféus e um Pote da Família para dividir
+com os irmãos. Funciona no celular, no tablet e no PC, instala como app (PWA) e roda
+sem internet. Português do Brasil e inglês.
+
+- Requisitos: [docs/Requisitos-Patinhas-do-Lar.md](docs/Requisitos-Patinhas-do-Lar.md)
+- Game design: [docs/GDD-Patinhas-do-Lar.html](docs/GDD-Patinhas-do-Lar.html)
+
+Não há dependências nem build obrigatório: é HTML, CSS e JavaScript puros. O Node (18+)
+só é usado nos testes e nas ferramentas; o Python 3 com Pillow, só para gerar arte.
+
+## Rodar
+
+```bash
+npm start                      # http://localhost:5173
+node tools/serve.mjs 8080      # outra porta
+node tools/serve.mjs --host    # visível na rede local (celular e tablet na mesma Wi-Fi)
+```
+
+Modo de teste para os pais (avançar dias, simular dia perdido, ganhar caixa, forçar
+raridade): abra com `?debug=1` no endereço, depois de definir o PIN.
+
+## Instalar como app (PWA)
+
+O navegador só instala o app em **HTTPS** ou em **localhost**.
+
+- **PC (Chrome, Edge):** abra o app e use o botão **📲 Instalar o app** em "Quem vai jogar?"
+  (ou o ícone de instalar na barra de endereço).
+- **Android (Chrome):** botão **📲 Instalar o app**, ou menu ⋮ → *Instalar app*.
+- **iPhone e iPad (Safari):** botão **📲 Instalar o app**, que mostra o passo a passo:
+  Compartilhar ⬆️ → *Adicionar à Tela de Início*.
+
+No celular e no tablet, `http://<ip-do-pc>:5173` não é HTTPS, então dá para jogar, mas
+não para instalar. Para instalar nesses aparelhos, publique a pasta do projeto em
+qualquer hospedagem estática com HTTPS (GitHub Pages, Netlify, Cloudflare Pages…):
+basta enviar os arquivos como estão.
+
+Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo
+`sw.js` (`npm run sw`), e o app instalado se atualiza sozinho na próxima abertura.
+
+Os dados ficam só no aparelho (localStorage). Para levar para outro aparelho, use o
+backup no painel dos pais (arquivo ou código).
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | testes do motor de regras (`tests/`, node:test) |
+| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho, PWA em dia |
+| `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
+| `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
+| `npm run sprites` | regenera `src/styles/sprites.css` e as animações dos pets |
+| `npm run icons` | regenera os ícones do app a partir da Capi |
+
+## Estrutura
+
+```
+index.html              página única; a ordem dos scripts está comentada nela
+manifest.webmanifest    PWA (nome, cores, ícones)
+sw.js                   service worker gerado (não editar à mão)
+src/js/
+  config.js             nome do app, regras numéricas (RULES)
+  content.js            pets, itens, caixas, eventos sazonais, conquistas
+  core/                 datas, armazenamento e migração, backup, SHA-256
+  engine/               regras do jogo, sem DOM (testadas em tests/)
+  i18n/                 textos em pt-BR.js e en.js
+  ui/                   telas (screens/ e screens/parents/), celebrações, sons, PWA
+  generated/            gerado pelas ferramentas
+src/styles/             CSS: base, layout, componentes, sprites (gerado), telas
+assets/
+  sprites/              arte em pixel art, uma pasta por tipo (pets, itens, caixas…)
+  icons/                ícones do app (gerados por tools/icons.py)
+  fonts/
+tools/                  servidor local, checagens, build, geradores de sprites e ícones
+tests/                  testes do motor
+docs/                   requisitos e GDD
+```
+
+## Trocar a arte
+
+Toda a arte fica em `assets/sprites/`, um PNG por sprite, com o mesmo nome do id usado
+no código (`capi.png`, `santa_hat.png`…).
+
+- **Mesmo tamanho:** troque o PNG e pronto.
+- **Outro tamanho:** troque o PNG e rode `npm run sprites`.
+- **Alta resolução:** salve como `<id>@4x.png` (ou `@2x`, `@8x`) e rode `npm run sprites`.
+
+Os detalhes estão no cabeçalho de `tools/sprites.py`.
+
+### Animação dos pets e folhas de sprites de terceiros
+
+Cada pet tem uma folha em `assets/sprites/pets/anim/<pet>.png` + `<pet>.json`, com os
+estados `idle`, `happy`, `sad`, `sleep` e `party`. Para usar uma folha pronta (por exemplo
+a capivara do pacote *Cute Capybara*, de Kalengo Phiri), use o importador:
+
+```bash
+python3 tools/pet_sheet.py capi --frame 32x32 --density 2 --flip \
+  idle=~/Downloads/Capybara/Idle.png:2  happy=~/Downloads/Capybara/Happy.png:2 \
+  sad=~/Downloads/Capybara/Sad.png:2    sleep=~/Downloads/Capybara/Sleep.png:2 \
+  party=~/Downloads/Capybara/Party.png:2 \
+  --credit "Kalengo Phiri — Cute Capybara" --url https://kalengophiri.itch.io/cute-capybara \
+  --license "itch.io asset license"
+```
+
+Cada estado é `estado=arquivo.png[:linha[:fps]]`; ajuste os nomes, a linha e o tamanho
+do quadro ao pacote. `--flip` espelha a arte (os pets do app olham para a esquerda).
+O passo a passo completo, incluindo a licença desse pacote, está em
+[assets/sprites/pets/anim/README.md](assets/sprites/pets/anim/README.md). Os créditos
+aparecem sozinhos em Pais → Preferências → Créditos.
+
+## Licenças
+
+Código e arte original do projeto: Task Day Hero. Fonte: Ninja Adventure Asset Pack
+(Pixel-boy & AAA, CC0). Arte de terceiros mantém a licença do autor; veja a tela de
+créditos e o README da pasta de animações.
