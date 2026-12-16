@@ -39,14 +39,14 @@ self.addEventListener('activate', event => {
     .then(() => self.clients.claim()));
 });
 // Offline first: the app answers from the cache; other requests of the same site go to the network.
+// On localhost (development) it is the other way round, so every edit shows up at once.
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
+const fromCache = req => caches.match(req.mode === 'navigate' ? './' : req, { ignoreSearch: true });
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    event.respondWith(caches.match('./').then(hit => hit || fetch(req)));
-    return;
-  }
-  event.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
+  if (LOCAL) event.respondWith(fetch(req).catch(() => fromCache(req).then(hit => hit || Response.error())));
+  else event.respondWith(fromCache(req).then(hit => hit || fetch(req)));
 });
 `;
 }

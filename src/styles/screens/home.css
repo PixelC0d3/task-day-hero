@@ -33,7 +33,7 @@
 .boxopen small{display:block;color:var(--muted);font-weight:700}
 .boxopen .badge-n{left:34px;right:auto;top:-4px}
 .boxbtn.locked .lockbox{position:relative;filter:grayscale(.8) opacity(.7);line-height:0}
-.boxbtn.locked .lockbox i{position:absolute;right:-6px;bottom:-4px;filter:none}
+.boxbtn.locked .lockbox>i:not(.sp){position:absolute;right:-6px;bottom:-4px;filter:none}
 .boxbtn small{display:block;color:var(--muted);font-weight:700}
 @keyframes glow{50%{box-shadow:0 0 0 8px rgba(242,193,78,0)}}
 /* T14 streak */

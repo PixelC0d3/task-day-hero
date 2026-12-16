@@ -39,6 +39,8 @@ basta enviar os arquivos como estão.
 
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo
 `sw.js` (`npm run sw`), e o app instalado se atualiza sozinho na próxima abertura.
+Em `localhost` o service worker busca primeiro na rede, então as edições aparecem na hora;
+publicado, ele responde primeiro do cache.
 
 Os dados ficam só no aparelho (localStorage). Para levar para outro aparelho, use o
 backup no painel dos pais (arquivo ou código).

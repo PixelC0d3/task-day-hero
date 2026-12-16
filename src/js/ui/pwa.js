@@ -36,6 +36,6 @@ ACTIONS.install = async () => {
     refreshInstallSlot();
     return;
   }
-  openModal('<h2 class="pf t-m">📲 ' + t('pwa.ios.title') + '</h2><ol class="steps">' + [1, 2, 3, 4].map(i => '<li>' + t('pwa.ios.' + i) + '</li>').join('') + '</ol>' +
+  openModal('<h2 class="pf t-m">📲 ' + t('pwa.ios.title') + '</h2><ol class="howto">' + [1, 2, 3, 4].map(i => '<li>' + t('pwa.ios.' + i) + '</li>').join('') + '</ol>' +
     '<button class="btn teal mt" data-act="modal-close" autofocus>' + t('common.ok') + '</button>');
 };
