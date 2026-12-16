@@ -8,7 +8,7 @@ function boot() {
   render(); // "loading" while the character layers load
   registerServiceWorker(); // PWA: offline + install (pwa.js)
   startUpdates(); // new version published: a modal offers it (update.js)
-  Looks.load().then(() => { tick(); go(startScreen()); devBoot(); });
+  Looks.load().then(() => { tick(); go(startScreen()); devBoot(); importFromItch(); });
 }
 /** RF-SEQ-06 / RN-19: processes past days on open, every minute and when the app comes back to the screen. */
 function tick() {

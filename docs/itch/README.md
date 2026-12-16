@@ -3,9 +3,11 @@
 Projeto: <https://pixelcodes.itch.io/task-day-hero> (canal do butler: `pixelcodes/task-day-hero:html5`).
 
 O jogo vai para o itch como **um arquivo só** (`dist/index.html`, com CSS, JS, sprites e fonte embutidos).
-Essa versão não tem manifest nem service worker: dentro do iframe do itch não dá para instalar o app,
-então o botão 📲 Instalar some sozinho (`Pwa.installable()` em `src/js/ui/pwa.js`). Para instalar como app,
-use a pasta do projeto publicada numa hospedagem com HTTPS (veja o README principal).
+Essa versão não tem manifest nem service worker: dentro do iframe do itch o navegador instalaria a página do
+itch, não o app. Por isso o botão **📲 Instalar o app** dela abre o app no GitHub Pages
+(<https://pixelc0d3.github.io/task-day-hero/>, `APP.home` em `src/js/config.js`) numa aba nova, levando o
+progresso de todo mundo; lá o navegador instala no Windows, Linux, Mac, Android e iPhone. Detalhes no
+[README principal](../../README.md#instalar-como-app-pwa).
 
 ## Enviar uma versão
 

@@ -67,7 +67,7 @@ I18N.en = {
   'tour.box': 'Reaching the goal gives you a surprise box with a gift inside!', 'tour.streak': 'Every day you reach the goal grows your streak 🔥. Bigger streak, better box!',
   'tour.nav': 'This menu has your streak, backpack, pets and trophies.', 'tour.bye': "That's it! Now it's your turn. Ready?",
   'meta.description': 'Chores become an adventure: stars, Brazilian pets and a surprise box every day.',
-  'pwa.install': 'Install the app', 'pwa.installed': 'App installed! Open it from its icon.', 'update.title': 'New version!', 'update.text': "An update for the app is here. Tap OK to update: everyone's progress stays saved.",
+  'pwa.install': 'Install the app', 'pwa.installed': 'App installed! Open it from its icon.', 'pwa.away.text': "The app opens in a new tab, with everyone's progress. There, tap 📲 Install the app (Windows, Linux, Mac, Android) or use Share → Add to Home Screen (iPhone and iPad). Then use only the installed app: what happens here no longer goes there.", 'pwa.away.go': 'Open to install', 'pwa.link.q': 'Bring the progress?', 'pwa.link.ok': 'Bring it', 'pwa.link.done': 'Done, the progress came along! Now tap 📲 Install the app.', 'update.title': 'New version!', 'update.text': "An update for the app is here. Tap OK to update: everyone's progress stays saved.",
   'pwa.ios.title': 'Install on iPhone or iPad', 'pwa.ios.1': 'Open this address in Safari.', 'pwa.ios.2': 'Tap Share (the square with the ⬆️ arrow).',
   'pwa.ios.3': 'Choose “Add to Home Screen” and confirm.', 'pwa.ios.4': 'Done: Task Day Hero opens from its icon, full screen and offline.',
   'tour.skip': 'Skip', 'tour.next': 'Next', 'tour.go': "Let's go!", 'tour.step': '{a} of {b}', 'tour.help': 'How does it work?',

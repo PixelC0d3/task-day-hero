@@ -22,9 +22,68 @@ function registerServiceWorker() {
   // a new version took over: the update modal reloads into it (update.js)
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { Update.target = 'reload'; offerUpdate(); } });
 }
+/** The itch.io copy cannot be installed (inside the itch.io page the browser would install that page): the button opens
+ * the app where it installs (APP.home) in a new tab, and hands it everyone's progress when it asks (postMessage, only to
+ * that address: no size limit, and the data never goes into a link or the browser history). */
+const installAway = () => !Pwa.installable() && !!APP.home && !location.href.startsWith(APP.home) && !Pwa.standalone();
 function installButton() {
-  return Pwa.canInstall() ? '<button class="btn ghost install" data-act="install">📲 ' + t('pwa.install') + '</button>' : '';
+  const act = Pwa.canInstall() ? 'install' : installAway() ? 'install-away' : null;
+  return act ? '<button class="btn ghost install" data-act="' + act + '">📲 ' + t('pwa.install') + '</button>' : '';
 }
+ACTIONS['install-away'] = () => openModal('<h2 class="pf t-m">📲 ' + t('pwa.install') + '</h2><p class="mt">' + t('pwa.away.text') + '</p>' +
+  '<div class="row gap mt"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn teal" data-act="install-go" autofocus>' + t('pwa.away.go') + '</button></div>');
+ACTIONS['install-go'] = () => {
+  const carry = !!(S && S.profiles.length);
+  closeModal();
+  const tab = window.open(APP.home + (carry ? '#from-itch' : ''), '_blank');
+  if (!carry || !tab) return;
+  const to = new URL(APP.home).origin;
+  const code = Backup.toCode(S);
+  const onMessage = e => {
+    if (e.source !== tab || e.origin !== to || !e.data || !e.data.tdhWantProgress) return;
+    tab.postMessage({ tdhProgress: code }, to);
+    window.removeEventListener('message', onMessage);
+  };
+  window.addEventListener('message', onMessage);
+  setTimeout(() => window.removeEventListener('message', onMessage), 10 * 60000);
+};
+/** Opened by the itch.io install button: asks that copy for the progress and offers to bring it. */
+function importFromItch() {
+  if (location.hash !== '#from-itch') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const from = window.opener;
+  if (!from) return;
+  const onMessage = e => {
+    let host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (e.source !== from || !/\.itch\.zone$/.test(host) || !e.data || typeof e.data.tdhProgress !== 'string') return;
+    window.removeEventListener('message', onMessage);
+    offerProgress(e.data.tdhProgress);
+  };
+  window.addEventListener('message', onMessage);
+  try { from.postMessage({ tdhWantProgress: true }, '*'); } catch (e) { /* the itch.io tab is gone: nothing to bring */ }
+}
+function offerProgress(text) {
+  // this device already has data: the usual import, which shows what comes and asks the parents' PIN
+  if (S && S.profiles.length) return tryImport(text);
+  const r = Backup.parse(text);
+  if (!r.ok) return toast(t('data.err.' + r.error));
+  ui.pendingImport = r.state;
+  openModal('<h2 class="pf t-m">📲 ' + t('pwa.link.q') + '</h2><p class="mt">' + t('data.import.sum', { n: r.state.profiles.length, names: r.state.profiles.map(p => esc(p.name)).join(', ') || '—', tasks: r.state.tasks.length }) + '</p>' +
+    '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn teal" data-act="import-link-ok" autofocus>' + t('pwa.link.ok') + '</button></div>');
+}
+ACTIONS['import-link-ok'] = () => {
+  const next = ui.pendingImport;
+  ui.pendingImport = null;
+  closeModal();
+  if (!next) return;
+  S = next;
+  setLanguage(S.settings.lang || detectLanguage());
+  Engine.tick(S);
+  commit();
+  go(startScreen());
+  toast(t('pwa.link.done'), 6000);
+};
 function refreshInstallSlot() {
   const slot = $('#install-slot');
   if (slot) slot.innerHTML = installButton();

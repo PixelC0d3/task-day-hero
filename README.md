@@ -46,26 +46,30 @@ raridade): abra com `?debug=1` no endereço, depois de definir o PIN.
 
 ## Instalar como app (PWA)
 
-O navegador só instala o app em **HTTPS** ou em **localhost**.
+O app instalável fica no GitHub Pages: <https://pixelc0d3.github.io/task-day-hero/>. Cada push na `main`
+publica a versão nova (o Pages serve a pasta do projeto como está; o `.nojekyll` evita o processamento do
+Jekyll), e o app instalado mostra a modal **✨ Versão nova!**.
 
-- **PC (Chrome, Edge):** abra o app e use o botão **📲 Instalar o app** em "Quem vai jogar?"
+- **PC (Chrome, Edge) no Windows, Linux, Mac e ChromeOS:** botão **📲 Instalar o app** em "Quem vai jogar?"
   (ou o ícone de instalar na barra de endereço).
 - **Android (Chrome):** botão **📲 Instalar o app**, ou menu ⋮ → *Instalar app*.
 - **iPhone e iPad (Safari):** botão **📲 Instalar o app**, que mostra o passo a passo:
   Compartilhar ⬆️ → *Adicionar à Tela de Início*.
 
-No celular e no tablet, `http://<ip-do-pc>:5173` não é HTTPS, então dá para jogar, mas
-não para instalar. Para instalar nesses aparelhos, publique a pasta do projeto em
-qualquer hospedagem estática com HTTPS (GitHub Pages, Netlify, Cloudflare Pages…):
-basta enviar os arquivos como estão.
+**Vindo do itch.io:** dentro da página do itch o navegador instalaria a página do itch, não o app. Lá, o botão
+**📲 Instalar o app** abre o endereço do Pages numa aba nova e entrega a ela o progresso de todo mundo, por
+mensagem entre as duas abas (sem limite de tamanho, e nada fica no endereço ou no histórico). A aba nova
+pergunta se traz o progresso; se o aparelho já tiver dados ali, pede o PIN dos pais antes de trocar.
 
-Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo
-`sw.js` (`npm run sw`); quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK.
-Em `localhost` o service worker busca primeiro na rede, então as edições aparecem na hora;
-publicado, ele responde primeiro do cache.
+O navegador só instala o app em **HTTPS** ou em **localhost**: `http://<ip-do-pc>:5173` dá para jogar no
+celular, mas não para instalar.
 
-Os dados ficam só no aparelho (localStorage). Para levar para outro aparelho, use o
-backup no painel dos pais (arquivo ou código).
+Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo `sw.js` (`npm run sw`);
+quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK. Em `localhost` o
+service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
+
+Os dados ficam só no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
+instalado não se misturam. Para levar para outro aparelho, use o backup no painel dos pais (arquivo ou código).
 
 ## Comandos
 

@@ -7,6 +7,7 @@ const APP = {
   devKey: 'patinhas_v1_dev', // test-mode clock (RF-DEV-02)
   version: 1,                // data schema version, used by migrations (RF-DAD-06)
   build: '1.1.0',
+  home: 'https://pixelc0d3.github.io/task-day-hero/', // where the app installs from (GitHub Pages); the itch.io copy sends people here
   languages: ['pt-BR', 'en'],
 };
 
