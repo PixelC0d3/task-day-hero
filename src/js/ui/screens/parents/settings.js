@@ -39,7 +39,8 @@ SCREENS.profiles = {
   render() {
     if (!parentsUnlocked()) return '';
     const rows = S.profiles.map(P => '<div class="prof">' + faceBadge(P, true) + '<span class="grow"><b>' + esc(P.name) + '</b><small>' + formatNumber(P.starsTotal) + ' ⭐ · 🔥 ' + P.streak +
-      ' · ' + t('profiles.best', { n: P.bestStreak }) + '</small></span><span class="row gap"><button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">✏️ ' + t('common.edit') + '</button>' +
+      ' · ' + t('profiles.best', { n: P.bestStreak }) + '</small></span><span class="row gap"><button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">✏️ ' + t('profiles.name') + '</button>' +
+      '<button class="btn sm" data-act="prof-look" data-p="' + P.id + '">👕 ' + t('profiles.lookBtn') + '</button>' +
       '<button class="btn sm ghost danger" data-act="prof-del" data-p="' + P.id + '">' + t('common.delete') + '</button></span></div>').join('');
     return '<div class="page wide">' + parentHeader(t('profiles.title'), 'panel-back') + '<div class="plist">' + rows + '</div>' +
       (Engine.canAddProfile(S) ? '<button class="btn teal mt" data-act="prof-new">+ ' + t('players.new') + '</button>' : '<p class="sub mt">' + t('profiles.max', { n: RULES.maxProfiles }) + '</p>') +
@@ -79,4 +80,31 @@ ACTIONS['prof-del3'] = d => {
   closeModal(); commit();
   toast(t('profiles.deleted', { name: P.name }));
   if (!S.profiles.length) { ui.parentSession = null; go('welcome'); }
+};
+
+/* RF-PER-07: change gender and look later, from the players list. */
+ACTIONS['prof-look'] = d => {
+  const P = Engine.profile(S, d.p);
+  const draft = { id: P.id, gender: P.gender, avatar: P.avatar, look: Object.assign({}, P.look) };
+  ui.lookEdit = { owner: draft, look: draft.look, gender: draft.gender, tab: 'hair', onChange: e => { draft.look = e.look; if (e.avatar) draft.avatar = e.avatar; } };
+  ui.lookDraft = draft;
+  go('profile-look');
+};
+SCREENS['profile-look'] = {
+  parent: true,
+  render() {
+    const d = ui.lookDraft;
+    if (!parentsUnlocked() || !d) return '';
+    const P = Engine.profile(S, d.id);
+    const seg = ['F', 'M'].map(g => '<button data-act="look-gender" data-g="' + g + '" aria-pressed="' + (d.gender === g) + '">' + t('wizard.gender.' + g) + '</button>').join('');
+    const editor = Looks.ready ? lookEditor(ui.lookEdit) : '<div class="lookbig">' + avatarFigure({ avatar: d.avatar, look: null, equipped: {} }, 8) + '</div><div class="picks c3">' +
+      AVATARS[d.gender].map((a, i) => '<button class="pick" data-act="look-preset" data-a="' + a + '" aria-pressed="' + (d.avatar === a) + '" aria-label="' + t('wizard.look.option', { n: i + 1 }) + '">' + sprite(a, 3) + '</button>').join('') + '</div>';
+    return '<div class="page wide">' + parentHeader(t('profiles.look', { name: esc(P.name) }), 'go-profiles') + '<p class="lbl">' + t('wizard.gender.title') + '</p><div class="seg">' + seg + '</div>' +
+      '<p class="sub mt">' + t('profiles.look.note') + '</p><div class="mt">' + editor + '</div><button class="btn navy mt2" data-act="look-save">' + t('common.save') + '</button></div>';
+  },
+};
+ACTIONS['look-gender'] = d => { ui.lookDraft.gender = d.g; ui.lookEdit.gender = d.g; render(); };
+ACTIONS['look-save'] = () => {
+  const d = ui.lookDraft;
+  if (Engine.setLook(S, d.id, d)) { ui.lookDraft = null; ui.lookEdit = null; commit(); toast(t('common.saved')); go('profiles'); }
 };

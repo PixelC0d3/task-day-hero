@@ -528,3 +528,14 @@ test('RF-PAI-04 / RF-DAD-07: week summary matches the history; history keeps 120
   S.lastBackupAt = '2027-04-10T10:00:00';
   assert.equal(T.Engine.backupAge(S), 10);
 });
+
+test('RF-PER-07: gender and look change without touching progress', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 4);
+  P.starsTotal = 321; P.inventory.bow = 1;
+  const before = plain({ stars: P.starsTotal, inv: P.inventory, pets: P.pets, streak: P.streak });
+  assert.equal(T.Engine.setLook(S, P.id, { gender: 'X' }), false);
+  assert.equal(T.Engine.setLook(S, P.id, { gender: 'M', avatar: 'boy_2', look: Object.assign({}, P.look, { hair: 'short', eyes: 'green', top: 'nope' }) }), true);
+  assert.deepEqual([P.gender, P.avatar, P.look.hair, P.look.eyes, P.look.top], ['M', 'boy_2', 'short', 'green', T.LOOK_PRESETS.boy_2.top]);
+  assert.deepEqual(plain({ stars: P.starsTotal, inv: P.inventory, pets: P.pets, streak: P.streak }), before);
+});

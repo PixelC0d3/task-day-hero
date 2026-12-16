@@ -58,3 +58,12 @@ Engine.resetProfile = (S, id) => {
   S.credits = S.credits.filter(c => c.profile !== id);
   return S.profiles[i];
 };
+/** RF-PER-07: gender and look can change later; progress, items and pets stay. */
+Engine.setLook = (S, id, { gender, avatar, look }) => {
+  const P = Engine.profile(S, id);
+  if (!P || (gender !== 'F' && gender !== 'M')) return false;
+  P.gender = gender;
+  if (avatar && LOOK_PRESETS[avatar]) P.avatar = avatar;
+  P.look = normalizeLook(look || P.look, P.avatar);
+  return true;
+};

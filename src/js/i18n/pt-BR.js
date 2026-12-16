@@ -197,4 +197,5 @@ I18N['pt-BR'] = {
   'summary.title': 'Resumo da semana', 'summary.this': 'Esta semana', 'summary.prev': 'Semana anterior', 'summary.next': 'Próxima semana',
   'summary.done': 'dias feitos', 'summary.shield': 'escudos usados', 'summary.rest': 'folgas', 'summary.tasks': 'tarefas aprovadas',
   'sound.mute': 'Desligar som', 'sound.unmute': 'Ligar som', 'sound.effects': 'Efeitos sonoros', 'sound.music': 'Música',
+  'profiles.look': 'Visual de {name}', 'profiles.lookBtn': 'Visual', 'profiles.look.note': 'Trocar não muda estrelas, itens nem pets.',
 };
