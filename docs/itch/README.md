@@ -1,0 +1,79 @@
+# Página do itch.io
+
+Projeto: <https://pixelcodes.itch.io/task-day-hero> (canal do butler: `pixelcodes/task-day-hero:html5`).
+
+O jogo vai para o itch como **um arquivo só** (`dist/index.html`, com CSS, JS, sprites e fonte embutidos).
+Essa versão não tem manifest nem service worker: dentro do iframe do itch não dá para instalar o app,
+então o botão 📲 Instalar some sozinho (`Pwa.installable()` em `src/js/ui/pwa.js`). Para instalar como app,
+use a pasta do projeto publicada numa hospedagem com HTTPS (veja o README principal).
+
+## Enviar uma versão
+
+```bash
+npm run itch:push    # build + butler push (versão = "version" do package.json)
+npm run itch         # só gera release/task-day-hero-itch.zip, para enviar à mão
+```
+
+Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
+(é o número que aparece em Pais → Créditos).
+
+## Primeira vez (feito à mão, uma vez só)
+
+O butler só envia os arquivos. Depois do primeiro `npm run itch:push`, em **Edit game**:
+
+1. **Kind of project:** HTML.
+2. Em **Uploads**, no arquivo do canal `html5`, marque **This file will be played in the browser**.
+3. Preencha os campos e as opções de embed abaixo e salve.
+
+## Campos da página
+
+| Campo | Valor |
+| --- | --- |
+| Title | Task Day Hero |
+| Short description or tagline | House chores become an adventure: stars, Brazilian pets and a surprise box every day. |
+| Classification | Games |
+| Kind of project | HTML |
+| Release status | Released (ou In development) |
+| Pricing | No payments (ou "Donate", para ter o botão de apoio) |
+| Genre | Educational |
+| Tags (até 10) | kids, family, chores, habits, productivity, pets, pixel-art, cozy, casual, offline |
+| Languages | English, Portuguese (Brazil) |
+| Inputs | Mouse, Touchscreen |
+| Accessibility | Deixe em branco, a não ser que o app atenda de fato a alguma opção da lista |
+| Multiplayer | (vazio: é local, vários perfis no mesmo aparelho) |
+
+## Opções do jogo (Embed options)
+
+| Opção | Valor |
+| --- | --- |
+| How should your project be run | Embed in page, **Manually set size** 960 × 720 |
+| Mobile friendly | Marcado, orientação **Default** (o app se ajusta a retrato e paisagem) |
+| Automatically start on page load | **Marcado** (sem isso aparece a caixa cinza com "Run game") |
+| Fullscreen button | Marcado |
+| Enable scrollbars | Desmarcado |
+| SharedArrayBuffer support | Desmarcado |
+
+Com 960 de largura o app usa o layout de tablet/PC (menu na lateral). No celular o itch sempre mostra
+"Run game" e abre em tela cheia; é regra do site.
+
+## Onde ficam os dados
+
+No `localStorage` do domínio onde o itch serve o jogo (`html-classic.itch.zone`), na chave `patinhas_v1`.
+O domínio é o mesmo em todas as versões, então atualizar o jogo não apaga o progresso. Trocar de navegador
+ou de aparelho, ou limpar os dados do navegador, apaga: para isso existe o backup em Pais → Dados
+(arquivo ou código).
+
+## Descrição
+
+1. Abra **Edit game** e role até **Description**.
+2. Clique no botão **`<>`** da barra do editor (código-fonte).
+3. Cole todo o conteúdo de [`descricao.html`](descricao.html) e clique em `<>` de novo para ver o resultado.
+4. Salve em **Save & view page**.
+
+O texto está em inglês (o público do itch é do mundo todo), com um resumo em português no fim.
+
+## Capturas e capa
+
+- **Screenshots:** a tela inicial, o dia de tarefas da criança, a caixa surpresa abrindo, a coleção de pets,
+  o Pote da Família e o painel dos pais. Tire em 960×720 (o tamanho do embed) ou no celular.
+- **Cover image:** 630×500. Ainda falta fazer; a Capi com o nome do jogo por cima funciona bem na listagem.

@@ -53,8 +53,16 @@ backup no painel dos pais (arquivo ou código).
 | `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho, PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
+| `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |
+| `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`) |
 | `npm run sprites` | regenera `src/styles/sprites.css` e as animações dos pets |
 | `npm run icons` | regenera os ícones do app a partir da Capi |
+
+## Publicar no itch.io
+
+Página: <https://pixelcodes.itch.io/task-day-hero>. Cada versão nova vai com `npm run itch:push`
+(suba antes o `version` do `package.json` e o `APP.build` de `src/js/config.js`). Os campos da página,
+as opções de embed e a descrição pronta para colar estão em [docs/itch](docs/itch/README.md).
 
 ## Estrutura
 
@@ -77,7 +85,7 @@ assets/
   fonts/
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
 tests/                  testes do motor
-docs/                   requisitos e GDD
+docs/                   requisitos, GDD e a página do itch.io (docs/itch)
 ```
 
 ## Trocar a arte

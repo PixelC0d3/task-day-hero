@@ -7,11 +7,13 @@ const Pwa = {
   deferred: null, // the beforeinstallprompt event, kept for the "Install" button
   standalone: () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true,
   ios: () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
-  canInstall() { return !this.standalone() && (!!this.deferred || this.ios()); },
+  // the single-file build for itch.io has no manifest: nothing to install there (inside its iframe the
+  // iPhone steps would add the itch.io page, not the app), and no service worker either
+  installable: () => !!document.querySelector('link[rel="manifest"]'),
+  canInstall() { return this.installable() && !this.standalone() && (!!this.deferred || this.ios()); },
 };
 function registerServiceWorker() {
-  // the single-file build for itch.io has no manifest, so no service worker either
-  if (!('serviceWorker' in navigator) || !window.isSecureContext || !document.querySelector('link[rel="manifest"]')) return;
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || !Pwa.installable()) return;
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => {});
   // a new version took over: the next opening shows it
