@@ -30,7 +30,7 @@ function showTour() {
   if (!tour || !P) return;
   const [key, sel] = tour.steps[tour.i];
   const target = sel && $(sel);
-  if (target) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (target) target.scrollIntoView({ block: 'center', behavior: 'auto' });
   const last = tour.i === tour.steps.length - 1;
   ui.celebration = '<div class="tour' + (target ? '' : ' center') + '" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-spot" aria-hidden="true"></div>' +
     '<div class="tour-bubble">' + petFigure('capi', null, 3, 'hop', 'happy') + '<div class="grow"><p class="b" id="tour-t">' +
