@@ -188,3 +188,15 @@ button.chip{min-height:40px;border:2px solid #E5D5BF;padding:4px 12px;font-size:
 .potshares{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .potshares li{display:flex;align-items:center;gap:8px}
 .celeb.t-pot .celeb-stage{display:grid;place-items:center;min-height:140px}
+
+/* RF-V1-01 · Capi's tour */
+.tour{position:fixed;inset:0}
+.tour.center{background:rgba(20,24,40,.6)}
+.tour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,24,40,.6),0 0 0 4px #FFD45E inset;transition:all .25s ease;pointer-events:none}
+.tour.center .tour-spot{display:none}
+.tour-bubble{position:fixed;display:flex;gap:10px;align-items:flex-start;background:#FFFDF6;border:3px solid var(--navy);border-radius:18px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:top .25s ease,left .25s ease}
+.tour-bubble .fig,.tour-bubble .pet{flex:none}
+.tour-bubble p{margin:0 0 8px;font-size:16px;line-height:1.35}
+.tour-nav{align-items:center;flex-wrap:nowrap}
+.tour-nav .sub{text-align:center;font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-bubble{transition:none}}

@@ -38,7 +38,12 @@ function noticesHtml(P) {
 }
 ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); };
 SCREENS.home = {
-  after() { startCelebrations(currentProfile()); },
+  after() {
+    const P = currentProfile();
+    if (ui.tour) return showTour(); // the house was drawn again during the tour
+    if (tourNeeded(P)) return startTour(); // RF-V1-01: first visit
+    startCelebrations(P);
+  },
   render() {
     const P = currentProfile();
     if (!P) return '';
@@ -51,7 +56,8 @@ SCREENS.home = {
       '<div class="empty">' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : '🙋 ' + t('home.empty')) + '</div>';
     return kidShell('home', '<div class="casa"><div class="col col-l">' + hud(P) + '<div id="msg-slot">' + noticesHtml(P) + '</div>' + houseScene(P, { missing: Engine.isMissing(S, P) }) + goalBox(info) +
       '<div id="box-slot">' + boxButton(P) + '</div><div id="pot-slot">' + potCard() + '</div></div><div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') +
-      '<span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
+      '<span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span>' +
+      '<button class="ibtn sm help" data-act="tour" aria-label="' + t('tour.help') + '" title="' + t('tour.help') + '">?</button></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
   },
 };
 ACTIONS.done = d => {

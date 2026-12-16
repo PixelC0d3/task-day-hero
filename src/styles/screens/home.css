@@ -81,3 +81,5 @@ button.pill{border:0;font:inherit;cursor:pointer}
 .tbar{display:block;height:8px;border-radius:99px;background:#EEF0F2;margin:5px 0 2px;overflow:hidden}
 .tbar b{display:block;height:100%;background:var(--teal);border-radius:99px}
 .trophy-list{max-width:360px;margin:6px auto 14px}
+.sec-t .sub{margin-left:auto}
+.sec-t .help{width:34px;height:34px;min-width:34px;min-height:34px;font:800 17px/1 var(--font-b,inherit);color:var(--teal)}
