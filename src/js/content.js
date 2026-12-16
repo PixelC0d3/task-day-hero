@@ -7,6 +7,51 @@ const RARITIES = ['common', 'uncommon', 'rare', 'epic'];
 
 const AVATARS = { F: ['girl_1', 'girl_2', 'girl_3'], M: ['boy_1', 'boy_2', 'boy_3'] };
 
+/* Character customization: two recolored layers (assets/sprites/characters/parts/).
+ * Hair colors are [main, light]; skin tones are [skin, shade, cheeks]. */
+const LOOK_OPTIONS = {
+  hair: ['pigtails', 'long', 'puffs', 'short', 'curly', 'cap'],
+  outfit: ['dress', 'skirt', 'pants'],
+  hairColor: {
+    black: ['#1E1612', '#3A2A22'], bluishblack: ['#2A2430', '#4A4058'], darkbrown: ['#2E1E18', '#4A3328'], brown: ['#6B4226', '#8B5A36'],
+    auburn: ['#8A4B2A', '#B0683E'], ginger: ['#C2562A', '#E07A45'], blond: ['#D9A441', '#F0CB6E'], white: ['#C9C4BC', '#EEEAE3'],
+    pink: ['#E46A8C', '#F4A0B8'], purple: ['#7A4FC0', '#A07AE0'], blue: ['#3F7FD0', '#78A8E8'], green: ['#3A9A5A', '#6CC08A'],
+  },
+  skin: {
+    s1: ['#FCE3CF', '#EBC3A4', '#F4A6A0'], s2: ['#F7D2B0', '#E3AE88', '#F2A0A0'], s3: ['#E8B48A', '#CC946A', '#E58A78'], s4: ['#D9A066', '#BC8450', '#E0866F'],
+    s5: ['#B07848', '#94603A', '#C86F5E'], s6: ['#8D5A3B', '#74472D', '#B86352'], s7: ['#5E3A24', '#4A2C1A', '#8E4A3A'],
+  },
+  eyes: { dark: '#2B2433', brown: '#6B3E1E', hazel: '#9A7426', green: '#2F8F5A', blue: '#2F6FC0', gray: '#6A7480' },
+  cloth: { // [main, shade]
+    pink: ['#F07FA8', '#D45E8A'], red: ['#E0453A', '#B8342C'], orange: ['#F2A93B', '#D9882A'], yellow: ['#F2B632', '#D9982A'],
+    green: ['#5DB35A', '#459A44'], teal: ['#2FA399', '#23827A'], blue: ['#3D7AD9', '#2F5FB0'], denim: ['#3D5A8A', '#2F4770'],
+    navy: ['#2F4770', '#22355A'], purple: ['#9C6ADE', '#7C4FC0'], white: ['#F4F0EA', '#CFC8BE'], gray: ['#8C939A', '#6E747A'],
+    black: ['#3A3436', '#262224'], brown: ['#8A5A3A', '#6E452C'],
+  },
+  shoes: { brown: '#5A3A2A', black: '#2B2433', white: '#F4F0EA', red: '#D93B3B', pink: '#F07FA8', blue: '#3D7AD9', yellow: '#F2B632', green: '#5DB35A' },
+};
+/* The 6 GDD characters as ready-made looks (same colors as the original sprites). */
+const LOOK_PRESETS = {
+  girl_1: { hair: 'pigtails', hairColor: 'auburn', skin: 's2', eyes: 'dark', outfit: 'dress', top: 'pink', bottom: 'pink', shoes: 'brown' },
+  girl_2: { hair: 'long', hairColor: 'bluishblack', skin: 's4', eyes: 'dark', outfit: 'dress', top: 'purple', bottom: 'purple', shoes: 'brown' },
+  girl_3: { hair: 'puffs', hairColor: 'darkbrown', skin: 's6', eyes: 'dark', outfit: 'dress', top: 'orange', bottom: 'orange', shoes: 'brown' },
+  boy_1: { hair: 'short', hairColor: 'brown', skin: 's2', eyes: 'dark', outfit: 'pants', top: 'teal', bottom: 'denim', shoes: 'brown' },
+  boy_2: { hair: 'cap', hairColor: 'black', skin: 's4', eyes: 'dark', outfit: 'pants', top: 'yellow', bottom: 'denim', shoes: 'brown' },
+  boy_3: { hair: 'curly', hairColor: 'black', skin: 's6', eyes: 'dark', outfit: 'pants', top: 'green', bottom: 'denim', shoes: 'brown' },
+};
+/** Keeps only valid choices; anything missing comes from the preset of the avatar. */
+function normalizeLook(look, avatar) {
+  const base = LOOK_PRESETS[avatar] || LOOK_PRESETS.girl_1;
+  const o = Object.assign({}, base, look || {});
+  const valid = {
+    hair: v => LOOK_OPTIONS.hair.includes(v), outfit: v => LOOK_OPTIONS.outfit.includes(v), hairColor: v => v in LOOK_OPTIONS.hairColor,
+    skin: v => v in LOOK_OPTIONS.skin, eyes: v => v in LOOK_OPTIONS.eyes, top: v => v in LOOK_OPTIONS.cloth, bottom: v => v in LOOK_OPTIONS.cloth, shoes: v => v in LOOK_OPTIONS.shoes,
+  };
+  for (const k of Object.keys(valid)) if (!valid[k](o[k])) o[k] = base[k];
+  for (const k of Object.keys(o)) if (!(k in valid)) delete o[k];
+  return o;
+}
+
 /* Pets (8.1). gender = grammatical gender in Portuguese ('a Capi', 'o Bicudo').
  * anchors = accessory anchor points in sprite pixels: head (hat bottom), neck (collar top), back (center). */
 const PETS = [

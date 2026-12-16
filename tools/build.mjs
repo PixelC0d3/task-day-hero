@@ -6,6 +6,8 @@ import { join, dirname, resolve, extname } from 'node:path';
 import { ROOT, read, indexHtml } from './files.mjs';
 
 const MIME = { '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+/* JS string literals pointing to assets (e.g. the character layers) become data URIs too. */
+const inlineAssets = js => js.replace(/'(assets\/[^']+\.png)'/g, (m, p) => "'data:image/png;base64," + readFileSync(join(ROOT, p)).toString('base64') + "'");
 const inlineUrls = (css, cssPath) => css.replace(/url\(([^)]+)\)/g, (m, u) => {
   const url = u.replace(/["']/g, '');
   if (url.startsWith('data:')) return m;
@@ -14,7 +16,7 @@ const inlineUrls = (css, cssPath) => css.replace(/url\(([^)]+)\)/g, (m, u) => {
 });
 let html = indexHtml()
   .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>/* ' + href + ' */\n' + inlineUrls(read(href), href) + '</style>')
-  .replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>/* ' + src + ' */\n' + read(src).replace(/<\/script/gi, '<\\/script') + '</script>')
+  .replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>/* ' + src + ' */\n' + inlineAssets(read(src)).replace(/<\/script/gi, '<\\/script') + '</script>')
   .replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\n?/g, '');
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/index.html'), html);

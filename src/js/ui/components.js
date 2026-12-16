@@ -12,8 +12,8 @@ function avatarFigure(P, scale, opts) {
   const acc = it && it.pos ? '<i class="sp sp-' + it.id + ' acc' + (it.back ? ' back' : '') + '" style="--x:' + it.pos[0] + ';--y:' + it.pos[1] + '" aria-hidden="true"></i>' : '';
   return '<span class="fig" style="--s:' + scale + '">' + acc + '<i class="sp ' + avatarClass(P) + ' body" aria-hidden="true"></i></span>';
 }
-/** Sprite class of the character. Custom looks are added later by the character creator. */
-function avatarClass(P) { return 'sp-' + P.avatar; }
+/** Sprite class of the character: the composed custom look, or the ready-made sprite as a fallback. */
+function avatarClass(P) { return Looks.classFor(P.look) || 'sp-' + P.avatar; }
 
 /** Pet with an accessory anchored on its head, neck or back. */
 function petFigure(petId, accessoryId, scale, cls) {

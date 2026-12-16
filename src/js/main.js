@@ -4,6 +4,7 @@
 function boot() {
   S = Store.load();
   setLanguage((S && S.settings.lang) || detectLanguage());
-  go(startScreen());
+  render(); // "loading" while the character layers load
+  Looks.load().then(() => go(startScreen()));
 }
 boot();

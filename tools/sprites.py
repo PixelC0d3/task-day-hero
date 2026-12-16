@@ -76,6 +76,80 @@ GRIDS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Character parts (look customization). Each part is a 20x22 PNG painted with
+# KEY colors that the app swaps at runtime for the colors the kid picks.
+# Repaint a part by keeping these exact key colors (see assets/sprites/characters/parts/README.md).
+KEYS = {
+    'HAIR': '#FF0000', 'HAIR_LIGHT': '#FF7F7F', 'SKIN': '#00FF00', 'SKIN_SHADE': '#008000', 'BLUSH': '#7FFF7F',
+    'EYES': '#0000FF', 'TOP': '#FFFF00', 'TOP_SHADE': '#808000', 'BOTTOM': '#00FFFF', 'BOTTOM_SHADE': '#008080', 'SHOES': '#FF8000',
+}
+# original color → key, per GDD character sprite
+SOURCE_KEYS = {
+    'girl_1': {'8A4B2A': 'HAIR', 'B0683E': 'HAIR_LIGHT', 'F7D2B0': 'SKIN', 'F2A0A0': 'BLUSH', '2B2433': 'EYES', 'F07FA8': 'TOP', 'D45E8A': 'TOP_SHADE', '5A3A2A': 'SHOES'},
+    'girl_2': {'2A2430': 'HAIR', '4A4058': 'HAIR_LIGHT', 'D9A066': 'SKIN', 'E0866F': 'BLUSH', '2B2433': 'EYES'},
+    'girl_3': {'2E1E18': 'HAIR', '4A3328': 'HAIR_LIGHT', '8D5A3B': 'SKIN', 'B86352': 'BLUSH', '2B2433': 'EYES'},
+    'boy_1': {'6B4226': 'HAIR', '8B5A36': 'HAIR_LIGHT', 'F7D2B0': 'SKIN', 'E3AE88': 'SKIN_SHADE', 'F2A0A0': 'BLUSH', '2B2433': 'EYES',
+              '2FA399': 'TOP', '23827A': 'TOP_SHADE', '3D5A8A': 'BOTTOM', '2F4770': 'BOTTOM_SHADE', '5A3A2A': 'SHOES'},
+    'boy_2': {'3A2A22': 'HAIR', 'D9A066': 'SKIN', 'BC8450': 'SKIN_SHADE', 'E0866F': 'BLUSH', '2B2433': 'EYES'},
+    'boy_3': {'1E1612': 'HAIR', '3A2A22': 'HAIR_LIGHT', '8D5A3B': 'SKIN', '74472D': 'SKIN_SHADE', 'B86352': 'BLUSH', '2B2433': 'EYES'},
+}
+HAIR_STYLES = {'pigtails': 'girl_1', 'long': 'girl_2', 'puffs': 'girl_3', 'short': 'boy_1', 'cap': 'boy_2', 'curly': 'boy_3'}
+
+
+def keyed(name):
+    im = Image.open(os.path.join(SPRITES, 'characters', name + '.png')).convert('RGBA')
+    out = im.copy()
+    table = SOURCE_KEYS[name]
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = im.getpixel((x, y))
+            k = table.get('%02X%02X%02X' % (r, g, b))
+            if a and k:
+                c = KEYS[k].lstrip('#')
+                out.putpixel((x, y), (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), 255))
+    return out
+
+
+def make_parts(force):
+    out = os.path.join(SPRITES, 'characters', 'parts')
+    os.makedirs(out, exist_ok=True)
+    made = 0
+
+    def save(img, name):
+        nonlocal made
+        path = os.path.join(out, name + '.png')
+        if force or not os.path.exists(path):
+            img.save(path, optimize=True)
+            made += 1
+
+    for style, src in HAIR_STYLES.items():  # head = rows 0-12 (hair + face); long hair also falls on the shoulders
+        im = keyed(src)
+        part = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        part.paste(im.crop((0, 0, 20, 13)), (0, 0))
+        if style == 'long':
+            for y in range(13, 16):
+                for x in list(range(0, 5)) + list(range(15, 20)):
+                    part.putpixel((x, y), im.getpixel((x, y)))
+        save(part, 'hair_' + style)
+    girl, boy = keyed('girl_1'), keyed('boy_1')
+    dress = Image.new('RGBA', (20, 22), (0, 0, 0, 0)); dress.paste(girl.crop((0, 13, 20, 22)), (0, 13))
+    pants = Image.new('RGBA', (20, 22), (0, 0, 0, 0)); pants.paste(boy.crop((0, 13, 20, 22)), (0, 13))
+    skirt = Image.new('RGBA', (20, 22), (0, 0, 0, 0)); skirt.paste(boy.crop((0, 13, 20, 17)), (0, 13))
+    hem = girl.crop((0, 17, 20, 22))
+    swap = {KEYS['TOP']: KEYS['BOTTOM'], KEYS['TOP_SHADE']: KEYS['BOTTOM_SHADE']}
+    for y in range(hem.size[1]):
+        for x in range(hem.size[0]):
+            r, g, b, a = hem.getpixel((x, y))
+            hx = '#%02X%02X%02X' % (r, g, b)
+            if a and hx in swap:
+                c = swap[hx].lstrip('#')
+                hem.putpixel((x, y), (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), 255))
+    skirt.paste(hem, (0, 17))
+    save(dress, 'body_dress'); save(skirt, 'body_skirt'); save(pants, 'body_pants')
+    return made
+
+
 def grid_png(palette, rows):
     w = len(rows[0])
     for r in rows:
@@ -106,6 +180,8 @@ def draw_items(force):
 def write_css():
     rules = []
     for folder, _, files in sorted(os.walk(SPRITES)):
+        if os.path.basename(folder) == 'parts':  # character layers are composed by the app, not used as classes
+            continue
         for f in sorted(files):
             if not f.lower().endswith('.png'):
                 continue
@@ -121,6 +197,8 @@ def write_css():
 
 
 if __name__ == '__main__':
-    made = draw_items('--force' in sys.argv)
+    force = '--force' in sys.argv
+    made = draw_items(force)
+    parts = make_parts(force)
     n = write_css()
-    print('item sprites drawn:', made, '| css rules:', n, '->', os.path.relpath(CSS_OUT, ROOT))
+    print('item sprites drawn:', made, '| character parts:', parts, '| css rules:', n, '->', os.path.relpath(CSS_OUT, ROOT))

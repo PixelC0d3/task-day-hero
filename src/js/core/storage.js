@@ -45,6 +45,8 @@ function normalizeProfile(p) {
     o.pets[k].friendship = clamp(Number(o.pets[k].friendship) || 0, 0, FRIENDSHIP.max);
   }
   if (!o.pets[o.activePet]) o.activePet = Object.keys(o.pets)[0];
+  if (!LOOK_PRESETS[o.avatar]) o.avatar = AVATARS[o.gender === 'M' ? 'M' : 'F'][0];
+  o.look = normalizeLook(o.look, o.avatar);
   const inv = {};
   for (const [k, v] of Object.entries(o.inventory || {})) if (ITEM[k] && Number(v) > 0) inv[k] = Math.floor(Number(v));
   o.inventory = inv;

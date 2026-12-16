@@ -13,8 +13,12 @@ ACTIONS['wizard-start'] = () => {
 ACTIONS['wizard-back'] = () => { const w = ui.wizard; if (w.step > 1) { w.step--; go('wizard'); } else go(startScreen()); };
 /* "Next" stays disabled until the step has a choice; going back keeps the choices. */
 ACTIONS['wizard-next'] = () => { const w = ui.wizard; if (!wizardStepValid(w)) return; w.step++; go('wizard'); };
-ACTIONS['wizard-gender'] = d => { const w = ui.wizard; if (w.gender !== d.g) { w.gender = d.g; w.avatar = AVATARS[d.g][0]; } go('wizard'); };
-ACTIONS['wizard-avatar'] = d => { ui.wizard.avatar = d.a; go('wizard'); };
+ACTIONS['wizard-gender'] = d => {
+  const w = ui.wizard;
+  if (w.gender !== d.g) { w.gender = d.g; w.avatar = AVATARS[d.g][0]; w.look = Object.assign({}, LOOK_PRESETS[w.avatar]); ui.lookEdit = null; }
+  go('wizard');
+};
+ACTIONS['wizard-avatar'] = d => { ui.wizard.avatar = d.a; ui.wizard.look = Object.assign({}, LOOK_PRESETS[d.a]); go('wizard'); };
 ACTIONS['wizard-pet'] = d => { ui.wizard.pet = d.p; go('wizard'); };
 ACTIONS['wizard-finish'] = () => {
   const w = ui.wizard;
@@ -53,6 +57,13 @@ const WIZARD_STEPS = {
       '<p class="sub center mt">' + t('wizard.gender.note') + '</p>' + next();
   },
   3(w, next) {
+    // T5 · full customization when the composer works; the 3 ready-made looks otherwise
+    if (Looks.ready) {
+      if (!ui.lookEdit || ui.lookEdit.owner !== w) {
+        ui.lookEdit = { owner: w, look: w.look, gender: w.gender, tab: 'hair', onChange: e => { w.look = e.look; if (e.avatar) w.avatar = e.avatar; } };
+      }
+      return wizardTop(3) + '<h1 class="pf t-xl center mb">' + t('look.title') + '</h1>' + lookEditor(ui.lookEdit) + next();
+    }
     const opt = (a, i) => '<button class="pick" data-act="wizard-avatar" data-a="' + a + '" aria-pressed="' + (w.avatar === a) + '" aria-label="' +
       t('wizard.look.option', { n: i + 1 }) + '"><span class="ck">✓</span>' + sprite(a, 3) + '</button>';
     return wizardTop(3) + '<h1 class="pf t-xl center">' + t('wizard.look.title') + '</h1>' +

@@ -136,3 +136,13 @@ test('RF-TAR-03..06: today list, Done!, undo, once a day, trusted task', () => {
   const info = T.Engine.dayInfo(S, P, '2026-12-16');
   assert.deepEqual([info.approved, info.goal, info.complete], [1, 7, false]);
 });
+
+test('Look: invalid or missing choices fall back to the avatar preset', () => {
+  const T = loadEngine();
+  const L = T.normalizeLook({ hair: 'mohawk', hairColor: 'pink', eyes: 'blue', extra: 1 }, 'boy_3');
+  assert.deepEqual(plain(L), { hair: 'curly', hairColor: 'pink', skin: 's6', eyes: 'blue', outfit: 'pants', top: 'green', bottom: 'denim', shoes: 'brown' });
+  const { P } = withProfile(T, { look: { hair: 'long', top: 'red' } });
+  assert.equal(P.look.hair, 'long');
+  assert.equal(P.look.top, 'red');
+  assert.equal(P.look.outfit, 'dress', 'rest comes from girl_1');
+});
