@@ -43,6 +43,10 @@ I18N.en = {
   'item.capi_kerchief': "Capi's kerchief", 'item.plaid_bandana': 'Plaid bandana', 'item.golden_bell': 'Golden bell', 'item.wool_beanie': 'Wool beanie',
   'item.sailor_hat': 'Sailor hat', 'item.nightcap': 'Nightcap', 'item.leaf_crown': 'Leaf crown', 'item.duck_float': 'Duck float',
   'item.striped_scarf': 'Striped scarf', 'item.queen_cape': "Queen's cape",
+  'item.santa_hat': 'Santa hat', 'item.country_hat': 'Country hat', 'item.propeller_cap': 'Propeller cap',
+  'season.christmas': 'Christmas', 'season.junina': 'June Festival', 'season.kids': "Children's Day", 'season.tag': 'Event: {season}',
+  'season.got': 'Event item!', 'season.owned': 'You already have this event item!',
+  'season.odds': 'Until {date}, every box you earn has a {n}% chance of bringing this item, until you have it.',
   'itemtype.avatar': 'Accessory for your character', 'itemtype.pet': 'Accessory for your pet', 'itemtype.background': 'House background',
   'itemtype.treat': 'Treat for the pets', 'itemtype.sticker': 'Sticker for your collection',
 

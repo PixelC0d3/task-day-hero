@@ -3,11 +3,18 @@
 
 const EQUIP_SLOT = { avatar: 'head', pet: 'pet', background: 'background' };
 Engine.owns = (P, id) => (P.inventory[id] || 0) > 0;
-/** Items a box can give. Seasonal items join while their season is on (RF-V1-07). */
-Engine.boxItems = () => CATALOG.concat(Engine.seasonItems ? Engine.seasonItems() : []);
 /** RN-12: within the rarity drawn, the unique items not owned yet plus the treats (consumables). */
-Engine.boxPool = (P, rarity) => Engine.boxItems().filter(it => it.rarity === rarity && (it.type === 'treat' || !Engine.owns(P, it.id)));
+Engine.boxPool = (P, rarity) => CATALOG.filter(it => it.rarity === rarity && (it.type === 'treat' || !Engine.owns(P, it.id)));
 Engine.tier = id => TIERS.find(x => x.id === id) || TIERS[0];
+
+/* ---------- seasonal events (RF-V1-07) ---------- */
+/** The season on at a date ('YYYY-MM-DD'), or null. */
+Engine.season = (ymd = Dates.today()) => {
+  const md = String(ymd || '').slice(5, 10);
+  return SEASONS.find(s => md >= s.from && md <= s.to) || null;
+};
+/** The season of a saved box: the one on the day it was earned (it keeps its theme when opened later). */
+Engine.boxSeason = box => (box ? Engine.season(box.earnedOn) : null);
 
 /** Opens the oldest saved box: stars in the tier range + 1 item by the tier odds; a repeated item becomes stars. */
 Engine.openBox = (S, P) => {
@@ -16,19 +23,23 @@ Engine.openBox = (S, P) => {
   const box = P.pendingBoxes.shift();
   const tier = Engine.tier(box.tier);
   // the test mode can force the rarity of the next box (RF-DEV-02)
-  const rarity = Engine.forcedRarity && DUPLICATE_STARS[Engine.forcedRarity] ? Engine.forcedRarity : weightedPick(tier.odds);
+  const forced = Engine.forcedRarity;
   Engine.forcedRarity = null;
-  const res = { box, tier: tier.id, stars: 0, item: null, rarity, duplicate: false, dupStars: 0, voucher: null };
+  // RF-V1-07: a themed box may bring the season item, once per kid
+  const season = Engine.boxSeason(box);
+  const seasonal = season && !Engine.owns(P, season.item) && (forced === 'seasonal' || (!forced && RNG.random() < RULES.seasonChance)) ? season.item : null;
+  const rarity = seasonal ? 'seasonal' : forced && DUPLICATE_STARS[forced] ? forced : weightedPick(tier.odds);
+  const res = { box, tier: tier.id, season: season ? season.id : null, stars: 0, item: null, rarity, duplicate: false, dupStars: 0, voucher: null };
   // RN-03: the multiplier does not change boxes nor duplicates
   res.stars = Engine.credit(S, P, randInt(tier.stars[0], tier.stars[1]), 'box', box.id);
-  const pool = Engine.boxPool(P, res.rarity);
+  const pool = seasonal ? [ITEM[seasonal]] : Engine.boxPool(P, res.rarity);
   if (pool.length) {
     res.item = pick(pool).id;
     P.inventory[res.item] = (P.inventory[res.item] || 0) + 1;
     P.collected[res.item] = true;
   } else {
     res.duplicate = true;
-    res.item = pick(Engine.boxItems().filter(it => it.rarity === res.rarity)).id;
+    res.item = pick(CATALOG.filter(it => it.rarity === res.rarity)).id;
     res.dupStars = Engine.credit(S, P, DUPLICATE_STARS[res.rarity], 'duplicate', res.item);
   }
   if (box.voucher) res.voucher = Engine.grantVoucher(S, P, box);

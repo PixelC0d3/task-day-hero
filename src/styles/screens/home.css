@@ -58,3 +58,11 @@
 .nextboxes{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-direction:column;gap:6px}
 .nextboxes li{display:flex;align-items:center;gap:10px}
 button.pill{border:0;font:inherit;cursor:pointer}
+
+/* RF-V1-07 · themed boxes */
+.boxart{position:relative;line-height:0;display:inline-block}
+.season-deco{position:absolute;right:-8px;top:-10px;font-size:20px;line-height:1;filter:drop-shadow(0 1px 0 #fff)}
+.season-tag{display:inline-block!important;white-space:nowrap;margin-top:3px;padding:1px 8px;border-radius:99px;background:#FCE4EC;color:var(--seasonal)!important;font-size:12px}
+.boxbtn.season.s-christmas{background:linear-gradient(135deg,#FFF3F3,#FFD9D9);border-color:#E06C6C}
+.boxbtn.season.s-junina{background:linear-gradient(135deg,#FFF7E0,#FFE1A8);border-color:#E0A13A}
+.boxbtn.season.s-kids{background:linear-gradient(135deg,#EEF7FF,#D6ECFF);border-color:#6FA8E0}

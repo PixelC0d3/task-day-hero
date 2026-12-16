@@ -33,6 +33,7 @@ const RULES = {
   groupCelebrationsAbove: 3, // RF-APR-03
   rewardTextMax: 60, retryNoteMax: 60,
   potGoals: [300, 500, 800, 1200], // RF-V1-02
+  seasonChance: 0.3, // RF-V1-07: chance of the season item in a themed box
 };
 
 /* Credits (RF-AJU-02). Add a line here when a third-party asset is used. */

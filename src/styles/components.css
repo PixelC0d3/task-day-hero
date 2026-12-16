@@ -161,3 +161,11 @@ button.chip{min-height:40px;border:2px solid #E5D5BF;padding:4px 12px;font-size:
 .miss-bubble::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
 .confetti{position:absolute;inset:0;background:radial-gradient(circle,#F2C14E 2px,transparent 3px) 0 0/22px 26px,radial-gradient(circle,#E0457B 2px,transparent 3px) 11px 9px/26px 22px,radial-gradient(circle,#23877A 2px,transparent 3px) 5px 15px/30px 30px;animation:fall 1.6s linear infinite;pointer-events:none;opacity:.8}
 @keyframes fall{from{background-position:0 -30px,11px -21px,5px -15px}to{background-position:0 30px,11px 31px,5px 45px}}
+
+/* RF-V1-07 · seasonal decoration in the box and reveal cards */
+.garland{font-size:22px;letter-spacing:6px;line-height:1;margin:-4px 0 6px;white-space:nowrap;overflow:hidden}
+.celeb.season.s-christmas .celeb-card{box-shadow:0 0 0 4px #E06C6C inset,0 10px 30px rgba(0,0,0,.25)}
+.celeb.season.s-junina .celeb-card{box-shadow:0 0 0 4px #E0A13A inset,0 10px 30px rgba(0,0,0,.25)}
+.celeb.season.s-kids .celeb-card{box-shadow:0 0 0 4px #6FA8E0 inset,0 10px 30px rgba(0,0,0,.25)}
+.celeb .season-tag{display:table;margin:0 auto 4px;white-space:nowrap;padding:1px 10px;border-radius:99px;background:#FCE4EC;color:var(--seasonal);font-weight:800;font-size:13px}
+.season-odds{background:#FFF5F8;border:2px dashed var(--seasonal);border-radius:14px;padding:8px 10px;margin-top:10px}

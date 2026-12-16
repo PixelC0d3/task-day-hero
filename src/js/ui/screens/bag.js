@@ -30,7 +30,9 @@ SCREENS.bag = {
         '<div class="empty">' + sprite('voucher', 4) + '<p>' + t('bag.voucher.empty') + '</p></div>';
     } else {
       const filter = BAG_TABS.find(x => x[0] === tab)[2];
-      const extra = ITEMS.filter(it => filter(it) && !CATALOG.includes(it) && Engine.owns(P, it.id)); // exclusives and seasonals owned
+      const season = Engine.season();
+      // exclusives and seasonals owned, plus the item of the season on (RF-V1-07)
+      const extra = ITEMS.filter(it => filter(it) && !CATALOG.includes(it) && (Engine.owns(P, it.id) || P.collected[it.id] || (season && season.item === it.id)));
       body = '<div class="bag-grid">' + CATALOG.filter(filter).concat(extra).map(it => bagCell(P, it)).join('') + '</div>';
     }
     return kidShell('bag', '<div class="page wide"><div class="topbar"><h1 class="pf t-l grow">' + t('nav.bag') + '</h1><span class="pill">' + t('bag.count', { a: owned, b: CATALOG.length }) + '</span></div>' +

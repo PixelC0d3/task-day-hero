@@ -43,6 +43,10 @@ I18N['pt-BR'] = {
   'item.capi_kerchief': 'Lencinho da Capi', 'item.plaid_bandana': 'Bandana xadrez', 'item.golden_bell': 'Guizo dourado', 'item.wool_beanie': 'Gorrinho de lã',
   'item.sailor_hat': 'Chapéu de marinheiro', 'item.nightcap': 'Touca de dormir', 'item.leaf_crown': 'Coroa de folhas', 'item.duck_float': 'Boia de patinho',
   'item.striped_scarf': 'Cachecol listrado', 'item.queen_cape': 'Capa de rainha',
+  'item.santa_hat': 'Gorro de Papai Noel', 'item.country_hat': 'Chapéu caipira', 'item.propeller_cap': 'Boné de hélice',
+  'season.christmas': 'Natal', 'season.junina': 'Festa Junina', 'season.kids': 'Dia das Crianças', 'season.tag': 'Evento: {season}',
+  'season.got': 'Item do evento!', 'season.owned': 'Você já tem o item deste evento!',
+  'season.odds': 'Até {date}, toda caixa ganha tem {n}% de chance de trazer este item, até você ter o seu.',
   'itemtype.avatar': 'Acessório para o seu personagem', 'itemtype.pet': 'Acessório para o seu pet', 'itemtype.background': 'Fundo da casinha',
   'itemtype.treat': 'Petisco para os pets', 'itemtype.sticker': 'Figurinha para a coleção',
 

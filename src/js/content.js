@@ -105,6 +105,18 @@ const ITEMS = [
   { id: 'duck_float',    type: 'pet', rarity: 'exclusive', slot: 'neck', pet: 'rosinha' },
   { id: 'striped_scarf', type: 'pet', rarity: 'exclusive', slot: 'neck', pet: 'guara' },
   { id: 'queen_cape',    type: 'pet', rarity: 'exclusive', slot: 'back', pet: 'pintada' },
+  /* seasonal accessories: only in boxes earned during their season (RF-V1-07) */
+  { id: 'santa_hat',     type: 'avatar', rarity: 'seasonal', pos: [4, -4], season: 'christmas' },
+  { id: 'country_hat',   type: 'avatar', rarity: 'seasonal', pos: [4, -3], season: 'junina' },
+  { id: 'propeller_cap', type: 'avatar', rarity: 'seasonal', pos: [4, -2], season: 'kids' },
+];
+
+/* Seasonal events (RF-V1-07). from/to = 'MM-DD', both included. A box earned during a season is a themed box:
+ * it has RULES.seasonChance of bringing the season item while the kid does not have it yet. */
+const SEASONS = [
+  { id: 'christmas', from: '12-01', to: '12-31', item: 'santa_hat',     deco: ['❄️', '🎄', '⭐'] },
+  { id: 'junina',    from: '06-01', to: '06-30', item: 'country_hat',   deco: ['🌽', '🔥', '🎉'] },
+  { id: 'kids',      from: '10-01', to: '10-12', item: 'propeller_cap', deco: ['🎈', '🪁', '🍭'] },
 ];
 
 /* Duplicate item → stars (RN-13). */

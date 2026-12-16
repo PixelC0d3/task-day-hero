@@ -311,7 +311,7 @@ test('RF-CX-04 / RN-10..13: box stars inside the range, item by the odds, duplic
   S.settings.starMultiplier = 2; // RN-03: does not change boxes
   for (const tier of T.TIERS) {
     for (let i = 0; i < 60; i++) {
-      P.pendingBoxes.push({ id: 'b' + i, earnedOn: '2026-12-01', tier: tier.id, streakAt: tier.minStreak, voucher: false });
+      P.pendingBoxes.push({ id: 'b' + i, earnedOn: '2026-11-01', tier: tier.id, streakAt: tier.minStreak, voucher: false });
       const before = P.starsTotal;
       const r = T.Engine.openBox(S, P);
       assert.ok(r.stars >= tier.stars[0] && r.stars <= tier.stars[1], tier.id + ' stars ' + r.stars);
@@ -323,7 +323,7 @@ test('RF-CX-04 / RN-10..13: box stars inside the range, item by the odds, duplic
   }
   const epics = T.CATALOG.filter(i => i.rarity === 'epic');
   assert.ok(epics.every(i => P.inventory[i.id] === 1), 'unique items are never given twice');
-  P.pendingBoxes.push({ id: 'x', earnedOn: '2026-12-02', tier: 'crystal', streakAt: 30, voucher: false });
+  P.pendingBoxes.push({ id: 'x', earnedOn: '2026-11-02', tier: 'crystal', streakAt: 30, voucher: false });
   const r = T.Engine.openBox(S, P);
   assert.deepEqual([r.duplicate, r.dupStars], [true, 40], 'RF-CX-06: all epics owned → +40');
   assert.equal(T.Engine.openBox(S, P), null);
@@ -554,4 +554,37 @@ test('RF-V1-05: rest days per profile override the family ones', () => {
   assert.equal(Q.days['2026-12-16'], 'missed');
   T.Engine.setProfileRestDays(S, P, null);
   assert.equal(T.Engine.dayInfo(S, P, '2026-12-20').rest, true, 'back to the family days');
+});
+
+test('RF-V1-07: seasons by date; a themed box brings the season item once, then the normal odds', () => {
+  const T = loadEngine();
+  const id = d => (T.Engine.season(d) || {}).id || null;
+  assert.deepEqual(['2026-12-16', '2026-06-01', '2026-10-12', '2026-10-13', '2026-11-30', '2027-01-01'].map(id),
+    ['christmas', 'junina', 'kids', null, null, null]);
+  assert.ok(T.SEASONS.every(s => T.ITEM[s.item] && T.ITEM[s.item].rarity === 'seasonal' && !T.CATALOG.includes(T.ITEM[s.item])));
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  const box = (d, i) => P.pendingBoxes.push({ id: 'b' + i, earnedOn: d, tier: 'gold', streakAt: 14, voucher: false });
+  // a box earned out of season never brings a seasonal item, even when forced
+  box('2026-11-30', 0);
+  T.Engine.forcedRarity = 'seasonal';
+  let r = T.Engine.openBox(S, P);
+  assert.equal(r.season, null);
+  assert.notEqual(r.rarity, 'seasonal');
+  // a box earned at Christmas keeps its theme when opened later (2027-01-02)
+  T.at('2027-01-02T10:00');
+  box('2026-12-20', 1);
+  T.RNG.random = () => 0; // inside the season chance
+  r = T.Engine.openBox(S, P);
+  assert.deepEqual([r.season, r.rarity, r.item, r.duplicate], ['christmas', 'seasonal', 'santa_hat', false]);
+  assert.equal(P.inventory.santa_hat, 1);
+  assert.equal(P.collected.santa_hat, true);
+  assert.equal(T.Engine.slotOf('santa_hat'), 'head');
+  // owned → the next themed boxes use the normal odds and never repeat it
+  for (let i = 2; i < 30; i++) box('2026-12-2' + (i % 10), i);
+  T.RNG.random = Math.random;
+  while (P.pendingBoxes.length) {
+    r = T.Engine.openBox(S, P);
+    assert.notEqual(r.rarity, 'seasonal');
+    assert.equal(P.inventory.santa_hat, 1);
+  }
 });
