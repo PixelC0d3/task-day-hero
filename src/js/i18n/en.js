@@ -183,4 +183,10 @@ I18N.en = {
   'streak.next': 'Next boxes', 'streak.next.first': 'Next complete day', 'streak.next.day': 'Day {n}',
   'streak.st.done': 'done', 'streak.st.shield': 'shield', 'streak.st.rest': 'rest', 'streak.st.missed': 'missed', 'streak.st.waiting': 'waiting for parents',
   'streak.st.today': 'today', 'streak.st.future': 'not yet', 'streak.st.none': 'before starting', 'celeb.shield': '+1 shield!',
+  'rewards.title': 'Rewards and vouchers', 'rewards.toUse': 'Vouchers to use', 'rewards.use': 'Used', 'rewards.used': 'Voucher marked as used.', 'rewards.usedOn': 'used on {day}',
+  'rewards.mult': 'Star multiplier', 'rewards.mult.text': 'Applies to the next tasks and day bonuses. Boxes and duplicates do not change.', 'rewards.mult.saved': 'Multiplier {m}.',
+  'rewards.list': 'Voucher list', 'rewards.list.text': 'The boxes of streak days {days} (then every 30) bring a voucher drawn among the active ones.',
+  'rewards.empty': 'No vouchers yet. Without them, milestone boxes come without a voucher.', 'rewards.placeholder': 'E.g.: pick tonight’s movie', 'rewards.add': 'Add',
+  'rewards.idea.1': 'Pick tonight’s movie', 'rewards.idea.2': 'Special dessert', 'rewards.idea.3': '15 more minutes of play', 'rewards.idea.4': 'A walk in the park',
+  'rewards.earned': 'Vouchers earned',
 };

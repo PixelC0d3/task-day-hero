@@ -447,3 +447,27 @@ test('RF-SEQ-07: week statuses and next boxes match the history', () => {
   assert.deepEqual(plain(nb.map(b => b.tier)), ['silver', 'silver', 'silver', 'silver', 'silver', 'silver', 'gold']);
   assert.deepEqual(plain(nb.filter(b => b.voucher || b.shield).map(b => b.streak)), [14]);
 });
+
+test('RF-PAI-03 / RF-ITM-06: multiplier only for future credits; rewards list and vouchers used by the parents', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 0, { tasks: 2 });
+  const [a, b] = markAll(T, S, P);
+  T.Engine.approve(S, a);
+  assert.equal(T.Engine.setMultiplier(S, 3), false);
+  assert.equal(T.Engine.setMultiplier(S, 1.5), true);
+  T.Engine.approve(S, b);
+  assert.equal(a.stars, S.tasks[0].stars, 'already credited stays');
+  assert.equal(b.stars, Math.ceil(S.tasks[1].stars * 1.5));
+  assert.equal(T.Engine.takeCelebrations(P).find(c => c.type === 'day').bonus, 15, 'ceil(10 × 1.5)');
+  assert.equal(T.Engine.addReward(S, '   '), null);
+  const r = T.Engine.addReward(S, ' Sobremesa  especial ');
+  assert.equal(r.text, 'Sobremesa especial');
+  const v = T.Engine.grantVoucher(S, P, { earnedOn: '2026-12-16' });
+  T.Engine.toggleReward(S, r.id);
+  assert.equal(T.Engine.grantVoucher(S, P, { earnedOn: '2026-12-16' }), null, 'inactive rewards are not drawn');
+  T.Engine.removeReward(S, r.id);
+  assert.equal(P.vouchers[0].text, 'Sobremesa especial', 'earned voucher keeps its text');
+  assert.equal(T.Engine.useVoucher(S, P.id, v.id), true);
+  assert.equal(T.Engine.useVoucher(S, P.id, v.id), false);
+  assert.ok(P.vouchers[0].usedAt);
+});

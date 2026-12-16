@@ -183,4 +183,10 @@ I18N['pt-BR'] = {
   'streak.next': 'Próximas caixas', 'streak.next.first': 'Próximo dia completo', 'streak.next.day': 'Dia {n}',
   'streak.st.done': 'feito', 'streak.st.shield': 'escudo', 'streak.st.rest': 'folga', 'streak.st.missed': 'perdido', 'streak.st.waiting': 'esperando os pais',
   'streak.st.today': 'hoje', 'streak.st.future': 'ainda não chegou', 'streak.st.none': 'antes de começar', 'celeb.shield': '+1 escudo!',
+  'rewards.title': 'Recompensas e vales', 'rewards.toUse': 'Vales para usar', 'rewards.use': 'Usado', 'rewards.used': 'Vale marcado como usado.', 'rewards.usedOn': 'usado em {day}',
+  'rewards.mult': 'Multiplicador de estrelas', 'rewards.mult.text': 'Vale para as próximas tarefas e bônus do dia. Caixas e repetidos não mudam.', 'rewards.mult.saved': 'Multiplicador {m}.',
+  'rewards.list': 'Lista de vales', 'rewards.list.text': 'Nas caixas dos dias {days} da sequência (e depois a cada 30), sai um vale sorteado entre os ativos.',
+  'rewards.empty': 'Nenhum vale ainda. Sem vales, as caixas dos marcos vêm sem vale.', 'rewards.placeholder': 'Ex.: escolher o filme da noite', 'rewards.add': 'Adicionar',
+  'rewards.idea.1': 'Escolher o filme da noite', 'rewards.idea.2': 'Sobremesa especial', 'rewards.idea.3': '15 min a mais de brincadeira', 'rewards.idea.4': 'Passeio no parque',
+  'rewards.earned': 'Vales ganhos',
 };

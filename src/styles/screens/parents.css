@@ -56,3 +56,11 @@
 .pcardp.danger{border-color:#F0B4AE}
 .credit{display:flex;flex-direction:column;gap:2px;background:#fff;border:2px solid var(--pline);border-radius:14px;padding:10px 12px}
 .credit small{color:var(--muted);font-weight:600}
+.rlist,.vuse{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.rlist li{display:flex;align-items:center;gap:6px}
+.rlist li.off .txt{color:var(--muted);text-decoration:line-through}
+.vuse li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEF2F5}
+.vuse li small{display:block;color:var(--muted);font-weight:600}
+.vuse li.used{opacity:.55}
+.vgroup{margin-top:10px}
+.vgroup>b{display:flex;align-items:center;gap:8px}

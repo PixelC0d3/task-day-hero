@@ -58,3 +58,30 @@ Engine.equip = (P, id) => {
 };
 Engine.unequip = (P, slot) => { if (slot in P.equipped) P.equipped[slot] = null; };
 Engine.isEquipped = (P, id) => Object.values(P.equipped).includes(id);
+
+/* ---------- rewards list, vouchers and multiplier (RF-PAI-03, RF-ITM-06) ---------- */
+Engine.addReward = (S, text) => {
+  const v = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!v || v.length > RULES.rewardTextMax) return null;
+  const r = { id: makeId('r'), text: v, active: true };
+  S.rewards.push(r);
+  return r;
+};
+Engine.toggleReward = (S, id) => { const r = S.rewards.find(x => x.id === id); if (r) r.active = !r.active; return r; };
+/** Vouchers already earned keep their own text. */
+Engine.removeReward = (S, id) => { S.rewards = S.rewards.filter(x => x.id !== id); };
+/** Only the parents mark a voucher as used. */
+Engine.useVoucher = (S, profileId, voucherId) => {
+  const P = Engine.profile(S, profileId);
+  const v = P && P.vouchers.find(x => x.id === voucherId);
+  if (!v || v.used) return false;
+  v.used = true;
+  v.usedAt = Dates.stamp();
+  return true;
+};
+/** The multiplier changes only future credits (tasks and day bonus; never boxes nor duplicates, RN-03). */
+Engine.setMultiplier = (S, m) => {
+  if (!RULES.multipliers.includes(Number(m))) return false;
+  S.settings.starMultiplier = Number(m);
+  return true;
+};
