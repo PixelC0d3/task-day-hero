@@ -108,4 +108,9 @@ I18N['pt-BR'] = {
   'color.pink': 'Rosa', 'color.red': 'Vermelho', 'color.orange': 'Laranja', 'color.yellow': 'Amarelo', 'color.green': 'Verde', 'color.teal': 'Verde-água',
   'color.blue': 'Azul', 'color.denim': 'Jeans', 'color.navy': 'Azul-marinho', 'color.purple': 'Roxo', 'color.white': 'Branco', 'color.gray': 'Cinza',
   'color.black': 'Preto', 'color.brown': 'Marrom',
+  'pin.title': 'Área dos pais', 'pin.enter': 'Digite o PIN de 4 números', 'pin.wrong': 'PIN errado. Mais {n} tentativa(s) antes de esperar 1 minuto.',
+  'pin.locked': 'Muitas tentativas. Tente de novo em {s} s.', 'pin.forgot': 'Esqueceu? Responda a pergunta de segurança.',
+  'pin.forgot.title': 'Novo PIN', 'pin.forgot.wrong': 'A resposta não confere.', 'pin.changed': 'PIN trocado!',
+  'panel.title': 'Painel dos pais', 'panel.exit': 'Sair', 'panel.settings': 'Configurações', 'panel.locked': 'A área dos pais foi trancada.',
+  'pin.change': 'Trocar PIN',
 };

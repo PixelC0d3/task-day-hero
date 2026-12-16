@@ -108,4 +108,9 @@ I18N.en = {
   'color.pink': 'Pink', 'color.red': 'Red', 'color.orange': 'Orange', 'color.yellow': 'Yellow', 'color.green': 'Green', 'color.teal': 'Teal',
   'color.blue': 'Blue', 'color.denim': 'Denim', 'color.navy': 'Navy', 'color.purple': 'Purple', 'color.white': 'White', 'color.gray': 'Gray',
   'color.black': 'Black', 'color.brown': 'Brown',
+  'pin.title': 'Parents’ area', 'pin.enter': 'Type the 4-digit PIN', 'pin.wrong': 'Wrong PIN. {n} more try(ies) before a 1-minute wait.',
+  'pin.locked': 'Too many tries. Try again in {s} s.', 'pin.forgot': 'Forgot? Answer the security question.',
+  'pin.forgot.title': 'New PIN', 'pin.forgot.wrong': 'The answer does not match.', 'pin.changed': 'PIN changed!',
+  'panel.title': 'Parents’ panel', 'panel.exit': 'Exit', 'panel.settings': 'Settings', 'panel.locked': 'The parents’ area was locked.',
+  'pin.change': 'Change PIN',
 };

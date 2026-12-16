@@ -146,3 +146,17 @@ test('Look: invalid or missing choices fall back to the avatar preset', () => {
   assert.equal(P.look.top, 'red');
   assert.equal(P.look.outfit, 'dress', 'rest comes from girl_1');
 });
+
+test('RF-PAI-01: 3 wrong PINs in a row lock for 60 s', async () => {
+  const T = loadEngine();
+  const S = T.newState();
+  await T.Engine.setPin(S, '1234');
+  assert.deepEqual(plain(await T.Engine.tryPin(S, '0000')), { ok: false, locked: false, left: 2 });
+  assert.equal((await T.Engine.tryPin(S, '1111')).left, 1);
+  assert.equal((await T.Engine.tryPin(S, '2222')).locked, true);
+  assert.ok(T.Engine.pinLockSeconds(S) > 55);
+  assert.equal((await T.Engine.tryPin(S, '1234')).ok, false, 'even the right PIN waits');
+  S.pinLockUntil = Date.now() - 1;
+  assert.equal((await T.Engine.tryPin(S, '1234')).ok, true);
+  assert.equal(S.pinFails, 0);
+});
