@@ -59,6 +59,7 @@ Engine.credit = (S, P, value, source, ref) => {
   if (!value) return 0;
   P.starsTotal += value;
   S.credits.push({ date: Dates.today(), at: Dates.stamp(), profile: P.id, source, value, ref: ref || null });
+  Engine.feedPot(S, P, value, source); // RF-V1-02
   Engine.checkPets(S, P); // RN-15: checked at every credit
   Engine.checkAchievements(P);
   return value;

@@ -10,7 +10,7 @@ SCREENS.players = {
     // with 6 profiles the "New player" button disappears (RN-21)
     const add = Engine.canAddProfile(S) ? '<button class="pcard add" data-act="wizard-start">+ ' + t('players.new') + '</button>' : '';
     return '<div class="page wide"><div class="topbar"><div class="grow"><h1 class="pf t-xl">' + t('players.title') + '</h1><p class="sub">' + t('players.sub') + '</p></div>' +
-      muteButton() + fullscreenButton() + lockButton() + '</div><div id="pot-slot"></div><div class="grid-auto">' + cards + add + '</div><div class="grow"></div><div id="install-slot" class="mt2"></div></div>';
+      muteButton() + fullscreenButton() + lockButton() + '</div><div id="pot-slot">' + potCard() + '</div><div class="grid-auto">' + cards + add + '</div><div class="grow"></div><div id="install-slot" class="mt2"></div></div>';
   },
 };
 ACTIONS.play = d => openProfile(d.p);

@@ -616,3 +616,36 @@ test('RF-V1-03: achievements are earned once, when reached, in one trophy card',
   assert.equal(T.Engine.checkAchievements(P).length, 0);
   assert.equal(P.celebrations.length, n);
 });
+
+test('RF-V1-02: the family pot fills with task and day stars of every kid, then the prize for all', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 2 });
+  const Q = T.Engine.createProfile(S, { name: 'Leo', gender: 'M', avatar: 'boy_1', pet: 'capi' });
+  assert.equal(T.Engine.startPot(S, 123, 'Pizza'), false, 'goal must be one of the options');
+  assert.equal(T.Engine.startPot(S, 300, '   '), false, 'prize is required');
+  assert.equal(T.Engine.startPot(S, 300, '  Pizza   no sábado '), true);
+  assert.deepEqual([S.pot.active, S.pot.goal, S.pot.prize, S.pot.progress, S.pot.round], [true, 300, 'Pizza no sábado', 0, 1]);
+  T.Engine.credit(S, P, 50, 'box', 'b1');
+  T.Engine.credit(S, Q, 10, 'duplicate', 'cap');
+  assert.equal(S.pot.progress, 0, 'boxes and duplicates do not fill the pot');
+  T.Engine.credit(S, P, 100, 'task', 't1');
+  T.Engine.credit(S, Q, 120, 'task', 't2');
+  T.Engine.credit(S, Q, 20, 'day', '2026-12-16');
+  assert.deepEqual(plain(S.pot.by), { [P.id]: 100, [Q.id]: 140 });
+  assert.equal(S.pot.done, false);
+  const before = P.starsTotal;
+  T.Engine.credit(S, P, 90, 'task', 't1'); // only 60 fit
+  assert.equal(P.starsTotal - before, 90, 'the kid keeps every star');
+  assert.deepEqual([S.pot.progress, S.pot.done, S.pot.by[P.id]], [300, true, 160]);
+  for (const X of [P, Q]) assert.equal(X.celebrations.filter(c => c.type === 'pot').length, 1, 'a party for each kid');
+  T.Engine.credit(S, Q, 50, 'task', 't2');
+  assert.equal(S.pot.progress, 300, 'a full pot waits for the prize');
+  assert.equal(T.Engine.startPot(S, 500, 'Zoo'), true, 'starting again is the parents choice');
+  assert.equal(T.Engine.cancelPot(S), true);
+  assert.equal(S.pot.active, false);
+  T.Engine.startPot(S, 300, 'Cinema');
+  T.Engine.credit(S, P, 300, 'task', 't1');
+  assert.equal(T.Engine.deliverPot(S), true);
+  assert.deepEqual([S.pot.active, S.pot.progress, S.pot.last.prize, S.pot.round], [false, 0, 'Cinema', 3]);
+  assert.equal(T.Engine.deliverPot(S), false);
+});

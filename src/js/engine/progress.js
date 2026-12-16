@@ -36,7 +36,7 @@ Engine.recompute = P => {
 
 /* ---------- celebrations (RF-APR-03) ---------- */
 /* Modal celebrations show in this order when the profile opens; notices (reset, shield) are banners on the house. */
-const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4, trophy: 5 };
+const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4, pot: 5, trophy: 6 };
 const NOTICE_TYPES = ['reset', 'shield'];
 Engine.celebrate = (P, c) => {
   c.id = makeId('c');

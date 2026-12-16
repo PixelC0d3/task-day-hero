@@ -10,7 +10,7 @@ function newState() {
     version: APP.version, createdAt: Dates.stamp(), pinHash: null, pinSalt: null, securityQuestion: null, securityAnswerHash: null,
     settings: defaultSettings(), rewards: [], lastSeenDate: null, lastBackupAt: null,
     profiles: [], tasks: [], log: [], credits: [],
-    pot: { active: false, goal: 500, prize: '', progress: 0, round: 0, done: false, doneAt: null },
+    pot: { active: false, goal: 500, prize: '', progress: 0, round: 0, done: false, doneAt: null, by: {}, last: null },
     pinFails: 0, pinLockUntil: 0, clockWarning: null, storageError: false,
   };
 }
@@ -75,6 +75,7 @@ function normalizeState(s) {
   out.log = (Array.isArray(s.log) ? s.log : []).filter(e => e && e.date && e.profile);
   out.credits = Array.isArray(s.credits) ? s.credits : [];
   out.pot = Object.assign(newState().pot, s.pot || {});
+  if (!out.pot.by || typeof out.pot.by !== 'object') out.pot.by = {};
   out.version = APP.version;
   return out;
 }
