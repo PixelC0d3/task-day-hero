@@ -47,3 +47,14 @@ Engine.removeProfile = (S, id) => {
   S.credits = S.credits.filter(c => c.profile !== id);
   return true;
 };
+/** Test mode: back to the start, keeping name, gender and look (RF-DEV-02). */
+Engine.resetProfile = (S, id) => {
+  const i = S.profiles.findIndex(p => p.id === id);
+  if (i < 0) return null;
+  const old = S.profiles[i];
+  const starter = PET[old.activePet] && PET[old.activePet].starter ? old.activePet : 'capi';
+  S.profiles[i] = normalizeProfile({ id, name: old.name, gender: old.gender, avatar: old.avatar, look: old.look, activePet: starter, createdAt: Dates.stamp() });
+  S.log = S.log.filter(e => e.profile !== id);
+  S.credits = S.credits.filter(c => c.profile !== id);
+  return S.profiles[i];
+};

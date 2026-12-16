@@ -169,4 +169,9 @@ I18N.en = {
   'credits.title': 'Credits', 'credits.art': 'Pixel art (characters, pets, items, boxes)', 'credits.original': 'Made for this app',
   'credits.font': 'Title font', 'credits.privacy': 'No accounts, no internet, no ads: data stays only on this device.',
   'credits.free': 'No purchases, paid currency or ads, in any version.',
+  'dev.banner': 'TEST MODE', 'dev.tools': 'Tools', 'dev.warn': 'It changes the real data. Make a backup first if it matters.',
+  'dev.date': 'Simulated date', 'dev.day': 'Advance 1 day', 'dev.miss': 'Simulate a missed day', 'dev.real': 'Back to the real date', 'dev.profile': 'Player',
+  'dev.box': 'Get a box', 'dev.reset': 'Reset profile', 'dev.rarity': 'Force the rarity of the next box', 'dev.off': 'Leave test mode',
+  'dev.reset.q': 'Reset all of {name}’s progress?', 'dev.done.day': 'It is now {day}.', 'dev.done.miss': 'Today was left behind without the goal.',
+  'dev.done.reset': 'Profile reset.', 'dev.done.off': 'Test mode off. Real date is back.',
 };

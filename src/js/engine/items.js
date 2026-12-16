@@ -15,7 +15,10 @@ Engine.openBox = (S, P) => {
   P.pendingBoxes.sort((a, b) => (a.earnedOn < b.earnedOn ? -1 : a.earnedOn > b.earnedOn ? 1 : 0)); // RN-18
   const box = P.pendingBoxes.shift();
   const tier = Engine.tier(box.tier);
-  const res = { box, tier: tier.id, stars: 0, item: null, rarity: weightedPick(tier.odds), duplicate: false, dupStars: 0, voucher: null };
+  // the test mode can force the rarity of the next box (RF-DEV-02)
+  const rarity = Engine.forcedRarity && DUPLICATE_STARS[Engine.forcedRarity] ? Engine.forcedRarity : weightedPick(tier.odds);
+  Engine.forcedRarity = null;
+  const res = { box, tier: tier.id, stars: 0, item: null, rarity, duplicate: false, dupStars: 0, voucher: null };
   // RN-03: the multiplier does not change boxes nor duplicates
   res.stars = Engine.credit(S, P, randInt(tier.stars[0], tier.stars[1]), 'box', box.id);
   const pool = Engine.boxPool(P, res.rarity);

@@ -169,4 +169,9 @@ I18N['pt-BR'] = {
   'credits.title': 'Créditos', 'credits.art': 'Pixel art (personagens, pets, itens, caixas)', 'credits.original': 'Feita para este app',
   'credits.font': 'Fonte dos títulos', 'credits.privacy': 'Sem contas, sem internet, sem anúncios: os dados ficam só neste aparelho.',
   'credits.free': 'Nenhuma compra, moeda paga ou anúncio, em nenhuma versão.',
+  'dev.banner': 'MODO TESTE', 'dev.tools': 'Ferramentas', 'dev.warn': 'Mexe nos dados de verdade. Faça um backup antes se eles forem importantes.',
+  'dev.date': 'Data simulada', 'dev.day': 'Avançar 1 dia', 'dev.miss': 'Simular dia perdido', 'dev.real': 'Voltar à data real', 'dev.profile': 'Jogador',
+  'dev.box': 'Ganhar caixa', 'dev.reset': 'Zerar perfil', 'dev.rarity': 'Forçar raridade da próxima caixa', 'dev.off': 'Sair do modo teste',
+  'dev.reset.q': 'Zerar todo o progresso de {name}?', 'dev.done.day': 'Agora é {day}.', 'dev.done.miss': 'Hoje ficou para trás sem a meta.',
+  'dev.done.reset': 'Perfil zerado.', 'dev.done.off': 'Modo teste desligado. Data real de volta.',
 };
