@@ -1,0 +1,621 @@
+# Levantamento de Requisitos — Patinhas do Lar
+
+| Campo | Valor |
+|---|---|
+| Projeto | Patinhas do Lar — tarefas de casa com pets brasileiros |
+| Documento | Levantamento de requisitos |
+| Versão | 1.0 |
+| Data | 16/12/2026 |
+| Autor | Welington |
+| Base | GDD v0.2 (22 telas, T1–T22) |
+| Plataforma | Web (HTML5), publicado no itch.io |
+
+---
+
+## Sumário
+
+1. [Introdução](#1-introdução)
+2. [Atores](#2-atores)
+3. [Requisitos funcionais](#3-requisitos-funcionais)
+4. [Regras de negócio](#4-regras-de-negócio)
+5. [Requisitos não funcionais](#5-requisitos-não-funcionais)
+6. [Modelo de dados](#6-modelo-de-dados)
+7. [Fluxos e critérios de aceite](#7-fluxos-e-critérios-de-aceite)
+8. [Conteúdo e balanceamento](#8-conteúdo-e-balanceamento)
+9. [Checklist de testes no aparelho](#9-checklist-de-testes-no-aparelho)
+10. [Rastreabilidade telas × requisitos](#10-rastreabilidade-telas--requisitos)
+11. [Premissas, restrições e fora de escopo](#11-premissas-restrições-e-fora-de-escopo)
+12. [Decisões em aberto](#12-decisões-em-aberto)
+13. [Histórico](#13-histórico)
+
+---
+
+## 1. Introdução
+
+### 1.1 Objetivo
+
+Definir o que o app **Patinhas do Lar** deve fazer (requisitos funcionais), com quais regras (regras de negócio) e com quais qualidades (requisitos não funcionais). O documento serve de base para implementar, testar no aparelho e decidir o que entra em cada versão.
+
+### 1.2 Visão do produto
+
+App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A criança cria um personagem, escolhe um pet brasileiro e cumpre tarefas reais de casa. Os pais aprovam com PIN, a criança ganha estrelas e desbloqueia novos pets. Quem completa a meta do dia em dias seguidos abre uma caixa surpresa diária, que melhora conforme a sequência.
+
+### 1.3 Escopo
+
+**Dentro do escopo**
+- Vários perfis de criança no mesmo aparelho.
+- Tarefas configuradas pelos pais, com aprovação por PIN.
+- Estrelas, meta do dia, sequência, escudo e caixa diária com 5 níveis.
+- 10 pets (3 iniciais + 7 desbloqueáveis), álbum e amizade.
+- Itens cosméticos, mochila e vales da vida real.
+- Backup por arquivo ou código de texto.
+- Arquivo HTML único, offline, sem servidor.
+
+**Fora do escopo** (ver seção 11): contas online, sincronização entre aparelhos, compras, anúncios, notificações push, ranking entre irmãos.
+
+### 1.4 Glossário
+
+| Termo | Significado |
+|---|---|
+| Perfil | Uma criança cadastrada no aparelho (nome, gênero, visual, pets, progresso). |
+| Tarefa | Atividade de casa criada pelos pais, com estrelas, dias da semana e perfis. |
+| Tarefa obrigatória | Conta para a meta do dia. Tarefas não obrigatórias dão estrelas, mas não travam a caixa. |
+| Confiança | Opção da tarefa: aprova sozinha, sem PIN. |
+| Aprovação | Confirmação dos pais de que a tarefa foi feita. Só então as estrelas são creditadas. |
+| Estrelas | Pontos do jogo. Acumulam e nunca são gastas. O total desbloqueia pets. |
+| Meta do dia | Quantidade de tarefas obrigatórias aprovadas necessária para completar o dia. |
+| Dia completo | Dia em que a meta foi atingida. |
+| Dia neutro | Dia de folga ou sem tarefas obrigatórias. Não conta nem quebra a sequência. |
+| Sequência | Quantidade de dias completos seguidos (dias neutros não interrompem). |
+| Recorde | Maior sequência já atingida pelo perfil. |
+| Escudo | Proteção que salva a sequência num dia perdido. |
+| Caixa do dia | Recompensa liberada a cada dia completo. O nível depende da sequência. |
+| Item | Recompensa cosmética ou consumível sorteada na caixa. |
+| Raridade | Comum, Incomum, Raro ou Épico. |
+| Vale | Prêmio da vida real cadastrado pelos pais (ex.: escolher o filme da noite). |
+| Companheiro | Pet ativo do perfil, que aparece na casinha. |
+| Amizade | Valor de 0 a 100 por pet. |
+| Celebração | Tela de comemoração enfileirada para a criança (tarefa aprovada, novo pet, caixa). |
+
+### 1.5 Versões e prioridade
+
+| Versão | Objetivo |
+|---|---|
+| **v0.1 — MVP** | Jogável em casa pelas filhas. Tudo o que é necessário para o loop diário funcionar. |
+| **v0.2** | Profundidade: amizade, escudo, vales, sons, painel semanal. |
+| **v1.0** | Lançamento público no itch.io. |
+
+**Ajustes em relação ao GDD v0.2** (para revisar):
+- **Mochila (T15)** e **Novo pet (T17)** foram promovidos para a v0.1: sem eles, itens e pets desbloqueados no MVP não teriam onde aparecer.
+- Este documento define regras que o GDD deixava em aberto: janela de aprovação, caixas guardadas, limite de perfis, pergunta de segurança, modo de teste, gênero gramatical dos pets e limpeza do histórico.
+
+---
+
+## 2. Atores
+
+| Ator | Descrição | Acesso |
+|---|---|---|
+| **Criança** | Jogador de 6 a 12 anos. Lê pouco (as menores), usa toque. | Seu próprio perfil: Casa, tarefas, caixa, pets, mochila, sequência. Nunca a área dos pais. |
+| **Pais / responsáveis** | Configuram e aprovam. Usam o mesmo aparelho. | Área dos pais (PIN): tarefas, aprovação, perfis, configurações, backup. |
+| **Desenvolvedor** | Testa no aparelho. | Modo de teste (`?debug=1` + PIN). |
+
+---
+
+## 3. Requisitos funcionais
+
+Formato: **ID · requisito · critério de aceite · versão · telas**.
+
+### 3.1 Inicialização e perfis (PER)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-PER-01 | Exibir a tela de boas-vindas quando não houver dados salvos. | Sem dados: abre em T1. Com ao menos um perfil: abre em T2. | v0.1 | T1 |
+| RF-PER-02 | Criar perfil em 4 passos: nome, menina/menino, visual (3 opções do gênero), pet inicial (1 de 3), seguido de confirmação. | "Próximo" desabilitado até a escolha do passo. Voltar mantém as escolhas. Ao final, o perfil é salvo e a Casa abre. | v0.1 | T3–T7 |
+| RF-PER-03 | Validar o nome: 1 a 12 caracteres, letras (com acento) e espaço. | Mensagem amigável para vazio, longo demais ou caractere inválido. Aviso se já existir perfil com o mesmo nome. | v0.1 | T3 |
+| RF-PER-04 | No primeiro uso do aparelho, após criar o primeiro perfil, conduzir a configuração dos pais: PIN (digitado 2 vezes), pergunta de segurança e escolha do pacote de tarefas (por idade ou pular). | Não é possível chegar à Casa sem PIN definido. Pular o pacote cria a Casa sem tarefas e um aviso "Peça para um adulto criar suas tarefas". | v0.1 | T19, T21 |
+| RF-PER-05 | Tela "Quem vai jogar?" com cartão por perfil: rosto, nome, estrelas, sequência e companheiro; botão "Novo jogador"; cadeado para a área dos pais. | Lista todos os perfis. Com 6 perfis, o botão "Novo jogador" some. O cadeado mostra quantas aprovações estão pendentes. | v0.1 | T2 |
+| RF-PER-06 | Editar e remover perfil, só pela área dos pais. | Remover pede confirmação dupla e apaga todo o progresso daquele perfil. | v0.1 | T22 |
+| RF-PER-07 | Trocar gênero e visual depois da criação (ajustes do perfil). | A troca não afeta progresso, itens nem pets. | v0.2 | — |
+
+### 3.2 Tarefas (TAR)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-TAR-01 | Pais criam, editam, reordenam e excluem tarefas com: nome (1–30 caracteres), ícone (emoji de uma lista), estrelas (Fácil 5, Média 10, Desafio 20 ou valor livre de 1 a 50), dias da semana, perfis, obrigatória (sim/não) e confiança (sim/não). | Salvar exige nome, ao menos 1 dia e ao menos 1 perfil. Excluir uma tarefa não apaga estrelas já ganhas. | v0.1 | T21 |
+| RF-TAR-02 | Oferecer pacotes padrão de tarefas por faixa etária (6–8 e 9–12 anos), importáveis no primeiro uso e depois. | Importar cria as 7 tarefas do pacote para os perfis escolhidos (seção 8.4). | v0.1 | T21 |
+| RF-TAR-03 | Mostrar na Casa as tarefas do dia do perfil (filtradas pelo dia da semana), com ícone, nome, estrelas e status. | Ordem definida pelos pais. Tarefas aprovadas descem para o fim da lista. | v0.1 | T8 |
+| RF-TAR-04 | A criança marca "Feito!". A tarefa vai para "aguardando aprovação" ou, se tiver confiança, é aprovada na hora. | Enquanto aguarda, a criança pode desfazer o "Feito!". | v0.1 | T8 |
+| RF-TAR-05 | Cada tarefa pode ser concluída uma vez por dia por perfil. | Depois de aprovada, o botão fica desabilitado até o dia seguinte. | v0.1 | T8 |
+| RF-TAR-06 | Mostrar o progresso da meta do dia ("X de Y"). | O contador atualiza a cada aprovação. | v0.1 | T8 |
+| RF-TAR-07 | Mostrar à criança o recado do "tenta de novo". | O recado aparece na tarefa até ela marcar "Feito!" de novo. | v0.2 | T8 |
+
+### 3.3 Aprovação (APR)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-APR-01 | Fila de aprovação agrupada por perfil, com ícone, nome, estrelas e horário da marcação. | Mostra só tarefas aguardando. Fila vazia exibe "Nada para aprovar". | v0.1 | T20 |
+| RF-APR-02 | Aprovar uma tarefa, aprovar tudo ou mandar "tenta de novo" (recado opcional na v0.2). | "Tenta de novo" devolve a tarefa para "a fazer", sem perder nada. | v0.1 | T20 |
+| RF-APR-03 | Ao aprovar: creditar estrelas e amizade, registrar no histórico, verificar meta do dia, desbloqueio de pets e caixa, e enfileirar celebrações para a criança. | As celebrações aparecem na próxima vez que o perfil for aberto, em ordem: tarefas aprovadas → caixa liberada → novo pet. Com mais de 3 aprovações, agrupa: "3 tarefas aprovadas! +25". | v0.1 | T9, T10, T17 |
+| RF-APR-04 | Aprovação tardia: tarefa marcada no dia D e aprovada até 12h de D+1 conta para a meta de D. | Depois desse prazo ainda pode ser aprovada e dá estrelas, mas não conta para a meta nem para a sequência de D. | v0.1 | T20 |
+| RF-APR-05 | Indicador de pendências no cadeado. | O número bate com o tamanho da fila. | v0.1 | T2, T8 |
+
+### 3.4 Estrelas e pontos (PTS)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-PTS-01 | Creditar estrelas por: tarefa aprovada, bônus de dia completo, caixa e item repetido (valores na seção 4). | Cada crédito fica registrado no histórico com origem e valor. | v0.1 | T9, T11 |
+| RF-PTS-02 | As estrelas acumuladas nunca diminuem. | Nenhuma ação do jogo reduz o total. Só importar backup ou apagar dados muda o valor. | v0.1 | — |
+| RF-PTS-03 | Contadores sempre visíveis na Casa: estrelas e sequência. | Valores atualizados ao voltar de qualquer tela. | v0.1 | T8 |
+| RF-PTS-04 | Animação "+N estrelas" a cada crédito. | Aparece em T9 e T11. | v0.1 | T9, T11 |
+
+### 3.5 Meta do dia e sequência (SEQ)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-SEQ-01 | Meta do dia configurável: todas as obrigatórias (padrão) ou um número mínimo delas. | A mudança vale a partir do dia seguinte. | v0.1 | T22 |
+| RF-SEQ-02 | Dia completo: sequência +1, bônus de dia, caixa liberada. | Acontece no momento da aprovação que fecha a meta. | v0.1 | T10 |
+| RF-SEQ-03 | Dias neutros (folga ou nenhuma obrigatória agendada) não contam nem quebram a sequência. | Sequência igual antes e depois de um dia neutro. | v0.1 | T14 |
+| RF-SEQ-04 | Dia perdido sem escudo: sequência volta a 0, recorde preservado, mensagem positiva. | Mensagem: "Recomeçar também é coragem! {Pet} está pronto(a)." | v0.1 | T8 |
+| RF-SEQ-05 | Escudo: ganho a cada 7 dias de sequência (máx. 2), usado sozinho num dia perdido. | Aviso: "Seu escudo salvou a sequência!". | v0.2 | T13, T14 |
+| RF-SEQ-06 | Processar os dias passados ao abrir o app (o app pode ficar dias fechado). | Abrir depois de 3 dias sem uso aplica as regras a cada dia, em ordem. | v0.1 | — |
+| RF-SEQ-07 | Tela de sequência: semana atual (feito, escudo, folga, hoje), recorde, escudos e próximas caixas. | Bate com o histórico. | v0.2 | T14 |
+
+### 3.6 Caixa do dia (CX)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-CX-01 | Liberar uma caixa por dia completo, com nível definido pela sequência daquele dia. | Caixas não abertas ficam guardadas e mantêm o nível com que foram ganhas. | v0.1 | T8, T10 |
+| RF-CX-02 | Botão da caixa na Casa: trancado ("faltam N tarefas") ou liberado (brilhando). Com mais de uma guardada, mostra a quantidade. | Estado correto em todos os casos. | v0.1 | T8 |
+| RF-CX-03 | Abertura com animação (≈ 3 s): treme, toque para abrir, raios na cor da raridade, item. | Botão "pular" a partir da segunda abertura. | v0.1 | T10, T11 |
+| RF-CX-04 | Conteúdo: estrelas sorteadas na faixa do nível + 1 item sorteado pela tabela de chances. | Valores sempre dentro da faixa (seção 4). | v0.1 | T11 |
+| RF-CX-05 | Tela "O que pode sair?" com as chances do nível atual e o próximo nível. | Os percentuais exibidos são os mesmos usados no sorteio. | v0.1 | T12 |
+| RF-CX-06 | Item repetido vira estrelas, informado na revelação. | Texto: "Você já tinha! +N estrelas". | v0.1 | T11 |
+| RF-CX-07 | Nos marcos de sequência, a caixa traz também um vale da lista dos pais. | Vale aparece na revelação e na mochila. | v0.2 | T13 |
+
+### 3.7 Itens e mochila (ITM)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-ITM-01 | Catálogo de 24 itens no MVP (seção 8.3), em 5 tipos: acessório do personagem, acessório do pet, fundo da casinha, petisco e figurinha. | Todos aparecem na mochila depois de ganhos. | v0.1 | T15 |
+| RF-ITM-02 | Mochila com abas Acessórios, Fundos, Petiscos e Vales; borda na cor da raridade; quantidade; marca de equipado; itens não ganhos como "?". | Contador "X de 24". | v0.1 | T15 |
+| RF-ITM-03 | Equipar: 1 acessório no personagem, 1 no pet companheiro e 1 fundo da casinha, com prévia. | O equipado aparece na Casa e em T2. | v0.1 | T15, T8 |
+| RF-ITM-04 | "Usar agora" na revelação equipa o item direto. | Substitui o item equipado do mesmo tipo. | v0.1 | T11 |
+| RF-ITM-05 | Petiscos são consumíveis e acumulam quantidade. | Dar um petisco reduz a quantidade em 1. | v0.2 | T15, T18 |
+| RF-ITM-06 | Vales com status "disponível" ou "usado"; só os pais marcam como usado. | Vale usado fica esmaecido na aba. | v0.2 | T15, T22 |
+
+### 3.8 Pets (PET)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-PET-01 | 10 pets: 3 iniciais disponíveis desde o início e 7 desbloqueados por estrelas acumuladas (lendário também exige recorde ≥ 7). | Tabela da seção 8.1. | v0.1 | T16 |
+| RF-PET-02 | Trocar o companheiro entre os pets desbloqueados a qualquer momento. | O novo companheiro aparece na Casa na hora. | v0.1 | T16, T18 |
+| RF-PET-03 | Álbum: desbloqueados em cor; bloqueados em silhueta com barra de progresso e "faltam N". | Lendário mostra os dois requisitos. | v0.1 | T16 |
+| RF-PET-04 | Cena de desbloqueio com nome, espécie e "Você sabia?". | Desbloqueios simultâneos geram uma cena para cada, em ordem. | v0.1 | T17 |
+| RF-PET-05 | O companheiro aparece na casinha e reage a tarefa aprovada (pulo e coração). | Animação visível em T9. | v0.1 | T8, T9 |
+| RF-PET-06 | Amizade de 0 a 100 por pet, com níveis 1 a 5, carinho diário e petiscos. | Valores na seção 4. A amizade nunca diminui. | v0.2 | T18 |
+| RF-PET-07 | Acessório exclusivo de cada pet ao chegar no nível 5 de amizade. | Item entra na mochila e aparece uma celebração. | v0.2 | T18 |
+| RF-PET-08 | Pet "com saudade" após 3 dias seguidos sem tarefa aprovada (só visual). | Some na próxima aprovação, com animação de festa. | v0.2 | T8 |
+
+### 3.9 Área dos pais (PAI)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-PAI-01 | Acesso por PIN de 4 dígitos. | 3 erros seguidos bloqueiam por 60 s. "Esqueci" pede a resposta da pergunta de segurança e permite criar novo PIN. | v0.1 | T19 |
+| RF-PAI-02 | Configurações: tarefas, perfis, meta do dia, dias de folga, trocar PIN. | Cada mudança é salva na hora. | v0.1 | T22 |
+| RF-PAI-03 | Configurações avançadas: multiplicador de estrelas (×0,5 a ×2) e lista de vales. | O multiplicador afeta só créditos futuros. | v0.2 | T22 |
+| RF-PAI-04 | Resumo da semana por perfil: dias feitos, escudos, folgas, nº de tarefas e estrelas. | Bate com o histórico. | v0.2 | T22 |
+| RF-PAI-05 | Sair da área dos pais volta para "Quem vai jogar?" e ela tranca sozinha após 2 min sem toque. | Depois de trancar, precisa do PIN de novo. | v0.1 | T22 |
+
+### 3.10 Dados e backup (DAD)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-DAD-01 | Salvar o estado automaticamente após cada ação. | Fechar o navegador a qualquer momento não perde a última ação. | v0.1 | — |
+| RF-DAD-02 | Exportar backup como arquivo `.json` e como código de texto para copiar. | O arquivo baixado reimporta sem diferenças. | v0.1 | T22 |
+| RF-DAD-03 | Importar backup (arquivo ou código), com PIN e confirmação, validando a estrutura antes de substituir. | Arquivo inválido mostra erro e não altera nada. | v0.1 | T22 |
+| RF-DAD-04 | Lembrete de backup quando o último tiver mais de 7 dias. | Aparece no painel dos pais. | v0.2 | T22 |
+| RF-DAD-05 | Apagar todos os dados (PIN + digitar "APAGAR"). | Volta para T1. | v0.1 | T22 |
+| RF-DAD-06 | Migrar automaticamente dados de versões anteriores ao carregar. | Abrir com dados da v0.1 numa versão nova não perde progresso. | v0.1 | — |
+| RF-DAD-07 | Limitar o histórico detalhado a 120 dias. Totais, recorde e estrelas não são afetados. | Registros mais antigos são removidos ao abrir o app. | v0.2 | — |
+
+### 3.11 Som e ajustes (AJU)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-AJU-01 | Botão de tela cheia. | Funciona dentro do iframe do itch.io. | v0.1 | — |
+| RF-AJU-02 | Tela de créditos (arte, fonte CC0). | Acessível pelos ajustes. | v0.1 | — |
+| RF-AJU-03 | Efeitos sonoros sintetizados (toque, estrela, aprovação, caixa, desbloqueio). | Nenhum arquivo de áudio externo. | v0.2 | — |
+| RF-AJU-04 | Botão de mudo, com escolha salva. Música opcional. | O mudo vale para todos os perfis. | v0.2 | — |
+
+### 3.12 Modo de teste (DEV)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-DEV-01 | Ativar o modo de teste com `?debug=1` na URL + PIN. | Faixa "MODO TESTE" sempre visível enquanto ativo. | v0.1 | — |
+| RF-DEV-02 | Ferramentas: avançar 1 dia, simular dia perdido, somar estrelas, forçar raridade da próxima caixa, zerar um perfil. | A data simulada substitui a real em todas as regras enquanto ativa. | v0.1 | — |
+
+### 3.13 Planejados para a v1.0
+
+| ID | Requisito | Ver. |
+|---|---|---|
+| RF-V1-01 | Tutorial guiado pela Capi no primeiro uso. | v1.0 |
+| RF-V1-02 | Pote da Família: meta coletiva entre irmãos com prêmio para todos. | v1.0 |
+| RF-V1-03 | Conquistas (ex.: 7 dias seguidos, 100 tarefas, todos os pets). | v1.0 |
+| RF-V1-04 | Pets com 4 quadros de animação (2 parado + 2 feliz). | v1.0 |
+| RF-V1-05 | Dias de folga por perfil. | v1.0 |
+| RF-V1-06 | Versão em inglês. | v1.0 |
+| RF-V1-07 | Eventos sazonais com caixas temáticas (Natal, Festa Junina, Dia das Crianças). | Futuro |
+
+---
+
+## 4. Regras de negócio
+
+| ID | Regra |
+|---|---|
+| RN-01 | **Dia** = data local do aparelho (`AAAA-MM-DD`). O dia vira às 00:00. |
+| RN-02 | **Janela de aprovação:** tarefa marcada no dia D e aprovada até 12:00 de D+1 conta para a meta de D. Depois disso dá só estrelas. |
+| RN-03 | **Estrelas por tarefa** = arredondar para cima (valor × multiplicador). **Bônus de dia completo** = arredondar para cima (10 × multiplicador). O multiplicador não afeta caixas nem repetidos. |
+| RN-04 | **Meta do dia** = N tarefas obrigatórias aprovadas. Padrão: N = todas as obrigatórias do dia. Se o mínimo configurado for maior que o total do dia, a meta passa a ser todas do dia. |
+| RN-05 | **Dia neutro:** dia de folga ou sem tarefa obrigatória agendada. Não altera a sequência nem gera caixa. |
+| RN-06 | **Sequência:** dia completo → +1. Dia neutro → mantém. Dia perdido → consome 1 escudo (sequência mantida, sem +1 e sem caixa) ou, sem escudo, volta a 0. |
+| RN-07 | **Escudo:** +1 quando a sequência chega a 7, 14, 21, 28…; máximo 2 guardados. |
+| RN-08 | **Recorde** = maior sequência já atingida. Nunca diminui. |
+| RN-09 | **Nível da caixa** pela sequência após o +1 do dia: 1–2 Papelão · 3–6 Madeira · 7–13 Prata · 14–29 Ouro · 30+ Cristal. |
+| RN-10 | **Estrelas da caixa** (sorteio uniforme): Papelão 10–20 · Madeira 15–30 · Prata 25–40 · Ouro 35–60 · Cristal 50–80. |
+| RN-11 | **Chances de raridade:** Papelão C80 / I20 · Madeira C60 / I30 / R10 · Prata I60 / R30 / E10 · Ouro R70 / E30 · Cristal E100. |
+| RN-12 | **Sorteio do item:** sorteia a raridade pela tabela; dentro dela, sorteia entre os itens únicos ainda não possuídos e os petiscos. Se não houver item novo naquela raridade, conta como repetido. |
+| RN-13 | **Repetido** vira estrelas: Comum 5 · Incomum 10 · Raro 20 · Épico 40. |
+| RN-14 | **Vale:** na caixa dos marcos 7, 14, 21 e 30 dias e depois a cada 30 (60, 90…). Sorteio uniforme entre os vales ativos da lista. Lista vazia: sem vale. |
+| RN-15 | **Desbloqueio de pet:** estrelas acumuladas ≥ limiar (seção 8.1). Lendário: também recorde ≥ 7. Verificado a cada crédito de estrelas. |
+| RN-16 | **Amizade:** +2 por tarefa aprovada (para o companheiro no momento da aprovação), +1 por carinho (1 vez por dia por pet), petisco comum +5, petisco especial +15. Máximo 100. Nunca diminui. |
+| RN-17 | **Níveis de amizade:** 1 (0–19), 2 (20–39), 3 (40–59), 4 (60–79), 5 (80–100). Acessório exclusivo ao chegar no nível 5. |
+| RN-18 | **Caixas guardadas:** sem limite de quantidade. Abrem em ordem, da mais antiga para a mais nova. |
+| RN-19 | **Relógio:** se a data do aparelho for anterior à última data vista, o app não processa dias nem libera caixas até a data alcançar a última vista, e avisa os pais. |
+| RN-20 | **PIN:** 4 dígitos, guardado como hash SHA-256 com sal. 3 erros seguidos → bloqueio de 60 s. |
+| RN-21 | **Limites:** até 6 perfis; até 20 tarefas por dia por perfil; nome do perfil até 12 caracteres; nome da tarefa até 30. |
+| RN-22 | **Monetização:** nenhuma compra, moeda paga ou anúncio, em nenhuma versão. |
+
+---
+
+## 5. Requisitos não funcionais
+
+| ID | Categoria | Requisito |
+|---|---|---|
+| RNF-01 | Entrega | Um único `index.html` com CSS e JS inline, sem build e sem dependências externas (nenhum CDN, fonte externa ou biblioteca). |
+| RNF-02 | Rede | Zero requisições de rede depois de carregado. Funciona offline. |
+| RNF-03 | Privacidade | Dados apenas no `localStorage` do aparelho. Sem analytics, sem cookies, sem coleta. O único dado pessoal é o nome da criança. |
+| RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
+| RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |
+| RNF-06 | Toque | Alvos de toque com no mínimo 48 px. Botões principais com no mínimo 56 px de altura. |
+| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 600 KB sem música e até 1 MB com música. |
+| RNF-08 | Acessibilidade | Contraste AA nos textos. Fonte pixel só em maiúsculas, em títulos e botões; textos corridos em fonte legível. Respeita `prefers-reduced-motion`. Raridade identificada por nome além da cor. |
+| RNF-09 | Público infantil | Ícone + texto curto em toda ação da criança. Nenhuma ação destrutiva ao alcance da criança. Nenhuma mensagem negativa ou punitiva. |
+| RNF-10 | Confiabilidade | Estado salvo por inteiro após cada ação. Erro de espaço no armazenamento mostra aviso aos pais e sugere backup. |
+| RNF-11 | Manutenção | Textos centralizados num dicionário (preparado para EN). Conteúdo e balanceamento (pets, itens, caixas, chances, limiares) em constantes no topo do JS. |
+| RNF-12 | Arte | Pixel art em escala inteira com `image-rendering: pixelated`. Sprites embutidos em base64 como classes CSS. |
+| RNF-13 | Licenças | Só arte própria ou CC0. Créditos na tela de créditos e na página do itch.io. |
+| RNF-14 | Validação | `node --check` no JS extraído antes de cada upload + checklist da seção 9 no aparelho. |
+
+---
+
+## 6. Modelo de dados
+
+Chave do `localStorage`: `patinhas_v1`.
+
+### 6.1 Entidades
+
+| Entidade | Campos principais |
+|---|---|
+| **App** | `version`, `pinHash`, `pinSalt`, `securityQuestion`, `securityAnswerHash`, `settings`, `rewards`, `lastSeenDate`, `lastBackupAt` |
+| **Settings** | `dayGoal` (`"all"` ou número), `restDays` (0–6), `starMultiplier`, `sound` |
+| **Profile** | `id`, `name`, `gender` (`F`/`M`), `avatar`, `activePet`, `pets`, `starsTotal`, `streak`, `bestStreak`, `shields`, `equipped`, `inventory`, `vouchers`, `pendingBoxes`, `celebrations`, `lastPetCareDate` |
+| **PetState** | `friendship` (0–100), `unlockedAt`, `exclusiveGiven` |
+| **Task** | `id`, `title`, `icon`, `stars`, `days`, `profiles`, `required`, `trusted`, `order` |
+| **LogEntry** | `date`, `profile`, `task`, `status` (`done`/`approved`/`retry`), `markedAt`, `approvedAt`, `stars` |
+| **Box** | `earnedOn`, `tier`, `streakAt` |
+| **Voucher** | `id`, `text`, `earnedOn`, `used` |
+
+### 6.2 Exemplo
+
+```json
+{
+  "version": 1,
+  "pinHash": "…", "pinSalt": "…",
+  "securityQuestion": "Nome do primeiro bichinho da família?",
+  "securityAnswerHash": "…",
+  "settings": { "dayGoal": "all", "restDays": [0], "starMultiplier": 1, "sound": true },
+  "rewards": [
+    { "id": "r1", "text": "Escolher o filme da noite", "active": true },
+    { "id": "r2", "text": "Sobremesa especial", "active": true }
+  ],
+  "lastSeenDate": "2026-12-16",
+  "lastBackupAt": "2026-12-10T20:15:00",
+  "profiles": [{
+    "id": "p1", "name": "Ana", "gender": "F", "avatar": "menina_1",
+    "activePet": "capi",
+    "pets": {
+      "capi":     { "friendship": 52, "unlockedAt": "2026-12-01", "exclusiveGiven": false },
+      "caramelo": { "friendship": 0,  "unlockedAt": "2026-12-01", "exclusiveGiven": false },
+      "mingau":   { "friendship": 0,  "unlockedAt": "2026-12-01", "exclusiveGiven": false },
+      "bolinha":  { "friendship": 8,  "unlockedAt": "2026-12-05", "exclusiveGiven": false },
+      "bicudo":   { "friendship": 4,  "unlockedAt": "2026-12-11", "exclusiveGiven": false }
+    },
+    "starsTotal": 820, "streak": 5, "bestStreak": 9, "shields": 0,
+    "equipped": { "head": "palha", "pet": null, "background": "fundo_quarto" },
+    "inventory": { "palha": 1, "laco": 1, "bone": 1, "osso": 2 },
+    "vouchers": [],
+    "pendingBoxes": [],
+    "celebrations": [],
+    "lastPetCareDate": "2026-12-16"
+  }],
+  "tasks": [{
+    "id": "t1", "title": "Guardar os brinquedos", "icon": "🧸", "stars": 10,
+    "days": [1,2,3,4,5,6], "profiles": ["p1"], "required": true, "trusted": false, "order": 2
+  }],
+  "log": [
+    { "date": "2026-12-16", "profile": "p1", "task": "t1", "status": "approved",
+      "markedAt": "2026-12-16T17:02", "approvedAt": "2026-12-16T19:40", "stars": 10 }
+  ]
+}
+```
+
+---
+
+## 7. Fluxos e critérios de aceite
+
+### UC-01 — Primeiro uso
+- **Dado** um aparelho sem dados
+- **Quando** a criança toca em "Começar", informa o nome, escolhe "Menina", o visual 1 e a Capi
+- **E** um adulto cria o PIN (2 vezes), a pergunta de segurança e importa o pacote 6–8 anos
+- **Então** a Casa abre com 7 tarefas, 0 estrelas, sequência 0 e a Capi na casinha.
+
+### UC-02 — Dia completo e caixa
+- **Dado** um perfil com sequência 5 e 4 tarefas obrigatórias hoje
+- **Quando** os pais aprovam a 4ª tarefa
+- **Então** a sequência vai para 6, entram +10 estrelas de bônus e uma Caixa de Madeira é liberada
+- **E** ao abrir o perfil a criança vê, em ordem, a celebração das tarefas e a caixa
+- **E** a caixa dá entre 15 e 30 estrelas e 1 item sorteado pelas chances da Madeira.
+
+### UC-03 — Aprovação na manhã seguinte
+- **Dado** que a criança marcou a última tarefa obrigatória às 21:00 do dia D
+- **Quando** os pais aprovam às 08:00 de D+1
+- **Então** o dia D conta como completo, a sequência sobe e a caixa de D é liberada.
+- **Quando**, em vez disso, os pais aprovam às 13:00 de D+1
+- **Então** a tarefa dá estrelas, mas o dia D é tratado como perdido.
+
+### UC-04 — Dia perdido com escudo (v0.2)
+- **Dado** um perfil com sequência 9 e 1 escudo
+- **Quando** um dia útil passa sem a meta
+- **Então** o escudo é consumido, a sequência continua 9, não há caixa nesse dia
+- **E** a criança vê "Seu escudo salvou a sequência!".
+
+### UC-05 — Dia perdido sem escudo
+- **Dado** um perfil com sequência 9, recorde 9 e nenhum escudo
+- **Quando** um dia útil passa sem a meta
+- **Então** a sequência vai para 0, o recorde continua 9 e aparece a mensagem positiva de recomeço.
+
+### UC-06 — Desbloqueio de pet
+- **Dado** um perfil com 590 estrelas
+- **Quando** uma tarefa de 10 estrelas é aprovada
+- **Então** o total vai para 600, o Bicudo é desbloqueado e a cena "Um novo amigo chegou!" entra na fila de celebrações.
+
+### UC-07 — Backup e restauração
+- **Dado** um aparelho com 2 perfis
+- **Quando** os pais exportam o backup, apagam tudo e importam o arquivo
+- **Então** perfis, estrelas, pets, itens, tarefas e configurações voltam idênticos.
+
+### UC-08 — Relógio alterado
+- **Dado** que o app foi aberto pela última vez em 16/12
+- **Quando** a data do aparelho é mudada para 10/12
+- **Então** nenhum dia é processado, nenhuma caixa é liberada e a área dos pais mostra um aviso.
+
+---
+
+## 8. Conteúdo e balanceamento
+
+### 8.1 Pets
+
+| ID | Nome | Espécie | Artigo | Obtenção | Personalidade | Você sabia? | Exclusivo (amizade 5) |
+|---|---|---|---|---|---|---|---|
+| `capi` | Capi | capivara | a | Inicial | Calma e amiga de todo mundo | É o maior roedor do mundo. | Lencinho da Capi |
+| `caramelo` | Caramelo | vira-lata caramelo | o | Inicial | Leal e animado | Não tem raça definida, então cada um é único. | Bandana xadrez |
+| `mingau` | Mingau | gatinho | o | Inicial | Curioso e dorminhoco | Gatos passam boa parte do dia dormindo. | Guizo dourado |
+| `bolinha` | Bolinha | tatu-bola | o | 250 | Tímido | Se enrola numa bola para se proteger e só existe no Brasil. | Gorrinho de lã |
+| `bicudo` | Bicudo | tucano | o | 600 | Falante | O bico é enorme, mas leve: por dentro parece uma esponja. | Chapéu de marinheiro |
+| `soneca` | Soneca | bicho-preguiça | o | 1.000 | Tranquilo | Desce da árvore mais ou menos uma vez por semana. | Touca de dormir |
+| `dourado` | Dourado | mico-leão-dourado | o | 1.500 | Brincalhão | Vive só na Mata Atlântica e é uma espécie protegida. | Coroa de folhas |
+| `rosinha` | Rosinha | boto-cor-de-rosa | a | 2.200 | Sonhadora | É um golfinho de rio que vive na Amazônia. | Boia de patinho |
+| `guara` | Guará | lobo-guará | o | 3.000 | Elegante | Adora comer uma fruta chamada lobeira. | Cachecol listrado |
+| `pintada` | Pintada | onça-pintada | a | 4.000 + recorde ≥ 7 | Corajosa (lendária) | É o maior felino das Américas. | Capa de rainha |
+
+O **artigo** é usado nas frases do jogo ("A Capi ficou orgulhosa!", "O Bicudo ficou orgulhoso!"). No ritmo de ~70 estrelas por dia, os limiares caem em ≈ 4, 9, 14, 21, 31, 43 e 57 dias.
+
+### 8.2 Caixas
+
+| Nível | Sequência | Estrelas | Comum | Incomum | Raro | Épico | Extra |
+|---|---|---|---|---|---|---|---|
+| Papelão | 1–2 | 10–20 | 80% | 20% | — | — | — |
+| Madeira | 3–6 | 15–30 | 60% | 30% | 10% | — | — |
+| Prata | 7–13 | 25–40 | — | 60% | 30% | 10% | Escudo ao chegar em 7 (v0.2) |
+| Ouro | 14–29 | 35–60 | — | — | 70% | 30% | Escudo em 14, 21, 28 (v0.2) |
+| Cristal | 30+ | 50–80 | — | — | — | 100% | — |
+
+Vales nos marcos 7, 14, 21, 30 e depois a cada 30 dias (v0.2).
+
+### 8.3 Itens do MVP (24)
+
+| ID | Nome | Tipo | Raridade | Arte no GDD |
+|---|---|---|---|---|
+| `laco` | Laço rosa | Acessório personagem | Comum | sim |
+| `bone` | Boné azul | Acessório personagem | Comum | sim |
+| `osso` | Petisco de osso (+5) | Petisco | Comum | sim |
+| `petisco_fruta` | Petisco de fruta (+5) | Petisco | Comum | a fazer |
+| `lenco_amarelo` | Lencinho amarelo | Acessório pet | Comum | a fazer |
+| `fundo_quarto` | Quarto | Fundo | Comum | a fazer |
+| `fig_capi` | Figurinha da Capi | Figurinha | Comum | a fazer |
+| `fig_estrela` | Figurinha de estrela | Figurinha | Comum | a fazer |
+| `palha` | Chapéu de palha | Acessório personagem | Incomum | sim |
+| `oculos` | Óculos escuros | Acessório personagem | Incomum | sim |
+| `coleira` | Coleira vermelha | Acessório pet | Incomum | sim |
+| `gravatinha` | Gravatinha borboleta | Acessório pet | Incomum | a fazer |
+| `fundo_quintal` | Quintal | Fundo | Incomum | a fazer |
+| `fundo_praia` | Praia | Fundo | Incomum | a fazer |
+| `petisco_especial` | Petisco especial (+15) | Petisco | Incomum | a fazer |
+| `fig_tucano` | Figurinha do tucano | Figurinha | Incomum | a fazer |
+| `coroa` | Coroa de flores | Acessório personagem | Raro | sim |
+| `capa` | Capa de herói | Acessório personagem | Raro | a fazer |
+| `chapeu_festa` | Chapeuzinho de festa | Acessório pet | Raro | a fazer |
+| `fundo_amazonia` | Floresta Amazônica | Fundo | Raro | a fazer |
+| `fig_dourada` | Figurinha dourada | Figurinha | Raro | a fazer |
+| `tiara` | Tiara real | Acessório personagem | Épico | sim |
+| `asas` | Asinhas de borboleta | Acessório pet | Épico | a fazer |
+| `fundo_noite` | Noite estrelada | Fundo | Épico | a fazer |
+
+Totais: 8 comuns, 8 incomuns, 5 raros, 3 épicos. Petiscos acumulam; os demais são únicos.
+
+### 8.4 Pacotes de tarefas padrão
+
+| 6 a 8 anos | Estrelas | 9 a 12 anos | Estrelas |
+|---|---|---|---|
+| 🛏️ Arrumar a cama | 5 | 🛏️ Arrumar a cama e o quarto | 10 |
+| 🧸 Guardar os brinquedos | 10 | 🧽 Lavar a louça de uma refeição | 20 |
+| 🪥 Escovar os dentes (manhã e noite) | 5 | 🧹 Varrer o quarto | 10 |
+| 👕 Roupa suja no cesto | 5 | 👚 Dobrar e guardar as roupas | 10 |
+| 🍽️ Ajudar a pôr a mesa | 10 | 🗑️ Levar o lixo | 5 |
+| 🪴 Regar as plantas | 5 | 📚 Fazer a lição de casa | 10 |
+| 🎒 Arrumar a mochila | 10 | 🚿 Deixar o banheiro arrumado | 5 |
+
+Todas obrigatórias, de segunda a sábado (domingo é folga no padrão).
+
+### 8.5 Frases de elogio (sorteadas na aprovação)
+
+- Mandou bem!
+- {Artigo maiúsculo} {pet} ficou {orgulhoso/orgulhosa}!
+- Que capricho!
+- Isso aí, {nome}!
+- Mais uma pra conta!
+- Casa brilhando!
+- Você é demais!
+- Ajudante de primeira!
+
+---
+
+## 9. Checklist de testes no aparelho
+
+Critério de aceite do MVP: todos os itens marcados no celular das crianças, usando o modo de teste para simular os dias.
+
+**Primeiro uso e perfis**
+- [ ] Sem dados, abre na tela de boas-vindas.
+- [ ] Criação de perfil completa em menos de 2 minutos, sem ajuda, por uma criança de 7 anos.
+- [ ] Nome vazio, longo ou com símbolo mostra aviso amigável.
+- [ ] Não é possível entrar na Casa sem PIN definido.
+- [ ] Segundo perfil aparece em "Quem vai jogar?" com seus próprios dados.
+
+**Tarefas e aprovação**
+- [ ] Tarefa só aparece nos dias da semana configurados.
+- [ ] "Feito!" vai para aguardando; desfazer funciona.
+- [ ] Tarefa com confiança aprova na hora.
+- [ ] "Aprovar tudo" credita as estrelas certas em cada perfil.
+- [ ] "Tenta de novo" devolve a tarefa sem tirar estrelas.
+- [ ] Aprovação até 12h do dia seguinte conta para o dia anterior; depois das 12h, não conta.
+
+**Sequência e caixa**
+- [ ] Dia completo libera a caixa do nível certo (testar 1, 3, 7, 14 e 30 dias).
+- [ ] Estrelas da caixa sempre dentro da faixa.
+- [ ] Domingo (folga) não quebra a sequência.
+- [ ] Dia perdido zera a sequência e mantém o recorde.
+- [ ] Caixa não aberta continua lá no dia seguinte, com o mesmo nível.
+- [ ] "O que pode sair?" mostra as mesmas chances do sorteio.
+- [ ] Item repetido vira estrelas e avisa.
+
+**Pets e itens**
+- [ ] Pet desbloqueia exatamente no limiar; cena aparece uma vez.
+- [ ] Dois desbloqueios de uma vez geram duas cenas.
+- [ ] Onça só desbloqueia com 4.000 estrelas e recorde ≥ 7.
+- [ ] Trocar companheiro reflete na Casa na hora.
+- [ ] Equipar acessório e fundo aparece na Casa.
+
+**Dados e robustez**
+- [ ] Fechar o navegador no meio de uma ação não perde progresso.
+- [ ] Exportar → apagar → importar restaura tudo.
+- [ ] Arquivo de backup inválido é recusado sem estragar os dados.
+- [ ] Voltar a data do aparelho não libera caixas.
+- [ ] Ficar 3 dias sem abrir processa os 3 dias corretamente.
+- [ ] Funciona dentro do iframe do itch.io e em tela cheia.
+- [ ] Funciona sem internet depois de carregado.
+- [ ] `node --check` sem erros no JS extraído.
+
+---
+
+## 10. Rastreabilidade telas × requisitos
+
+| Tela | Nome | Requisitos | Ver. |
+|---|---|---|---|
+| T1 | Boas-vindas | RF-PER-01 | v0.1 |
+| T2 | Quem vai jogar? | RF-PER-05, RF-APR-05 | v0.1 |
+| T3 | Nome | RF-PER-02, RF-PER-03 | v0.1 |
+| T4 | Menina ou Menino | RF-PER-02 | v0.1 |
+| T5 | Visual | RF-PER-02 | v0.1 |
+| T6 | Pet inicial | RF-PER-02, RF-PET-01 | v0.1 |
+| T7 | Confirmação | RF-PER-02 | v0.1 |
+| T8 | Casa | RF-TAR-03 a 06, RF-PTS-03, RF-CX-02, RF-PET-05, RF-SEQ-04 | v0.1 |
+| T9 | Tarefa aprovada | RF-APR-03, RF-PTS-04, RF-PET-05 | v0.1 |
+| T10 | Caixa liberada | RF-SEQ-02, RF-CX-01, RF-CX-03 | v0.1 |
+| T11 | Item revelado | RF-CX-03, RF-CX-04, RF-CX-06, RF-ITM-04 | v0.1 |
+| T12 | O que pode sair? | RF-CX-05 | v0.1 |
+| T13 | Marco de 7 dias | RF-CX-07, RF-SEQ-05 | v0.2 |
+| T14 | Sequência | RF-SEQ-03, RF-SEQ-05, RF-SEQ-07 | v0.2 |
+| T15 | Mochila | RF-ITM-01 a 06 | v0.1 |
+| T16 | Álbum de pets | RF-PET-01 a 03 | v0.1 |
+| T17 | Novo pet | RF-PET-04 | v0.1 |
+| T18 | Detalhe do pet | RF-PET-02, RF-PET-06, RF-PET-07 | v0.2 |
+| T19 | PIN | RF-PAI-01, RF-PER-04 | v0.1 |
+| T20 | Aprovar tarefas | RF-APR-01 a 04 | v0.1 |
+| T21 | Editar tarefa | RF-TAR-01, RF-TAR-02 | v0.1 |
+| T22 | Painel dos pais | RF-PAI-02 a 05, RF-DAD-02 a 05, RF-SEQ-01 | v0.1 / v0.2 |
+
+---
+
+## 11. Premissas, restrições e fora de escopo
+
+**Premissas**
+- A família usa um aparelho compartilhado; pais e crianças estão no mesmo lugar para aprovar.
+- Um adulto faz a configuração inicial.
+- O relógio do aparelho está correto na maior parte do tempo.
+
+**Restrições**
+- Sem servidor: os dados existem só naquele navegador e aparelho.
+- Limite de armazenamento do `localStorage` (≈ 5 MB por site).
+- Publicação no itch.io como projeto HTML (zip com `index.html`).
+
+**Fora de escopo**
+- Contas, login e sincronização entre aparelhos.
+- Compras, moeda paga, anúncios.
+- Notificações push e lembretes fora do app.
+- Ranking ou comparação entre irmãos.
+- Chat ou qualquer comunicação entre usuários.
+
+---
+
+## 12. Decisões em aberto
+
+| # | Questão | Proposta deste documento |
+|---|---|---|
+| 1 | Nome final do jogo | Patinhas do Lar |
+| 2 | Os 2 pets iniciais não escolhidos | Livres para troca desde o início |
+| 3 | Janela de aprovação tardia | Até 12h do dia seguinte |
+| 4 | Aprovação depois da janela | Dá estrelas, não conta para a sequência |
+| 5 | Recuperação do PIN | Pergunta de segurança |
+| 6 | Limite de perfis | 6 |
+| 7 | Dias de folga | Globais na v0.1, por perfil na v1.0 |
+| 8 | Nome repetido entre perfis | Permitido, com aviso |
+| 9 | Arte final dos pets | Pixel art própria do GDD, animada na v1.0 |
+| 10 | Idioma no lançamento | PT-BR, com textos preparados para EN |
+
+---
+
+## 13. Histórico
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0 | 16/12/2026 | Welington | Primeira versão, a partir do GDD v0.2. |
