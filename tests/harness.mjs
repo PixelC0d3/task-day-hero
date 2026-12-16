@@ -11,7 +11,7 @@ export function loadEngine() {
     removeItem: k => mem.delete(k),
     _mem: mem,
   };
-  const ctx = { console, localStorage, crypto: globalThis.crypto, TextEncoder, setTimeout, clearTimeout, navigator: { languages: ['pt-BR'] } };
+  const ctx = { console, localStorage, crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob, setTimeout, clearTimeout, navigator: { languages: ['pt-BR'] } };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const file of engineScripts()) vm.runInContext(read(file), ctx, { filename: file });

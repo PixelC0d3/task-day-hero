@@ -398,3 +398,25 @@ test('RF-SEQ-01 / RF-PER-06: goal change valid from tomorrow; removing a profile
   assert.equal(S.log.some(e => e.profile === Q.id) || S.credits.some(c => c.profile === Q.id), false);
   assert.ok(S.tasks.every(tk => !tk.profiles.includes(Q.id)));
 });
+
+test('UC-07 / RF-DAD-02/03: backup file and code reimport without differences; invalid changes nothing', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 5);
+  T.Engine.createProfile(S, { name: 'Léo', gender: 'M', avatar: 'boy_2', pet: 'mingau' });
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e);
+  T.Engine.openBox(S, P);
+  S.settings.restDays = [0, 6];
+  const norm = x => { const c = plain(x); delete c.storageError; delete c.pinFails; delete c.pinLockUntil; return c; };
+  const file = T.Backup.parse(T.Backup.pack(S));
+  assert.equal(file.ok, true);
+  assert.deepEqual(norm(file.state), norm(S));
+  const code = T.Backup.toCode(S);
+  assert.ok(code.startsWith('TDH1:'));
+  const fromCode = T.Backup.parse(code.slice(0, 40) + '\n' + code.slice(40));
+  assert.deepEqual(norm(fromCode.state), norm(S), 'line breaks in the code are ignored');
+  assert.equal(fromCode.state.profiles[1].name, 'Léo', 'accents survive');
+  for (const bad of ['', 'abc', '{"profiles":3}', 'TDH1:%%%', JSON.stringify({ app: 'task-day-hero', data: { profiles: [{}], tasks: [] } })]) {
+    assert.deepEqual(plain(T.Backup.parse(bad)), { ok: false, error: 'invalid' }, bad);
+  }
+  assert.equal(T.Backup.parse(JSON.stringify({ version: 99, profiles: [], tasks: [] })).error, 'newer');
+});

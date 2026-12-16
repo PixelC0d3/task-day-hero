@@ -24,7 +24,7 @@ async function checkParentPin(pin) {
   ui.pinPrompt.msg = r.locked ? '' : t('pin.wrong', { n: r.left });
   render();
 }
-ACTIONS['pin-back'] = () => { const back = (ui.pinPrompt && ui.pinPrompt.back) || startScreen(); ui.pinPrompt = null; ui.pad = null; go(SCREENS[back] && !SCREENS[back].parent ? back : startScreen()); };
+ACTIONS['pin-back'] = () => { const back = (ui.pinPrompt && ui.pinPrompt.back) || startScreen(); ui.pinPrompt = null; ui.pad = null; go(SCREENS[back] && (!SCREENS[back].parent || parentsUnlocked()) ? back : startScreen()); };
 
 SCREENS.pin = {
   parent: true,
