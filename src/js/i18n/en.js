@@ -66,6 +66,7 @@ I18N.en = {
   'tour.stars': 'When your parents approve, you get stars. Collect stars and new pets arrive!', 'tour.goal': 'This bar shows the day goal. Reach it and get a bonus!',
   'tour.box': 'Reaching the goal gives you a surprise box with a gift inside!', 'tour.streak': 'Every day you reach the goal grows your streak 🔥. Bigger streak, better box!',
   'tour.nav': 'This menu has your streak, backpack, pets and trophies.', 'tour.bye': "That's it! Now it's your turn. Ready?",
+  'meta.description': 'Chores become an adventure: stars, Brazilian pets and a surprise box every day.',
   'tour.skip': 'Skip', 'tour.next': 'Next', 'tour.go': "Let's go!", 'tour.step': '{a} of {b}', 'tour.help': 'How does it work?',
   'season.christmas': 'Christmas', 'season.junina': 'June Festival', 'season.kids': "Children's Day", 'season.tag': 'Event: {season}',
   'season.got': 'Event item!', 'season.owned': 'You already have this event item!',

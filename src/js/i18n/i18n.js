@@ -12,7 +12,10 @@ function detectLanguage() {
 }
 function setLanguage(lang) {
   LANG = APP.languages.includes(lang) ? lang : 'pt-BR';
-  if (typeof document !== 'undefined') document.documentElement.lang = LANG;
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = LANG;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && hasKey('meta.description')) meta.content = t('meta.description');
 }
 function t(key, vars) {
   let s = I18N[LANG] && I18N[LANG][key];

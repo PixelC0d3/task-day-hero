@@ -29,9 +29,9 @@ ACTIONS['pet-open'] = d => go('pet', { id: d.pet });
 SCREENS.pet = {
   render(p) {
     const P = currentProfile();
-    const sp = PET[p.id];
+    const sp = PET[p && p.id];
     const st = P && sp && P.pets[sp.id];
-    if (!st) return '';
+    if (!st) return SCREENS.pets.render(); // a pet not adopted (or none): the album
     const lv = Engine.friendLevel(st.friendship);
     const nextAt = FRIENDSHIP.levels[lv] != null ? FRIENDSHIP.levels[lv] : FRIENDSHIP.max;
     const isActive = sp.id === P.activePet;
@@ -45,7 +45,10 @@ SCREENS.pet = {
       '<p class="fact mt"><b>' + t('celeb.fact') + '</b> ' + t('fact.' + sp.id) + '</p>' +
       (isActive ? '' : '<button class="btn gold mt" data-act="pet-adopt" data-pet="' + sp.id + '">' + t('celeb.adopt') + '</button>') + '</div></div>');
   },
-  after(p) { if (typeof petCareHtml === 'function') $('#pet-care').innerHTML = petCareHtml(currentProfile(), p.id); },
+  after(p) {
+    const box = $('#pet-care');
+    if (box && typeof petCareHtml === 'function') box.innerHTML = petCareHtml(currentProfile(), p.id);
+  },
 };
 ACTIONS['pet-adopt'] = d => {
   if (Engine.setActivePet(currentProfile(), d.pet)) { commit(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
