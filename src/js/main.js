@@ -6,6 +6,7 @@ function boot() {
   S = Store.load();
   setLanguage((S && S.settings.lang) || detectLanguage());
   render(); // "loading" while the character layers load
+  registerServiceWorker(); // PWA: offline + install (pwa.js)
   Looks.load().then(() => { tick(); go(startScreen()); devBoot(); });
 }
 /** RF-SEQ-06 / RN-19: processes past days on open, every minute and when the app comes back to the screen. */

@@ -200,3 +200,7 @@ button.chip{min-height:40px;border:2px solid #E5D5BF;padding:4px 12px;font-size:
 .tour-nav{align-items:center;flex-wrap:nowrap}
 .tour-nav .sub{text-align:center;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-bubble{transition:none}}
+
+/* PWA install */
+.install{margin:0 auto;display:flex}
+ol.steps{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;line-height:1.4}

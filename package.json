@@ -7,7 +7,9 @@
     "start": "node tools/serve.mjs",
     "test": "node --test tests/",
     "check": "node tools/check.mjs",
-    "build": "node tools/build.mjs",
+    "build": "node tools/sw.mjs && node tools/build.mjs",
+    "sw": "node tools/sw.mjs",
+    "icons": "python3 tools/icons.py",
     "sprites": "python3 tools/sprites.py"
   },
   "engines": { "node": ">=18" }

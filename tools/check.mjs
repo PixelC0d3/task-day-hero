@@ -5,6 +5,7 @@ import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, relative, dirname, resolve } from 'node:path';
 import { ROOT, scripts, styles, indexHtml } from './files.mjs';
+import { swSource, precacheList } from './sw.mjs';
 
 let fail = 0;
 const ok = m => console.log('ok   ' + m);
@@ -61,4 +62,10 @@ if (external.length) bad('recursos externos: ' + external.join(', ')); else ok('
 const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
 const kb = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
 if (kb > 600) bad(`tamanho do app ${kb} KB (limite 600 KB, RNF-07)`); else ok(`tamanho do app: ${kb} KB (limite 600 KB, RNF-07)`);
+// PWA: manifest icons exist, the service worker caches every file and is up to date
+const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
+const missingIcons = manifest.icons.map(i => i.src).filter(src => !existsSync(join(ROOT, src)));
+if (missingIcons.length) bad('ícones do manifest ausentes: ' + missingIcons.join(', '));
+else if (!existsSync(join(ROOT, 'sw.js')) || readFileSync(join(ROOT, 'sw.js'), 'utf8') !== swSource()) bad('sw.js desatualizado: rode npm run sw');
+else ok(`PWA: manifest com ${manifest.icons.length} ícones; sw.js em dia com ${precacheList().length} arquivos`);
 process.exit(fail ? 1 : 0);

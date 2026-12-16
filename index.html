@@ -7,6 +7,15 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Tarefas de casa viram aventura: estrelas, pets brasileiros e uma caixa surpresa por dia.">
 <title>Task Day Hero</title>
+<!-- PWA: install on phone, tablet and PC (manifest + service worker sw.js, see tools/sw.mjs) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Task Day Hero">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- styles: base → layout → components → sprites (generated) → screens -->
 <link rel="stylesheet" href="src/styles/base.css">
 <link rel="stylesheet" href="src/styles/layout.css">
@@ -70,6 +79,7 @@
 <script src="src/js/ui/screens/parents/pot.js"></script>
 <script src="src/js/ui/screens/parents/summary.js"></script>
 <script src="src/js/ui/sound.js"></script>
+<script src="src/js/ui/pwa.js"></script>
 <script src="src/js/ui/screens/parents/prefs.js"></script>
 <script src="src/js/ui/dev.js"></script>
 <script src="src/js/main.js"></script>
