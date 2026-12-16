@@ -30,7 +30,15 @@ function goalBox(info) {
     ' · <span class="sub">' + (setting === 'all' ? t('home.goal.all') : t('home.goal.min', { n: info.goal })) + '</span></span></div>' +
     '<div class="bar"><b style="width:' + pct + '%"></b></div></div>';
 }
+/* RF-SEQ-04 / RF-SEQ-05: a positive message after a missed day, or the shield that saved the streak. */
+function noticesHtml(P) {
+  return Engine.notices(P).map(n => '<div class="notice ' + n.type + '" role="status">' + (n.type === 'shield' ? sprite('shield', 2) : '🌱') + '<span>' +
+    (n.type === 'shield' ? t('notice.shield') : t('notice.reset', { Pet: petWithArticle(P.activePet, true), _g: petG(P.activePet) })) +
+    '</span><button class="btn sm" data-act="notice-ok" data-id="' + n.id + '">' + t('common.ok') + '</button></div>').join('');
+}
+ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); };
 SCREENS.home = {
+  after() { startCelebrations(currentProfile()); },
   render() {
     const P = currentProfile();
     if (!P) return '';
@@ -41,7 +49,7 @@ SCREENS.home = {
     const list = Engine.tasksFor(S, P, today).sort((a, b) => isApproved(a) - isApproved(b));
     const tasks = list.length ? list.map(tk => taskRow(P, tk, today)).join('') :
       '<div class="empty">' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : '🙋 ' + t('home.empty')) + '</div>';
-    return kidShell('home', '<div class="casa"><div class="col col-l">' + hud(P) + '<div id="msg-slot"></div>' + houseScene(P) + goalBox(info) +
+    return kidShell('home', '<div class="casa"><div class="col col-l">' + hud(P) + '<div id="msg-slot">' + noticesHtml(P) + '</div>' + houseScene(P) + goalBox(info) +
       '<div id="box-slot"></div><div id="pot-slot"></div></div><div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') +
       '<span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
   },

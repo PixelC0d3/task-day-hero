@@ -26,3 +26,9 @@ function t(key, vars) {
 }
 function hasKey(key) { return I18N['pt-BR'][key] !== undefined; }
 function formatNumber(n) { return Number(n || 0).toLocaleString(LANG === 'en' ? 'en-US' : 'pt-BR'); }
+/** Short date of a 'YYYY-MM-DD' in the current language (16/12 · 12/16). */
+function formatDate(ymd, opts) {
+  return new Intl.DateTimeFormat(LANG === 'en' ? 'en-US' : 'pt-BR', opts || { day: '2-digit', month: '2-digit' }).format(Dates.parse(ymd));
+}
+/** Plural: uses key + '.one' when n is 1 and that key exists. */
+function tn(key, n, vars) { return t(n === 1 && hasKey(key + '.one') ? key + '.one' : key, Object.assign({ n }, vars || {})); }

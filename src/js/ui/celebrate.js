@@ -1,0 +1,52 @@
+'use strict';
+/* The kid's celebrations, shown when the house opens, in order (RF-APR-03):
+ * T9 task approved (+N stars, the pet jumps with a heart: RF-PTS-04, RF-PET-05) → T10 day complete and box → T17 new pet (RF-PET-04). */
+
+function startCelebrations(P) {
+  if (!P || ui.celeb) return;
+  const queue = Engine.takeCelebrations(P);
+  if (!queue.length) return;
+  save();
+  ui.celeb = { queue, profileId: P.id };
+  showCelebration();
+}
+function showCelebration() {
+  const P = currentProfile();
+  const c = ui.celeb && ui.celeb.queue[0];
+  if (!c || !P) { ui.celeb = null; ui.celebration = null; render(); return; }
+  ui.celebration = '<div class="celeb t-' + c.type + '" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div>' +
+    '<div class="celeb-card">' + CELEBRATIONS[c.type](P, c) + '</div></div>';
+  renderLayer();
+  const b = $('#layer .celeb [autofocus]');
+  if (b) b.focus();
+}
+ACTIONS['celeb-next'] = () => { if (ui.celeb) { ui.celeb.queue.shift(); showCelebration(); } };
+ACTIONS['celeb-adopt'] = d => {
+  if (Engine.setActivePet(currentProfile(), d.pet)) { save(); toast(t('pet.companion.set', { Pet: petWithArticle(d.pet, true) })); }
+  ACTIONS['celeb-next']();
+};
+const petG = id => (PET[id] && PET[id].gender === 'f' ? 'f' : 'm');
+const plusStars = n => '<span class="plus" aria-label="' + t('home.stars', { n }) + '">+' + n + sprite('star', 3) + '</span>';
+function celebStage(P, petId, extra) {
+  return '<div class="celeb-stage">' + petFigure(petId, petId === P.activePet ? P.equipped.pet : null, 7, 'jump') +
+    '<i class="heart" aria-hidden="true">' + sprite('heart', 3) + '</i>' + (extra || '') + '</div>';
+}
+const CELEBRATIONS = {
+  task: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.task') + '</h2>' + celebStage(P, c.pet || P.activePet, plusStars(c.stars)) +
+    '<p class="b big">' + esc(c.icon) + ' ' + esc(c.title) + '</p><p class="praise pf">' + t(c.praise, { Pet: petWithArticle(c.pet || P.activePet, true), name: esc(P.name), _g: petG(c.pet) }) + '</p>' +
+    '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
+  tasks: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.tasks', { n: c.count }) + '</h2>' + celebStage(P, c.pet || P.activePet, plusStars(c.stars)) +
+    '<p class="praise pf">' + t(pick(PRAISES), { Pet: petWithArticle(c.pet || P.activePet, true), name: esc(P.name), _g: petG(c.pet) }) + '</p>' +
+    '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
+  day: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.day') + '</h2>' +
+    '<p class="streakbig">' + sprite('fire', 4) + '<b>' + c.streak + '</b><span>' + tn('celeb.streak', c.streak) + '</span></p>' +
+    '<p class="b">' + t('celeb.bonus', { n: c.bonus }) + '</p><div class="celeb-stage box">' + sprite(c.tier, 7, 'wob') + '</div>' +
+    '<p class="b big">' + t('celeb.box', { box: t('tier.' + c.tier) }) + '</p><div class="row ctr gap">' +
+    (typeof openBoxFromCelebration === 'function' ? '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button>' :
+      '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>') + '</div>',
+  pet: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.pet') + '</h2><div class="celeb-stage reveal">' + petFigure(c.pet, null, 8, 'jump') + '</div>' +
+    '<p class="pf t-m">' + t('pet.' + c.pet) + '</p><p class="sub">' + t('species.' + c.pet) + '</p>' +
+    '<p class="fact"><b>' + t('celeb.fact') + '</b> ' + t('fact.' + c.pet) + '</p><div class="row ctr gap">' +
+    '<button class="btn gold" data-act="celeb-adopt" data-pet="' + c.pet + '" autofocus>' + t('celeb.adopt') + '</button>' +
+    '<button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button></div>',
+};

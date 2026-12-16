@@ -53,3 +53,29 @@
 .keypad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .keypad button:disabled{opacity:.4}
 .keypad button.x{background:transparent;border-color:transparent;box-shadow:none;font-family:inherit;font-weight:800;font-size:16px}
+/* celebrations (T9, T10, T17) */
+.celeb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,40,60,.72);animation:fade .2s}
+.celeb .rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax 0 0 -80vmax;opacity:.35;
+  background:repeating-conic-gradient(from 0deg,#FFE9A8 0 10deg,transparent 10deg 20deg);animation:spin 24s linear infinite;pointer-events:none}
+.celeb-card{position:relative;background:#FFFBF2;border-radius:26px;padding:22px 20px 20px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);animation:popin .45s cubic-bezier(.3,1.4,.6,1)}
+.celeb-card>*+*{margin-top:10px}
+.celeb-stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:130px}
+.celeb-stage .jump{animation:jump .9s ease-in-out 2}
+.celeb-stage .heart{position:absolute;left:58%;top:0;animation:heart 1.4s ease-out .3s both}
+.celeb-stage .plus{position:absolute;right:6%;top:10%;font:28px/1 "NA",system-ui;color:#B8860B;display:flex;align-items:center;gap:4px;animation:plus 1.2s ease-out both}
+.celeb-stage.reveal .fig{animation:reveal 1.2s ease-out both}
+.celeb .praise{font-size:20px;color:var(--teal)}
+.celeb .big{font-size:18px}
+.celeb .fact{background:#EAF6F4;border-radius:14px;padding:10px 12px;text-align:left}
+.streakbig{display:flex;align-items:center;justify-content:center;gap:8px}
+.streakbig b{font-size:40px;color:#E8590C}
+.gap{gap:10px;flex-wrap:wrap}
+.notice{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;font-weight:700;margin-bottom:10px;background:#E7F7EE;border:2px solid #9FD9B6}
+.notice.shield{background:#E6F0FB;border-color:#9BBFE6}
+.notice span{flex:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-22%) scaleY(1.04)}55%{transform:translateY(0) scaleY(.94)}}
+@keyframes heart{0%{transform:translateY(20px) scale(.4);opacity:0}30%{opacity:1;transform:translateY(0) scale(1.1)}100%{transform:translateY(-40px) scale(1);opacity:0}}
+@keyframes plus{0%{transform:translateY(16px) scale(.6);opacity:0}35%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:translateY(-8px) scale(1);opacity:1}}
+@keyframes reveal{0%{filter:brightness(0);transform:scale(.6)}60%{filter:brightness(0);transform:scale(1.05)}100%{filter:none;transform:scale(1)}}

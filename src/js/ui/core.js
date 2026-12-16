@@ -14,7 +14,7 @@ function commit() { Store.save(S); render(); }
 function save() { Store.save(S); }
 
 /* Interface state (not saved). */
-const ui = { screen: 'boot', params: {}, modal: null, celebration: null, toastTimer: 0, profileId: null };
+const ui = { screen: 'boot', params: {}, modal: null, celebration: null, celeb: null, toastTimer: 0, profileId: null };
 const SCREENS = {};
 const ACTIONS = {};
 
