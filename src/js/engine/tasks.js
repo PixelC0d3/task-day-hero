@@ -59,6 +59,7 @@ Engine.credit = (S, P, value, source, ref) => {
   if (!value) return 0;
   P.starsTotal += value;
   S.credits.push({ date: Dates.today(), at: Dates.stamp(), profile: P.id, source, value, ref: ref || null });
+  Engine.checkPets(S, P); // RN-15: checked at every credit
   return value;
 };
 Engine.taskStars = (S, base) => Math.ceil(base * (S.settings.starMultiplier || 1));
@@ -74,8 +75,15 @@ Engine.approve = (S, e) => {
   e.status = 'approved';
   e.approvedAt = Dates.stamp(now);
   e.onTime = now < Dates.approvalDeadline(e.date);
-  e.stars = Engine.credit(S, P, Engine.taskStars(S, e.base), 'task', e.task);
   e.note = null;
+  e.pet = P.activePet;
+  P.stats.tasksApproved++;
+  P.lastApprovedDate = Dates.today();
+  // RF-APR-03, in this order: the task card, stars, friendship, then the day goal (bonus, box) and unlocks
+  const card = Engine.celebrate(P, { type: 'task', date: e.date, task: e.task, title: e.title, icon: e.icon, stars: 0, pet: e.pet, praise: pick(PRAISES) });
+  e.stars = card.stars = Engine.credit(S, P, Engine.taskStars(S, e.base), 'task', e.task);
+  Engine.addFriendship(S, P, e.pet, FRIENDSHIP.perTask);
+  if (e.onTime && e.required && Engine.dayInfo(S, P, e.date).complete) Engine.completeDay(S, P, e.date);
   return e;
 };
 /** "Done!": once per task per day per profile; a trusted task is approved right away. */

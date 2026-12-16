@@ -5,6 +5,17 @@ function boot() {
   S = Store.load();
   setLanguage((S && S.settings.lang) || detectLanguage());
   render(); // "loading" while the character layers load
-  Looks.load().then(() => go(startScreen()));
+  Looks.load().then(() => { tick(); go(startScreen()); });
 }
+/** RF-SEQ-06 / RN-19: processes past days on open, every minute and when the app comes back to the screen. */
+function tick() {
+  if (!S) return;
+  const before = JSON.stringify(S);
+  Engine.tick(S);
+  if (JSON.stringify(S) === before) return;
+  save();
+  if (!ui.modal && !ui.celeb && ['home', 'players', 'panel', 'approve'].includes(ui.screen)) render();
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
 boot();

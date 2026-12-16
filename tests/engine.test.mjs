@@ -160,3 +160,146 @@ test('RF-PAI-01: 3 wrong PINs in a row lock for 60 s', async () => {
   assert.equal((await T.Engine.tryPin(S, '1234')).ok, true);
   assert.equal(S.pinFails, 0);
 });
+
+/* ---------- progress: day goal, streak, boxes, pets, celebrations ---------- */
+function setup(T, now, streak, opts) {
+  opts = opts || {};
+  T.at(now);
+  const { S, P } = withProfile(T);
+  T.Engine.importPack(S, 'kids', [P.id]);
+  S.tasks = S.tasks.slice(0, opts.tasks || 4);
+  P.base = { date: T.Dates.add(T.Dates.today(), -1), streak, shields: opts.shields || 0 };
+  P.bestStreak = Math.max(streak, opts.best || 0);
+  T.Engine.recompute(P);
+  T.Engine.tick(S);
+  return { S, P };
+}
+/** Marks every task of the day (at the current clock) and returns the entries. */
+const markAll = (T, S, P) => S.tasks.map(tk => T.Engine.markDone(S, P, tk.id));
+
+test('UC-02 / RF-SEQ-02 / RF-CX-01: the approval that closes the goal gives streak, bonus and a box', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 5);
+  const es = markAll(T, S, P);
+  for (const e of es.slice(0, 3)) T.Engine.approve(S, e);
+  assert.equal(P.streak, 5, 'not yet');
+  assert.equal(T.Engine.pending(S).length, 1, 'RF-APR-05: the badge matches the queue');
+  T.Engine.approve(S, es[3]);
+  assert.equal(P.streak, 6);
+  const sum = S.tasks.reduce((n, tk) => n + tk.stars, 0);
+  assert.equal(P.starsTotal, sum + 10, 'task stars + 10 bonus');
+  assert.deepEqual(plain(P.pendingBoxes.map(b => [b.earnedOn, b.tier, b.streakAt])), [['2026-12-16', 'wood', 6]]);
+  assert.deepEqual(plain(S.credits.map(c => c.source)), ['task', 'task', 'task', 'task', 'day']);
+  const cs = T.Engine.takeCelebrations(P);
+  assert.deepEqual(plain(cs.map(c => c.type)), ['tasks', 'day'], 'more than 3 tasks are grouped, then the box');
+  assert.equal(cs[0].count, 4);
+  assert.equal(cs[0].stars, sum);
+  assert.equal(P.celebrations.length, 0);
+  assert.equal(P.pets.capi.friendship, 8, 'RN-16: +2 per task for the companion');
+});
+
+test('RF-APR-02: try again goes back to "to do"; approve all', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 0);
+  const es = markAll(T, S, P);
+  assert.equal(T.Engine.retry(S, es[0], 'Faltou a meia'), true);
+  assert.equal(T.Engine.taskState(S, P, S.tasks[0], '2026-12-16').state, 'retry');
+  assert.ok(T.Engine.markDone(S, P, S.tasks[0].id), 'can be marked again');
+  assert.equal(T.Engine.queue(S)[0].entries.length, 4);
+  const r = T.Engine.approveAll(S, P.id);
+  assert.deepEqual(plain(r), { stars: S.tasks.reduce((n, tk) => n + tk.stars, 0), count: 4 });
+  assert.equal(P.streak, 1);
+  assert.equal(P.pendingBoxes[0].tier, 'cardboard');
+  const cs = T.Engine.takeCelebrations(P);
+  assert.equal(cs[0].type, 'tasks');
+});
+
+test('UC-03 / RF-APR-04: approved until 12:00 of D+1 counts for D; after it only stars', () => {
+  for (const [when, streak, boxes] of [['2026-12-17T08:00', 3, 1], ['2026-12-17T13:00', 0, 0]]) {
+    const T = loadEngine();
+    const { S, P } = setup(T, '2026-12-16T21:00', 2);
+    const es = markAll(T, S, P);
+    T.at(when);
+    T.Engine.tick(S);
+    for (const e of es) T.Engine.approve(S, e);
+    T.Engine.tick(S);
+    assert.ok(P.starsTotal >= S.tasks.reduce((n, tk) => n + tk.stars, 0), 'stars always');
+    assert.equal(P.streak, streak, when);
+    assert.equal(P.pendingBoxes.length, boxes, when);
+    assert.equal(P.days['2026-12-16'], boxes ? 'done' : 'missed');
+  }
+});
+
+test('UC-05 / RF-SEQ-04: missed day without shield → 0, record kept, positive notice', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 9);
+  T.at('2026-12-17T12:30');
+  T.Engine.tick(S);
+  assert.deepEqual([P.streak, P.bestStreak], [0, 9]);
+  assert.deepEqual(plain(T.Engine.notices(P).map(n => [n.type, n.was])), [['reset', 9]]);
+  T.Engine.dismissNotice(P, T.Engine.notices(P)[0].id);
+  assert.equal(T.Engine.notices(P).length, 0);
+});
+
+test('UC-04 / RN-07: a shield saves a missed day; shields come at 7, 14… (max 2)', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 9, { shields: 1 });
+  T.at('2026-12-17T12:30');
+  T.Engine.tick(S);
+  assert.deepEqual([P.streak, P.shields, P.days['2026-12-16']], [9, 0, 'shield']);
+  assert.equal(T.Engine.notices(P)[0].type, 'shield');
+  const U = loadEngine();
+  const x = setup(U, '2026-12-16T17:00', 6, { shields: 2 });
+  for (const e of markAll(U, x.S, x.P)) U.Engine.approve(x.S, e);
+  assert.deepEqual([x.P.streak, x.P.shields], [7, 2], 'max 2');
+  assert.equal(x.P.pendingBoxes[0].tier, 'silver');
+  assert.equal(x.P.pendingBoxes[0].voucher, true, 'RN-14: 7 is a voucher milestone');
+});
+
+test('RF-SEQ-03 / RF-SEQ-06: neutral days keep the streak; days closed are processed in order', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-19T10:00', 4, { shields: 1 }); // Saturday
+  T.at('2026-12-21T12:30'); // Monday: Saturday missed (shield), Sunday is a rest day
+  T.Engine.tick(S);
+  assert.deepEqual([P.streak, P.days['2026-12-19'], P.days['2026-12-20']], [4, 'shield', 'rest']);
+  T.at('2026-12-25T09:00'); // Friday: Mon, Tue, Wed missed; Thu still inside the window
+  T.Engine.tick(S);
+  assert.deepEqual(['2026-12-21', '2026-12-22', '2026-12-23'].map(d => P.days[d]), ['missed', 'missed', 'missed']);
+  assert.equal(P.days['2026-12-24'], undefined, 'Thursday can still be approved until noon');
+  assert.equal(P.base.date, '2026-12-23');
+  assert.deepEqual([P.streak, P.bestStreak], [0, 4]);
+  assert.equal(T.Engine.notices(P).filter(n => n.type === 'reset').length, 1, 'only one reset message');
+});
+
+test('UC-06 / RN-15: pets unlock at the threshold; the legendary also needs record 7', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T17:00', 0, { tasks: 1 });
+  P.starsTotal = 590;
+  P.pets.bolinha = { friendship: 0, unlockedAt: '2026-12-01', exclusiveGiven: false };
+  T.Engine.approve(S, markAll(T, S, P)[0]);
+  assert.ok(P.pets.bicudo, 'Bicudo at 600');
+  const cs = T.Engine.takeCelebrations(P);
+  assert.deepEqual(plain(cs.map(c => c.type + ':' + (c.pet || ''))), ['task:capi', 'day:', 'pet:bicudo'], 'tasks → box → new pet');
+  T.Engine.credit(S, P, 5000, 'test');
+  assert.equal(!!P.pets.pintada, false, 'legendary waits for record 7');
+  P.bestStreak = 7;
+  T.Engine.credit(S, P, 1, 'test');
+  assert.ok(P.pets.pintada);
+  const names = T.Engine.takeCelebrations(P).map(c => c.pet);
+  assert.deepEqual(plain(names), ['soneca', 'dourado', 'rosinha', 'guara', 'pintada'], 'one scene each, in order');
+});
+
+test('UC-08 / RN-19: clock moved back → nothing processed, no box, parents warned', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 5);
+  T.at('2026-12-10T17:00');
+  assert.equal(T.Engine.tick(S), false);
+  assert.deepEqual(plain(S.clockWarning), { seen: '2026-12-16', found: '2026-12-10', over: false });
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e);
+  assert.equal(P.pendingBoxes.length, 0);
+  assert.equal(P.streak, 5);
+  T.at('2026-12-16T18:00');
+  assert.equal(T.Engine.tick(S), true);
+  assert.equal(S.clockWarning.over, true, 'stays for the parents to read');
+  assert.equal(P.pendingBoxes.length, 0, 'the 10th was never a valid day');
+});

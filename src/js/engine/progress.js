@@ -1,0 +1,171 @@
+'use strict';
+/* Progress after an approval: day goal → streak, shields, record, day bonus and a box; pet unlocks; friendship;
+ * the kid's celebration queue; and the processing of past days (RF-APR-03, RF-SEQ-*, RF-CX-01, RF-PET-01, RN-06..RN-09, RN-15, RN-19).
+ *
+ * The streak is a fold over the days. P.base = { date, streak, shields } is the last finalized day and never changes again.
+ * P.days[date] is 'done' (goal met, may still be after base), or for finalized days 'rest', 'shield' or 'missed'.
+ * Days after base only count when 'done', so a late approval (until 12:00 of D+1) can still complete day D. */
+
+/* ---------- boxes (RN-09) ---------- */
+Engine.tierFor = streak => TIERS.reduce((best, x) => (streak >= x.minStreak ? x : best), TIERS[0]);
+Engine.nextTier = streak => TIERS.find(x => x.minStreak > streak) || null;
+/** RN-14: the box of these streaks also brings a voucher (7, 14, 21, 30, then every 30). */
+Engine.isVoucherMilestone = n => VOUCHER_MILESTONES.includes(n) || (n > VOUCHER_MILESTONES[VOUCHER_MILESTONES.length - 1] && n % VOUCHER_EVERY === 0);
+
+/* ---------- streak (RN-06 to RN-08) ---------- */
+function addStreakDay(acc) {
+  acc.streak++;
+  if (acc.streak % RULES.shieldEvery === 0 && acc.shields < RULES.maxShields) acc.shields++;
+}
+/** Streak and shields after the fold, up to `upTo` (inclusive) or all days. */
+Engine.fold = (P, upTo) => {
+  const acc = { streak: P.base.streak, shields: P.base.shields, best: P.base.streak };
+  for (const d of Object.keys(P.days).sort()) {
+    if (d <= P.base.date || (upTo && d > upTo) || P.days[d] !== 'done') continue;
+    addStreakDay(acc);
+    acc.best = Math.max(acc.best, acc.streak);
+  }
+  return acc;
+};
+Engine.recompute = P => {
+  const f = Engine.fold(P);
+  P.streak = f.streak;
+  P.shields = f.shields;
+  P.bestStreak = Math.max(P.bestStreak, f.best); // RN-08: the record never goes down
+};
+
+/* ---------- celebrations (RF-APR-03) ---------- */
+/* Modal celebrations show in this order when the profile opens; notices (reset, shield) are banners on the house. */
+const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4 };
+const NOTICE_TYPES = ['reset', 'shield'];
+Engine.celebrate = (P, c) => {
+  c.id = makeId('c');
+  c.at = Dates.stamp();
+  P.celebrations.push(c);
+  return c;
+};
+/** Takes the modal celebrations out of the profile, sorted and grouped (more than N tasks → one card). */
+Engine.takeCelebrations = P => {
+  const list = P.celebrations.filter(c => !NOTICE_TYPES.includes(c.type));
+  if (!list.length) return [];
+  P.celebrations = P.celebrations.filter(c => NOTICE_TYPES.includes(c.type));
+  const tasks = list.filter(c => c.type === 'task');
+  let out = list.filter(c => c.type !== 'task');
+  if (tasks.length > RULES.groupCelebrationsAbove) {
+    out.push({ id: makeId('c'), type: 'tasks', count: tasks.length, stars: tasks.reduce((s, c) => s + c.stars, 0), pet: tasks[tasks.length - 1].pet });
+  } else out = tasks.concat(out);
+  return out.sort((a, b) => CELEBRATION_ORDER[a.type] - CELEBRATION_ORDER[b.type]);
+};
+Engine.notices = P => P.celebrations.filter(c => NOTICE_TYPES.includes(c.type));
+Engine.dismissNotice = (P, id) => { P.celebrations = P.celebrations.filter(c => c.id !== id); };
+
+/* ---------- pets (RF-PET-01, RN-15) and friendship (RN-16) ---------- */
+Engine.petReady = (P, sp) => P.starsTotal >= sp.cost && (!sp.legendary || P.bestStreak >= RULES.legendaryStreak);
+/** Checked after every credit: unlocks the pets whose threshold was reached, one scene each, in order. */
+Engine.checkPets = (S, P) => {
+  const got = [];
+  for (const sp of PETS) {
+    if (P.pets[sp.id] || !Engine.petReady(P, sp)) continue;
+    P.pets[sp.id] = { friendship: 0, unlockedAt: Dates.today(), exclusiveGiven: false };
+    Engine.celebrate(P, { type: 'pet', pet: sp.id });
+    got.push(sp.id);
+  }
+  return got;
+};
+Engine.friendLevel = f => FRIENDSHIP.levels.filter(x => f >= x).length;
+/** Adds friendship (it never goes down, max 100). Returns the points really added. */
+Engine.addFriendship = (S, P, petId, n) => {
+  const ps = P.pets[petId];
+  if (!ps || n <= 0) return 0;
+  const before = ps.friendship;
+  ps.friendship = Math.min(FRIENDSHIP.max, before + n);
+  if (Engine.onFriendship) Engine.onFriendship(S, P, petId, before, ps.friendship);
+  return ps.friendship - before;
+};
+
+/* ---------- the day goal (RF-SEQ-02, RF-CX-01, RN-19) ---------- */
+Engine.clockBehind = S => !!S.lastSeenDate && Dates.today() < S.lastSeenDate;
+/** The approval that closes the goal: streak +1, day bonus, and a box with the tier of that day's streak. */
+Engine.completeDay = (S, P, date) => {
+  if (P.days[date] === 'done' || date <= P.base.date || Engine.clockBehind(S)) return null;
+  P.days[date] = 'done';
+  Engine.recompute(P);
+  const streakAt = Engine.fold(P, date).streak;
+  const tier = Engine.tierFor(streakAt);
+  const box = { id: makeId('b'), earnedOn: date, tier: tier.id, streakAt, voucher: Engine.isVoucherMilestone(streakAt) };
+  P.pendingBoxes.push(box);
+  P.stats.daysCompleted++;
+  const bonus = Engine.credit(S, P, Math.ceil(RULES.dayBonus * (S.settings.starMultiplier || 1)), 'day', date);
+  Engine.celebrate(P, { type: 'day', date, streak: streakAt, bonus, tier: tier.id, box: box.id });
+  return box;
+};
+/** Closes one past day, in order: done → +1; neutral → nothing; missed → a shield or back to 0 (record kept). */
+Engine.finalizeDay = (S, P, date) => {
+  const b = P.base;
+  if (P.days[date] === 'done') addStreakDay(b);
+  else if (Engine.dayInfo(S, P, date).neutral) P.days[date] = 'rest';
+  else if (b.shields > 0) {
+    b.shields--;
+    P.days[date] = 'shield';
+    Engine.celebrate(P, { type: 'shield', date });
+  } else {
+    P.days[date] = 'missed';
+    if (b.streak > 0) Engine.celebrate(P, { type: 'reset', date, was: b.streak });
+    b.streak = 0;
+  }
+  b.date = date;
+};
+/** RF-SEQ-06: runs when the app opens and every minute. Processes every day since the last one, in order.
+ * RN-19: while the device date is before the last date seen, nothing is processed and the parents are warned. */
+Engine.tick = S => {
+  const today = Dates.today();
+  if (Engine.clockBehind(S)) {
+    if (!S.clockWarning || S.clockWarning.over) S.clockWarning = { seen: S.lastSeenDate, found: today, over: false };
+    return false;
+  }
+  if (S.clockWarning && !S.clockWarning.over) S.clockWarning.over = true;
+  S.lastSeenDate = today;
+  const now = Clock.now();
+  for (const P of S.profiles) {
+    // a day completed while the clock was behind gets its streak and box now
+    for (let d = Dates.add(P.base.date, 1); d <= today; d = Dates.add(d, 1)) {
+      if (P.days[d] !== 'done' && Engine.dayInfo(S, P, d).complete) Engine.completeDay(S, P, d);
+    }
+    for (let d = Dates.add(P.base.date, 1); d < today; d = Dates.add(d, 1)) {
+      // still inside the late-approval window (RN-02): wait
+      if (P.days[d] !== 'done' && now < Dates.approvalDeadline(d) && !Engine.dayInfo(S, P, d).neutral) break;
+      Engine.finalizeDay(S, P, d);
+    }
+    Engine.recompute(P);
+  }
+  return true;
+};
+
+/* ---------- approval queue (RF-APR-01, RF-APR-02) ---------- */
+/** Pending entries of each profile, oldest first. */
+Engine.queue = S => S.profiles.map(P => ({ profile: P, entries: S.log.filter(e => e.profile === P.id && e.status === 'done').sort((a, b) => (a.markedAt < b.markedAt ? -1 : 1)) }))
+  .filter(g => g.entries.length);
+/** "Try again": the task goes back to "to do" for the kid, nothing is lost. */
+Engine.retry = (S, e, note) => {
+  if (!e || e.status !== 'done') return false;
+  e.status = 'retry';
+  e.note = note ? String(note).slice(0, RULES.retryNoteMax || 60) : null;
+  e.retryAt = Dates.stamp();
+  return true;
+};
+/** Approves all the pending entries of one profile (or everyone), oldest first. Returns the stars credited. */
+Engine.approveAll = (S, profileId) => {
+  let stars = 0, count = 0;
+  for (const g of Engine.queue(S)) {
+    if (profileId && g.profile.id !== profileId) continue;
+    for (const e of g.entries) { const r = Engine.approve(S, e); if (r) { stars += r.stars; count++; } }
+  }
+  return { stars, count };
+};
+
+/* RF-PET-02: any unlocked pet can be the companion. */
+Engine.setActivePet = (P, petId) => {
+  if (!P.pets[petId]) return false;
+  P.activePet = petId;
+  return true;
+};
