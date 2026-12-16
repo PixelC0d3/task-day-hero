@@ -2,16 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './harness.mjs';
 
-test('RF-DAD-01: estado salvo e recarregado sem diferenças', () => {
+const plain = o => JSON.parse(JSON.stringify(o));
+function withProfile(T, extra) {
+  const S = T.newState();
+  const P = T.Engine.createProfile(S, Object.assign({ name: 'Ana', gender: 'F', avatar: 'girl_1', pet: 'capi' }, extra));
+  return { S, P };
+}
+
+test('RF-DAD-01: state is saved and reloaded without differences', () => {
   const T = loadEngine();
   const S = T.newState();
   S.settings.restDays = [0, 6];
   assert.equal(T.Store.save(S), true);
-  const L = T.Store.load();
-  assert.deepEqual(JSON.parse(JSON.stringify(L)), JSON.parse(JSON.stringify(S)));
+  assert.deepEqual(plain(T.Store.load()), plain(S));
 });
 
-test('RF-DAD-06: migra o modelo de rascunho do GDD (v0) sem perder progresso', () => {
+test('RF-DAD-06: migrates the GDD draft model (v0) without losing progress', () => {
   const T = loadEngine();
   const draft = {
     version: 0, pinHash: 'x', settings: { dayGoal: 'all', restDays: [0], starMultiplier: 1, sound: true },
@@ -26,34 +32,35 @@ test('RF-DAD-06: migra o modelo de rascunho do GDD (v0) sem perder progresso', (
   const p = S.profiles[0];
   assert.equal(S.version, 1);
   assert.equal(S.lastSeenDate, '2026-12-16');
-  assert.equal(S.rewards[0].text, 'Escolher o filme da noite');
-  assert.equal(S.rewards[0].active, true);
+  assert.deepEqual(plain(S.rewards[0]), { id: 'r1', text: 'Escolher o filme da noite', active: true });
+  assert.equal(p.avatar, 'girl_1');
   assert.equal(p.starsTotal, 820);
   assert.equal(p.streak, 5);
   assert.equal(p.bestStreak, 9);
   assert.equal(p.pets.capi.friendship, 52);
-  assert.ok(p.pets.caramelo && p.pets.mingau, 'pets iniciais garantidos');
-  assert.equal(p.equipped.head, 'palha');
+  assert.ok(p.pets.caramelo && p.pets.mingau, 'starter pets are guaranteed');
+  assert.deepEqual(plain(p.inventory), { straw_hat: 1, cap: 2 });
+  assert.equal(p.equipped.head, 'straw_hat');
   assert.equal(S.tasks[0].title, 'Guardar os brinquedos');
   assert.equal(S.log.length, 1);
 });
 
-test('RF-DAD-06: dado ilegível é guardado à parte e não derruba o app', () => {
+test('RF-DAD-06: unreadable data is kept aside and does not crash', () => {
   const T = loadEngine();
-  T.localStorage.setItem('patinhas_v1', '{quebrado');
+  T.localStorage.setItem('patinhas_v1', '{broken');
   assert.equal(T.Store.load(), null);
-  assert.ok([...T.localStorage._mem.keys()].some(k => k.startsWith('patinhas_v1_ilegivel_')));
+  assert.ok([...T.localStorage._mem.keys()].some(k => k.startsWith('patinhas_v1_unreadable_')));
 });
 
-test('RNF-10: erro de espaço marca aviso para os pais', () => {
+test('RNF-10: a storage error flags a warning for the parents', () => {
   const T = loadEngine();
-  T.localStorage.setItem = () => { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; };
+  T.localStorage.setItem = () => { throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); };
   const S = T.newState();
   assert.equal(T.Store.save(S), false);
   assert.equal(S.storageError, true);
 });
 
-test('RF-PER-03: validação do nome', () => {
+test('RF-PER-03: name validation', () => {
   const T = loadEngine();
   const S = T.newState();
   const v = n => T.Engine.validateName(S, n);
@@ -64,24 +71,24 @@ test('RF-PER-03: validação do nome', () => {
   assert.equal(v('Ana!').code, 'chars');
   assert.equal(v('João').ok, true);
   assert.equal(v('  Lívia   Sá ').value, 'Lívia Sá');
-  T.Engine.createProfile(S, { name: 'Ana', gender: 'F', avatar: 'menina_1', pet: 'capi' });
-  assert.equal(v('ana').dup, true);
-  assert.equal(v('ana').ok, true, 'nome repetido é permitido com aviso');
+  T.Engine.createProfile(S, { name: 'Ana', gender: 'F', avatar: 'girl_1', pet: 'capi' });
+  assert.equal(v('ana').duplicate, true);
+  assert.equal(v('ana').ok, true, 'a repeated name is allowed with a warning');
 });
 
-test('RF-PER-02 / RN-21: cria perfil com 3 pets iniciais e no máximo 6 perfis', () => {
+test('RF-PER-02 / RN-21: profile with 3 starter pets, at most 6 profiles', () => {
   const T = loadEngine();
   const S = T.newState();
-  const P = T.Engine.createProfile(S, { name: 'Bia', gender: 'F', avatar: 'menina_2', pet: 'mingau' });
+  const P = T.Engine.createProfile(S, { name: 'Bia', gender: 'F', avatar: 'girl_2', pet: 'mingau' });
   assert.equal(P.activePet, 'mingau');
   assert.deepEqual(Object.keys(P.pets).sort(), ['capi', 'caramelo', 'mingau']);
   assert.equal(P.starsTotal, 0);
-  for (let i = 0; i < 5; i++) T.Engine.createProfile(S, { name: 'Kid', gender: 'M', avatar: 'menino_1', pet: 'capi' });
+  for (let i = 0; i < 5; i++) T.Engine.createProfile(S, { name: 'Kid', gender: 'M', avatar: 'boy_1', pet: 'capi' });
   assert.equal(S.profiles.length, 6);
-  assert.throws(() => T.Engine.createProfile(S, { name: 'Sete', gender: 'M', avatar: 'menino_1', pet: 'capi' }));
+  assert.throws(() => T.Engine.createProfile(S, { name: 'Sete', gender: 'M', avatar: 'boy_1', pet: 'capi' }));
 });
 
-test('RN-20: SHA-256 próprio igual ao do Node; PIN com sal confere', async () => {
+test('RN-20: own SHA-256 equals Node; salted PIN and security answer', async () => {
   const T = loadEngine();
   const { createHash } = await import('node:crypto');
   for (const s of ['', 'abc', '1234', 'a'.repeat(200), 'ção:çã']) {
@@ -90,22 +97,42 @@ test('RN-20: SHA-256 próprio igual ao do Node; PIN com sal confere', async () =
   const S = T.newState();
   await T.Engine.setPin(S, '2580');
   assert.match(S.pinHash, /^[0-9a-f]{64}$/);
-  assert.notEqual(S.pinHash, createHash('sha256').update('2580').digest('hex'), 'usa sal');
-  assert.equal(await T.Engine.checkPinHash(S, '2580'), true);
-  assert.equal(await T.Engine.checkPinHash(S, '0000'), false);
-  await T.Engine.setSecurity(S, 'sq.1', '  Tótó ');
-  assert.equal(await T.Engine.checkAnswer(S, 'toto'), true);
-  assert.equal(await T.Engine.checkAnswer(S, 'rex'), false);
+  assert.notEqual(S.pinHash, createHash('sha256').update('2580').digest('hex'), 'uses a salt');
+  assert.equal(await T.Engine.pinMatches(S, '2580'), true);
+  assert.equal(await T.Engine.pinMatches(S, '0000'), false);
+  await T.Engine.setSecurityQuestion(S, 'security.q1', '  Tótó ');
+  assert.equal(await T.Engine.answerMatches(S, 'toto'), true);
+  assert.equal(await T.Engine.answerMatches(S, 'rex'), false);
 });
 
-test('RF-TAR-02: importar pacote cria as 7 tarefas para os perfis escolhidos', () => {
+test('RF-TAR-02: importing a pack creates its 7 tasks for the chosen profiles', () => {
   const T = loadEngine();
-  const S = T.newState();
-  const P = T.Engine.createProfile(S, { name: 'Ana', gender: 'F', avatar: 'menina_1', pet: 'capi' });
+  const { S, P } = withProfile(T);
   const made = T.Engine.importPack(S, 'kids', [P.id]);
   assert.equal(made.length, 7);
   assert.equal(S.tasks[0].title, 'Arrumar a cama');
-  assert.ok(S.tasks.every(t => t.required && !t.trusted && t.profiles[0] === P.id && t.days.join() === '1,2,3,4,5,6'));
+  assert.ok(S.tasks.every(tk => tk.required && !tk.trusted && tk.profiles[0] === P.id && tk.days.join() === '1,2,3,4,5,6'));
   T.Engine.importPack(S, 'tweens', [P.id]);
-  assert.throws(() => T.Engine.importPack(S, 'kids', [P.id]), /limite/, 'RN-21: até 20 por dia');
+  assert.throws(() => T.Engine.importPack(S, 'kids', [P.id]), /limit/, 'RN-21: up to 20 per day');
+});
+
+test('RF-TAR-03..06: today list, Done!, undo, once a day, trusted task', () => {
+  const T = loadEngine();
+  T.at('2026-12-16T10:00'); // Wednesday
+  const { S, P } = withProfile(T);
+  T.Engine.importPack(S, 'kids', [P.id]);
+  S.tasks[1].trusted = true;
+  assert.equal(T.Engine.tasksFor(S, P, '2026-12-16').length, 7);
+  assert.equal(T.Engine.tasksFor(S, P, '2026-12-20').length, 0, 'Sunday is not scheduled');
+  const e = T.Engine.markDone(S, P, S.tasks[0].id);
+  assert.equal(e.status, 'done');
+  assert.equal(T.Engine.markDone(S, P, S.tasks[0].id), null, 'cannot mark twice');
+  assert.equal(T.Engine.undoDone(S, P, S.tasks[0].id), true);
+  assert.equal(T.Engine.taskState(S, P, S.tasks[0], '2026-12-16').state, 'todo');
+  const tr = T.Engine.markDone(S, P, S.tasks[1].id);
+  assert.equal(tr.status, 'approved', 'trusted task is approved right away');
+  assert.equal(P.starsTotal, 10);
+  assert.equal(T.Engine.undoDone(S, P, S.tasks[1].id), false, 'approved cannot be undone');
+  const info = T.Engine.dayInfo(S, P, '2026-12-16');
+  assert.deepEqual([info.approved, info.goal, info.complete], [1, 7, false]);
 });

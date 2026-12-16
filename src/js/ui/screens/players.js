@@ -1,0 +1,25 @@
+'use strict';
+/* T2 · Who is playing? (RF-PER-05, RF-APR-05) */
+
+SCREENS.players = {
+  render() {
+    const cards = S.profiles.map(P => '<button class="pcard" data-act="play" data-p="' + P.id + '">' + faceBadge(P, true) +
+      '<span class="info"><span class="nm">' + esc(P.name) + '</span><span class="stats"><span class="pill">' + sprite('star') + formatNumber(P.starsTotal) + '</span>' +
+      '<span class="pill" title="' + t('players.streak', { n: P.streak }) + '">' + sprite('fire') + P.streak + '</span></span></span>' +
+      petFigure(P.activePet, P.equipped.pet, 3) + '</button>').join('');
+    // with 6 profiles the "New player" button disappears (RN-21)
+    const add = Engine.canAddProfile(S) ? '<button class="pcard add" data-act="wizard-start">+ ' + t('players.new') + '</button>' : '';
+    return '<div class="page wide"><div class="topbar"><div class="grow"><h1 class="pf t-xl">' + t('players.title') + '</h1><p class="sub">' + t('players.sub') + '</p></div>' +
+      lockButton() + '</div><div id="pot-slot"></div><div class="grid-auto">' + cards + add + '</div><div class="grow"></div><div id="install-slot" class="mt2"></div></div>';
+  },
+};
+ACTIONS.play = d => openProfile(d.p);
+
+/** Opens a kid's profile. The house never opens without a parents' PIN (RF-PER-04). */
+function openProfile(profileId) {
+  const P = Engine.profile(S, profileId);
+  if (!P) return go(startScreen());
+  if (!S.pinHash) { ui.setup = { profileId, step: 'intro' }; return go('setup'); }
+  ui.profileId = profileId;
+  go('home');
+}

@@ -1,0 +1,55 @@
+'use strict';
+/* T8 · Home: house, counters and today's tasks (RF-TAR-03..06, RF-PTS-03, RF-PET-05). */
+
+function hud(P) {
+  return '<div class="hud" id="hud">' + faceBadge(P) + '<div class="who"><span class="nm">' + esc(P.name) + '</span><span class="stats">' +
+    '<span class="pill" aria-label="' + t('home.stars', { n: P.starsTotal }) + '">' + sprite('star') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></span>' +
+    '<span class="pill" aria-label="' + t('home.streak', { n: P.streak }) + '">' + sprite('fire') + P.streak + '</span>' +
+    (P.shields ? '<span class="pill">' + sprite('shield') + P.shields + '</span>' : '') + '</span></div>' +
+    '<span id="hud-extra"></span>' + lockButton() + '<button class="ibtn" data-act="switch-player" aria-label="' + t('nav.switch') + '">👥</button></div>';
+}
+ACTIONS['switch-player'] = () => { ui.profileId = null; go('players'); };
+
+function taskRow(P, tk, today) {
+  const { state, entry } = Engine.taskState(S, P, tk, today);
+  const stars = '<span class="stars">+' + (entry && entry.stars ? entry.stars : Engine.taskStars(S, tk.stars)) + sprite('star') + '</span>';
+  let action;
+  if (state === 'approved') action = '<span class="st">✓ ' + t('home.approved') + '</span>';
+  else if (state === 'waiting') action = '<span class="st waiting">⏳ ' + t('home.waiting') + '</span><button class="btn sm" data-act="undo" data-t="' + tk.id + '">↩ ' + t('home.undo') + '</button>';
+  else action = '<button class="btn sm teal" data-act="done" data-t="' + tk.id + '">✋ ' + t('home.done') + '</button>';
+  const note = state === 'retry' && entry.note ? '<span class="note">💬 ' + esc(entry.note) + '</span>' : '';
+  return '<div class="task ' + state + '"><span class="ico" aria-hidden="true">' + esc(tk.icon) + '</span><span class="nm">' + esc(tk.title) +
+    (tk.required ? '' : '<small>' + t('home.extra') + '</small>') + note + '</span><span class="act">' + stars + action + '</span></div>';
+}
+function goalBox(info) {
+  if (info.rest) return '<div class="goal b">😴 ' + t('home.rest') + '</div>';
+  if (!info.total) return '';
+  const setting = Engine.goalSetting(S, Dates.today());
+  const pct = info.goal ? Math.min(100, Math.round(info.approved / info.goal * 100)) : 100;
+  return '<div class="goal"><div class="row between"><b>' + t('home.today') + '</b><span class="b">' + t('home.goal', { a: Math.min(info.approved, info.goal), b: info.goal }) +
+    ' · <span class="sub">' + (setting === 'all' ? t('home.goal.all') : t('home.goal.min', { n: info.goal })) + '</span></span></div>' +
+    '<div class="bar"><b style="width:' + pct + '%"></b></div></div>';
+}
+SCREENS.home = {
+  render() {
+    const P = currentProfile();
+    if (!P) return '';
+    const today = Dates.today();
+    const info = Engine.dayInfo(S, P, today);
+    const isApproved = tk => Engine.taskState(S, P, tk, today).state === 'approved';
+    // parents' order, approved tasks move to the end (RF-TAR-03)
+    const list = Engine.tasksFor(S, P, today).sort((a, b) => isApproved(a) - isApproved(b));
+    const tasks = list.length ? list.map(tk => taskRow(P, tk, today)).join('') :
+      '<div class="empty">' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : '🙋 ' + t('home.empty')) + '</div>';
+    return kidShell('home', '<div class="casa"><div class="col col-l">' + hud(P) + '<div id="msg-slot"></div>' + houseScene(P) + goalBox(info) +
+      '<div id="box-slot"></div><div id="pot-slot"></div></div><div class="col col-r"><h2 class="pf t-m sec-t">' + t('home.today') +
+      '<span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span></h2><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
+  },
+};
+ACTIONS.done = d => {
+  const e = Engine.markDone(S, currentProfile(), d.t);
+  if (!e) return;
+  commit();
+  if (e.status === 'done') toast(t('home.marked'));
+};
+ACTIONS.undo = d => { if (Engine.undoDone(S, currentProfile(), d.t)) { commit(); toast(t('home.undone')); } };

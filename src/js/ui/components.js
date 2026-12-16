@@ -1,0 +1,101 @@
+'use strict';
+/* Reusable UI pieces: sprites, avatar and pet figures, house scene, PIN keypad, kid shell. */
+
+function sprite(name, scale, cls) {
+  return '<i class="sp sp-' + name + (cls ? ' ' + cls : '') + '"' + (scale ? ' style="--s:' + scale + '"' : '') + ' aria-hidden="true"></i>';
+}
+
+/** Character (20x22) with the equipped accessory, positioned in sprite pixels. */
+function avatarFigure(P, scale, opts) {
+  opts = opts || {};
+  const it = !opts.bare && P.equipped && P.equipped.head && ITEM[P.equipped.head];
+  const acc = it && it.pos ? '<i class="sp sp-' + it.id + ' acc' + (it.back ? ' back' : '') + '" style="--x:' + it.pos[0] + ';--y:' + it.pos[1] + '" aria-hidden="true"></i>' : '';
+  return '<span class="fig" style="--s:' + scale + '">' + acc + '<i class="sp ' + avatarClass(P) + ' body" aria-hidden="true"></i></span>';
+}
+/** Sprite class of the character. Custom looks are added later by the character creator. */
+function avatarClass(P) { return 'sp-' + P.avatar; }
+
+/** Pet with an accessory anchored on its head, neck or back. */
+function petFigure(petId, accessoryId, scale, cls) {
+  const pet = PET[petId];
+  const it = accessoryId && ITEM[accessoryId];
+  let acc = '';
+  if (pet && it && it.type === 'pet' && (!it.pet || it.pet === petId)) {
+    const [ax, ay] = pet.anchors[it.slot];
+    acc = '<i class="sp sp-' + it.id + ' acc slot-' + it.slot + (it.slot === 'back' ? ' back' : '') + '" style="--x:' + ax + ';--y:' + ay + '" aria-hidden="true"></i>';
+  }
+  return '<span class="fig petfig ' + (cls || '') + '" style="--s:' + scale + '">' + acc + '<i class="sp sp-' + petId + ' body" aria-hidden="true"></i></span>';
+}
+function faceBadge(P, large) {
+  return '<span class="face ' + P.gender + (large ? ' lg' : '') + '">' + avatarFigure(P, large ? 4 : 3) + '</span>';
+}
+/** Pet name with the Portuguese article: "A Capi", "o Bicudo". English has no article. */
+function petWithArticle(id, capital) {
+  const name = t('pet.' + id);
+  if (LANG !== 'pt-BR') return name;
+  const a = PET[id].gender === 'f' ? 'a' : 'o';
+  return (capital ? a.toUpperCase() : a) + ' ' + name;
+}
+/** The house: background item, character and companion. --ps scales with the screen size. */
+function houseScene(P, opts) {
+  opts = opts || {};
+  const bg = P.equipped && P.equipped.background && ITEM[P.equipped.background];
+  return '<div class="scene bg-' + (bg ? bg.scene : 'house') + ' ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' +
+    '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
+    '<span class="petwrap" id="petwrap">' + petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', 'hop') + '</span></div></div>';
+}
+
+/* ---------- PIN keypad (used by the first-use setup and by T19) ---------- */
+function keypad(buffer, opts) {
+  opts = opts || {};
+  let dots = '<div class="dots' + (opts.shake ? ' shake' : '') + '" aria-label="' + buffer.length + '/4">';
+  for (let i = 0; i < 4; i++) dots += '<i class="' + (i < buffer.length ? 'f' : '') + '"></i>';
+  dots += '</div>';
+  const dis = opts.locked ? ' disabled' : '';
+  let keys = '';
+  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9']) keys += '<button data-act="pin-key" data-k="' + k + '" aria-label="' + t('pin.digit', { n: k }) + '"' + dis + '>' + k + '</button>';
+  keys += (opts.left || '<span></span>') + '<button data-act="pin-key" data-k="0"' + dis + '>0</button>' +
+    '<button class="x" data-act="pin-key" data-k="del" aria-label="' + t('pin.delete') + '">⌫</button>';
+  return dots + '<div class="keypad">' + keys + '</div>';
+}
+/* ui.pad = { buffer, onComplete(pin) } — whoever opens the keypad decides what to do with the 4 digits. */
+ACTIONS['pin-key'] = d => {
+  const pad = ui.pad;
+  if (!pad || pad.busy) return;
+  if (d.k === 'del') pad.buffer = pad.buffer.slice(0, -1);
+  else if (pad.buffer.length < 4) pad.buffer += d.k;
+  pad.shake = false;
+  render();
+  if (pad.buffer.length === 4) {
+    pad.busy = true;
+    const pin = pad.buffer;
+    setTimeout(async () => { await pad.onComplete(pin); pad.busy = false; }, 120);
+  }
+};
+document.addEventListener('keydown', e => {
+  if (!ui.pad || ui.modal || !$('.keypad')) return;
+  if (/^\d$/.test(e.key)) ACTIONS['pin-key']({ k: e.key });
+  else if (e.key === 'Backspace') ACTIONS['pin-key']({ k: 'del' });
+});
+
+function stepsBar(n) {
+  let h = '<div class="steps" aria-label="' + t('wizard.step', { n }) + '">';
+  for (let i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
+  return h + '</div>';
+}
+
+/* ---------- kid shell: bottom navigation (phone) or side rail (tablet/PC) ---------- */
+const NAV = [['home', '🏠', 'nav.home']];
+function kidShell(active, inner) {
+  const nav = NAV.map(([id, icon, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
+    '><span class="e">' + icon + '</span>' + t(key) + '</button>').join('');
+  return '<div class="shell"><nav class="nav" aria-label="' + esc(APP.name) + '">' + nav + '</nav><div class="main">' + inner + '</div></div>';
+}
+ACTIONS.nav = d => go(d.s);
+
+/** Lock button for the parents' area, with the number of pending approvals (RF-APR-05). */
+function lockButton() {
+  const n = Engine.pending(S).length;
+  return '<button class="ibtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
+    sprite('lock', 3) + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
+}

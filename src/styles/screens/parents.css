@@ -1,0 +1,6 @@
+/* T19–T22 · Parents' area (cooler palette to set it apart from the kids' screens) */
+#app.parent,#app.scr-setup{background:var(--pbg)}
+.adult{background:var(--navy);color:#fff;border-radius:18px;padding:16px}
+.tips li{margin:8px 0;font-weight:700}
+.packlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.packlist li{display:flex;gap:8px;align-items:center;font-weight:700}

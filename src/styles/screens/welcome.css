@@ -1,0 +1,10 @@
+/* T1 · Welcome */
+#app.scr-welcome{background:linear-gradient(160deg,#F7C98B 0%,#F4A86A 45%,#E98C77 100%)}
+.logo{font-size:40px;line-height:1.05;margin:6px 0 4px;color:var(--ink)}
+.logo small{display:block;font-size:.45em;color:#7A3E12;margin-top:8px;word-spacing:.2em}
+@media (min-width:700px){.logo{font-size:56px}}
+.parade{display:flex;align-items:flex-end;justify-content:center;gap:18px;padding:0 8px 12px;border-bottom:10px solid #C99463;margin:10px 0 18px;width:100%;overflow:hidden}
+.parade .sp:nth-child(2){animation-delay:.3s}.parade .sp:nth-child(3){animation-delay:.6s}
+.lang-switch{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.lang-switch button{min-height:44px;min-width:64px;border-radius:12px;border:2px solid rgba(43,36,32,.35);background:rgba(255,255,255,.55);font-weight:800}
+.lang-switch button[aria-pressed="true"]{background:#fff;border-color:var(--ink)}

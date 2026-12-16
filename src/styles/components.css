@@ -1,0 +1,55 @@
+/* Components: sprites, avatar/pet figures, house scene, cards, pills, bars, keypad. */
+
+/* sprites — integer pixel-art scale (RNF-12). Sizes come from src/styles/sprites.css */
+.sp{display:inline-block;width:calc(var(--w) * var(--s,4) * 1px);height:calc(var(--h) * var(--s,4) * 1px);background-size:100% 100%;background-repeat:no-repeat;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:bottom;flex:none}
+.sp.flip{transform:scaleX(-1)}
+.sp.lock{filter:brightness(0) opacity(.22)}
+.sp.glow{filter:drop-shadow(0 0 10px #FFE27A) drop-shadow(0 0 4px #FFF4C2)}
+
+/* avatar or pet with an accessory; accessory position is in sprite pixels */
+.fig{position:relative;display:inline-block;line-height:0;flex:none}
+.fig>.body{position:relative;z-index:1}
+.fig>.acc{position:absolute;left:calc(var(--x) * var(--s,4) * 1px);top:calc(var(--y) * var(--s,4) * 1px);z-index:2;pointer-events:none}
+.fig>.acc.back{z-index:0}
+.fig>.acc.slot-head{transform:translate(-50%,-100%)}
+.fig>.acc.slot-neck{transform:translate(-50%,-15%)}
+.fig>.acc.slot-back{transform:translate(-50%,-55%)}
+.face{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--rose-soft);border:2px solid var(--ink);display:flex;justify-content:center;align-items:flex-start;flex:none}
+.face.M{background:#DCEBFA}
+.face .fig{margin-top:3px}
+.face.lg{width:64px;height:64px}
+
+/* house scene (character + companion). --ps = pixel scale, larger on wide screens */
+.scene{--ps:4;position:relative;height:calc(var(--ps) * 44px);border-radius:18px;overflow:hidden;border:2px solid var(--line);flex:none;width:100%;background:#F6E4C8 repeating-linear-gradient(90deg,rgba(160,110,60,.07) 0 3px,transparent 3px 24px)}
+.scene::before{content:"";position:absolute;top:8%;left:6%;width:18%;max-width:70px;aspect-ratio:6/5;background:linear-gradient(#BFE6F5,#E3F5FB);border:4px solid #fff;box-shadow:0 0 0 2px #D8B98F}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:#CE9A67 repeating-linear-gradient(0deg,#B98454 0 2px,transparent 2px 15px);border-top:3px solid #A8743F}
+.scene .actors{position:absolute;left:0;right:0;bottom:12%;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--ps) * 6px);z-index:2}
+.scene .petwrap{position:relative;display:inline-block;line-height:0}
+@media (min-width:760px){.scene{--ps:6}}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:#FFF4DF;border:2px solid #F2D9A8;border-radius:999px;padding:3px 10px 3px 6px;font-weight:900;font-size:15px;white-space:nowrap}
+.pill .sp{--s:2}
+.bar{height:12px;background:#EADBC8;border-radius:7px;overflow:hidden;border:1.5px solid #D9C4A8}
+.bar>b{display:block;height:100%;background:var(--c,#3FB3A3);border-radius:5px;transition:width .4s}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:#F2E6D6;color:#5C4E44}
+.rar{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;background:var(--rc,#7D848B)}
+.r-common{--rc:var(--common)}.r-uncommon{--rc:var(--uncommon)}.r-rare{--rc:var(--rare)}.r-epic{--rc:var(--epic)}.r-exclusive{--rc:var(--exclusive)}.r-seasonal{--rc:var(--seasonal)}
+.bubble{position:relative;display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;font-size:16px;max-width:280px;text-align:left}
+.bubble::after{content:"";position:absolute;bottom:-10px;left:28px;border:9px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.empty{text-align:center;padding:22px 12px;color:var(--muted);font-weight:800;background:#fff;border:2px dashed var(--line);border-radius:18px}
+
+/* wizard step indicator */
+.steps{display:flex;gap:6px;justify-content:center;margin:4px 0 16px}
+.steps i{width:34px;height:8px;border-radius:5px;background:#EADBC8}
+.steps i.on{background:var(--caramel)}
+
+/* PIN keypad (T19) */
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0 18px}
+.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:340px;margin:0 auto}
+.keypad button{min-height:64px;background:#fff;border:3px solid var(--ink);border-radius:16px;font-family:"NA",ui-rounded,sans-serif;font-size:30px;box-shadow:0 3px 0 var(--ink)}
+.keypad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.keypad button:disabled{opacity:.4}
+.keypad button.x{background:transparent;border-color:transparent;box-shadow:none;font-family:inherit;font-weight:800;font-size:16px}

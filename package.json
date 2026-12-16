@@ -1,0 +1,14 @@
+{
+  "name": "task-day-hero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Task Day Hero (projeto Patinhas do Lar): tarefas de casa com pets brasileiros. PWA offline, sem dependências.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/",
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs",
+    "sprites": "python3 tools/sprites.py"
+  },
+  "engines": { "node": ">=18" }
+}

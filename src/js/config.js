@@ -1,0 +1,36 @@
+'use strict';
+/* App identity and game rules (RNF-11). To rename the app, change APP.name. */
+
+const APP = {
+  name: 'Task Day Hero',
+  storageKey: 'patinhas_v1', // localStorage key (requirements, section 6)
+  devKey: 'patinhas_v1_dev', // test-mode clock (RF-DEV-02)
+  version: 1,                // data schema version, used by migrations (RF-DAD-06)
+  build: '1.0.0',
+  languages: ['pt-BR', 'en'],
+};
+
+/* Balancing and limits. Values come from the requirements, section 4 (business rules). */
+const RULES = {
+  dayBonus: 10,            // RN-03 stars for a completed day (× multiplier)
+  lateApprovalHour: 12,    // RN-02 a task marked on day D counts for D if approved before 12:00 of D+1
+  maxShields: 2,           // RN-07
+  shieldEvery: 7,          // RN-07 +1 shield at streak 7, 14, 21...
+  maxProfiles: 6,          // RN-21
+  maxTasksPerDay: 20,      // RN-21 per profile
+  nameMax: 12,             // RN-21
+  taskTitleMax: 30,        // RN-21
+  taskStarsMin: 1,
+  taskStarsMax: 50,
+  historyDays: 120,        // RF-DAD-07
+  missingDays: 3,          // RF-PET-08 pet misses the kid after 3 days without an approved task
+  legendaryStreak: 7,      // RN-15 legendary pet also needs best streak >= 7
+  pinFailLimit: 3,         // RN-20
+  pinLockSeconds: 60,      // RN-20
+  parentIdleMs: 120000,    // RF-PAI-05 parents' area locks after 2 min without a touch
+  backupReminderDays: 7,   // RF-DAD-04
+  multipliers: [0.5, 0.75, 1, 1.5, 2], // RF-PAI-03
+  groupCelebrationsAbove: 3, // RF-APR-03
+  rewardTextMax: 60,
+  potGoals: [300, 500, 800, 1200], // RF-V1-02
+};

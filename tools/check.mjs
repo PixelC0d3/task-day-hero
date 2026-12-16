@@ -1,27 +1,44 @@
 #!/usr/bin/env node
-// RNF-14: extrai o JS inline do index.html e roda `node --check` em cada bloco.
-// Também confere RNF-01/02: nada de <script src>, <link> externo ou URL http(s) no app.
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+// RNF-14: `node --check` on every JS file, plus structure checks:
+// every src file is referenced by index.html, referenced files exist, no external resources (RNF-01/02), size budget (RNF-07).
+import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, dirname, resolve } from 'node:path';
+import { ROOT, scripts, styles, indexHtml } from './files.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-const blocks = [...html.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)];
-const dir = mkdtempSync(join(tmpdir(), 'tdh-check-'));
 let fail = 0;
-for (const [, id = 'inline', code] of blocks) {
-  const f = join(dir, id + '.js');
-  writeFileSync(f, code);
-  try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); console.log('ok   node --check', id, `(${code.length} chars)`); }
-  catch (e) { fail++; console.error('FAIL node --check', id, '\n' + e.stderr); }
+const ok = m => console.log('ok   ' + m);
+const bad = m => { fail++; console.error('FAIL ' + m); };
+const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const rel = p => relative(ROOT, p).split('\\').join('/');
+
+const jsFiles = walk(join(ROOT, 'src/js')).filter(f => f.endsWith('.js')).concat(['sw.js'].map(f => join(ROOT, f)).filter(existsSync));
+for (const f of jsFiles) {
+  try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
+  catch (e) { bad('node --check ' + rel(f) + '\n' + e.stderr); }
 }
-rmSync(dir, { recursive: true, force: true });
-const ext = [...html.matchAll(/(?:src|href)=["'](https?:)?\/\/[^"']+/g)].map(m => m[0]);
-if (ext.length) { fail++; console.error('FAIL recursos externos encontrados:', ext); } else console.log('ok   sem recursos externos (RNF-01/02)');
-const kb = Math.round(Buffer.byteLength(html) / 1024);
-console.log((kb <= 600 ? 'ok  ' : 'FAIL') + ` tamanho do index.html: ${kb} KB (limite 600 KB, RNF-07)`);
-if (kb > 600) fail++;
+ok(`node --check em ${jsFiles.length} arquivos JS`);
+
+const refScripts = scripts(), refStyles = styles();
+for (const f of [...refScripts, ...refStyles]) if (!existsSync(join(ROOT, f))) bad('referenciado mas não existe: ' + f);
+for (const f of walk(join(ROOT, 'src/js')).map(rel)) if (!refScripts.includes(f)) bad('script fora do index.html: ' + f);
+for (const f of walk(join(ROOT, 'src/styles')).map(rel)) if (!refStyles.includes(f)) bad('CSS fora do index.html: ' + f);
+ok(`${refScripts.length} scripts e ${refStyles.length} folhas de estilo referenciados`);
+
+// url(...) in CSS must point to existing local files
+for (const css of refStyles) {
+  const text = readFileSync(join(ROOT, css), 'utf8');
+  for (const [, u] of text.matchAll(/url\(([^)]+)\)/g)) {
+    const url = u.replace(/["']/g, '');
+    if (url.startsWith('data:')) continue;
+    if (/^https?:|^\/\//.test(url)) bad('recurso externo em ' + css + ': ' + url);
+    else if (!existsSync(resolve(dirname(join(ROOT, css)), url))) bad('arquivo ausente em ' + css + ': ' + url);
+  }
+}
+const external = [indexHtml(), ...jsFiles.map(f => readFileSync(f, 'utf8'))].flatMap(s => [...s.matchAll(/(?:src|href)=["'](?:https?:)?\/\/[^"']+|fetch\(["']https?:[^"']+/g)].map(m => m[0]));
+if (external.length) bad('recursos externos: ' + external.join(', ')); else ok('sem recursos externos (RNF-01/02)');
+
+const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
+const kb = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
+if (kb > 600) bad(`tamanho do app ${kb} KB (limite 600 KB, RNF-07)`); else ok(`tamanho do app: ${kb} KB (limite 600 KB, RNF-07)`);
 process.exit(fail ? 1 : 0);

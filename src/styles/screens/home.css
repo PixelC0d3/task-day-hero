@@ -1,0 +1,26 @@
+/* T8 · Home (house + today's tasks) */
+.casa{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.casa .col{gap:12px}
+@media (min-width:900px){.casa{grid-template-columns:minmax(340px,1fr) minmax(340px,1fr);gap:24px;align-items:start}.casa .col-l{position:sticky;top:22px}}
+.hud{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 8px 6px 6px}
+.hud .nm{font-family:"NA",ui-rounded,sans-serif;font-size:20px;text-transform:uppercase;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hud .stats{display:flex;gap:6px;flex-wrap:wrap}
+.goal{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.goal .row{margin-bottom:6px}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 10px;min-height:64px;font-weight:700}
+.task .ico{font-size:26px;width:34px;text-align:center;flex:none}
+.task .nm{flex:1;min-width:0;line-height:1.25}
+.task .nm small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.task .act{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.task.wait{background:#FFF7E3;border-color:#F2D9A8}
+.task.approved{background:#EEF8EC;border-color:#BFE3B9}
+.task.retry{border-color:#F2B4C6}
+.task .st{font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px;color:#35723A}
+.task .st.waiting{color:#8A5A00}
+.task .stars{font-weight:900;color:#8A5A00;display:flex;align-items:center;gap:3px;font-size:14px}
+.task .stars .sp{--s:2}
+.task .note{display:block;margin-top:4px;background:var(--rose-soft);border-radius:10px;padding:4px 8px;color:#7A2440;font-size:13.5px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0}
+@media (max-width:400px){.task{flex-wrap:wrap}.task .act{width:100%}}
