@@ -7,3 +7,4 @@ release/
 .playwright-mcp/
 __pycache__/
 .cloud-dev.json
+.wrangler/

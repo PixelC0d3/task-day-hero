@@ -17,12 +17,13 @@ async function syncNow() {
   if (Family.running) { Family.again = true; return; }
   Family.running = true;
   const state = S;
+  const was = S.cloud.error;
   try {
     const r = await Sync.run(state);
     Family.lastRun = Date.now();
     if (state !== S) return; // the data was replaced meanwhile (import, erase)
     Store.save(S);
-    if (r.gone) toast(t('family.status.gone'));
+    if (r.gone && was !== 'gone') toast(t('family.status.gone'), 6000); // once; the family page keeps saying it
     const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if ((r.changed || ui.screen === 'family') && !typing && !ui.modal && !ui.celeb && !ui.box) render();
   } catch (e) {
@@ -35,7 +36,7 @@ async function syncNow() {
 /* Every minute while the app is visible (every 15 s on the parents' approval screen), when it comes back to the
  * front and when the connection returns. */
 setInterval(() => {
-  if (!Sync.on(S) || document.visibilityState !== 'visible') return;
+  if (!Sync.on(S) || document.visibilityState !== 'visible' || S.cloud.error === 'gone') return; // erased: only by hand
   const every = ['approve', 'panel', 'family', 'summary'].includes(ui.screen) ? 15000 : 60000;
   if (Date.now() - Family.lastRun >= every - 1000) syncNow();
 }, 15000);
