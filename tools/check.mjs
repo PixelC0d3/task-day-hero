@@ -5,7 +5,7 @@ import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, relative, dirname, resolve } from 'node:path';
 import { ROOT, scripts, styles, indexHtml } from './files.mjs';
-import { swSource, precacheList } from './sw.mjs';
+import { swSource, precacheList, versionSource } from './sw.mjs';
 
 let fail = 0;
 const ok = m => console.log('ok   ' + m);
@@ -69,4 +69,6 @@ const missingIcons = manifest.icons.map(i => i.src).filter(src => !existsSync(jo
 if (missingIcons.length) bad('ícones do manifest ausentes: ' + missingIcons.join(', '));
 else if (!existsSync(join(ROOT, 'sw.js')) || readFileSync(join(ROOT, 'sw.js'), 'utf8') !== swSource()) bad('sw.js desatualizado: rode npm run sw');
 else ok(`PWA: manifest com ${manifest.icons.length} ícones; sw.js em dia com ${precacheList().length} arquivos`);
+if (!existsSync(join(ROOT, 'version.json')) || readFileSync(join(ROOT, 'version.json'), 'utf8') !== versionSource()) bad('version.json desatualizado: rode npm run sw');
+else ok('version.json em dia (' + JSON.parse(versionSource()).version + ')');
 process.exit(fail ? 1 : 0);

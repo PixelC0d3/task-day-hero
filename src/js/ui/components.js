@@ -128,5 +128,6 @@ const rarityChip = r => '<span class="rar r-' + r + '">' + t('rarity.' + r) + '<
 
 /** Footer of the main screens: who made the app, its page on itch.io and the version. */
 function appFooter() {
-  return '<footer class="appfoot">' + t('footer.by', { name: esc(APP.author) }) + ' · <a href="' + APP.itch + '" target="_blank" rel="noopener">itch.io</a> · v' + esc(APP.build) + '</footer>';
+  return '<footer class="appfoot"><span>' + t('footer.by', { name: esc(APP.author) }) + ' · <a href="' + APP.itch + '" target="_blank" rel="noopener">itch.io</a></span>' +
+    '<span>' + t('footer.version', { v: esc(APP.build) }) + ' · <button class="linkbtn" data-act="update-check">🔄 ' + t('update.check') + '</button></span></footer>';
 }

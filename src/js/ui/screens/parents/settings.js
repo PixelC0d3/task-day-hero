@@ -49,19 +49,32 @@ SCREENS.profiles = {
   render() {
     if (!parentsUnlocked()) return '';
     const rows = S.profiles.map(P => '<div class="prof">' + faceBadge(P, true) + '<span class="grow"><b>' + esc(P.name) + '</b><small>' + formatNumber(P.starsTotal) + ' ⭐ · 🔥 ' + P.streak +
-      ' · ' + t('profiles.best', { n: P.bestStreak }) + '</small></span><span class="row gap"><button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">✏️ ' + t('profiles.name') + '</button>' +
-      '<button class="btn sm" data-act="prof-look" data-p="' + P.id + '">👕 ' + t('profiles.lookBtn') + '</button>' +
-      '<button class="btn sm ghost danger" data-act="prof-del" data-p="' + P.id + '">' + t('common.delete') + '</button></span></div>').join('');
+      ' · ' + t('profiles.best', { n: P.bestStreak }) + (Engine.hosts(S, P) ? '' : ' · ☁️ ' + t('profiles.away')) + '</small></span>' + profileButtons(P) + '</div>').join('');
     return '<div class="page wide">' + parentHeader(t('profiles.title'), 'panel-back') + '<div class="plist">' + rows + '</div>' +
       (Engine.canAddProfile(S) ? '<button class="btn teal mt" data-act="prof-new">+ ' + t('players.new') + '</button>' : '<p class="sub mt">' + t('profiles.max', { n: RULES.maxProfiles }) + '</p>') +
       '<div id="prof-extra"></div></div>';
   },
 };
+/** ✏️ Edit and 🗑️ Delete of one kid (players list and the parents' panel). */
+function profileButtons(P) {
+  return '<span class="row gap"><button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">✏️ ' + t('common.edit') + '</button>' +
+    '<button class="btn sm rose" data-act="prof-del" data-p="' + P.id + '">🗑️ ' + t('profiles.delete') + '</button></span>';
+}
+/* Panel card: the kids, with Edit and Delete at hand. */
+PANEL_CARDS.push({
+  order: 35,
+  render() {
+    if (!S.profiles.length) return '';
+    return '<div class="pcardp"><h2>👨‍👩‍👧 ' + t('profiles.title') + '</h2><div class="kidrows">' + S.profiles.map(P => '<div class="kidrow">' + faceBadge(P) + '<b class="grow">' + esc(P.name) + '</b>' + profileButtons(P) + '</div>').join('') + '</div>' +
+      (Engine.canAddProfile(S) ? '<button class="btn sm mt" data-act="prof-new">+ ' + t('players.new') + '</button>' : '') + '</div>';
+  },
+});
 ACTIONS['prof-new'] = () => { ui.parentSession = null; ACTIONS['wizard-start'](); };
 ACTIONS['prof-edit'] = d => {
   const P = Engine.profile(S, d.p);
   openModal('<h2 class="pf t-m">' + t('profiles.edit', { name: esc(P.name) }) + '</h2><label class="lbl mt" for="pf-name">' + t('profiles.name') + '</label>' +
     '<input class="field" id="pf-name" maxlength="' + RULES.nameMax + '" value="' + esc(P.name) + '" autocomplete="off" autofocus><p class="err" id="pf-err"></p>' +
+    '<button class="btn sm mt" data-act="prof-look" data-p="' + P.id + '">👕 ' + t('profiles.lookChange') + '</button>' +
     '<div id="pf-extra"></div><div class="row gap mt"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn navy" data-act="prof-save" data-p="' + P.id + '">' + t('common.save') + '</button></div>');
   if (typeof profileExtraEditor === 'function') profileExtraEditor(P);
 };
@@ -95,6 +108,7 @@ ACTIONS['prof-del3'] = d => {
 /* RF-PER-07: change gender and look later, from the players list. */
 ACTIONS['prof-look'] = d => {
   const P = Engine.profile(S, d.p);
+  if (ui.modal) closeModal();
   const draft = { id: P.id, gender: P.gender, avatar: P.avatar, look: Object.assign({}, P.look) };
   ui.lookEdit = { owner: draft, look: draft.look, gender: draft.gender, tab: 'hair', onChange: e => { draft.look = e.look; if (e.avatar) draft.avatar = e.avatar; } };
   ui.lookDraft = draft;

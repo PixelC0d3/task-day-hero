@@ -50,7 +50,13 @@ self.addEventListener('fetch', event => {
 });
 `;
 }
+/** version.json: the published version, read by the app to say "there is a new version" (src/js/ui/update.js). */
+export function versionSource() {
+  const m = readFileSync(join(ROOT, 'src/js/config.js'), 'utf8').match(/build: '([^']+)'/);
+  return JSON.stringify({ version: m ? m[1] : 'dev' }) + '\n';
+}
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(ROOT, 'sw.js'), swSource());
+  writeFileSync(join(ROOT, 'version.json'), versionSource());
   console.log('sw.js', precacheList().length, 'files');
 }

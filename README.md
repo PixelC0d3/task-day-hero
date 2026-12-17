@@ -67,7 +67,10 @@ O navegador só instala o app em **HTTPS** ou em **localhost**: `http://<ip-do-p
 celular, mas não para instalar.
 
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo `sw.js` (`npm run sw`);
-quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK. Em `localhost` o
+quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK. O `npm run sw` também
+grava o `version.json` com a versão do `config.js`: o app o consulta ao abrir, ao voltar para a tela e a cada
+30 minutos, e mostra a modal com as duas versões quando a publicada é mais nova. O rodapé e o painel dos pais têm
+**🔄 Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em `localhost` o
 service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
 
 Os dados ficam no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
