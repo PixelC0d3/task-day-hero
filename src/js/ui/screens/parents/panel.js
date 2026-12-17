@@ -19,7 +19,7 @@ SCREENS.panel = {
     const rows = PANEL_ROWS.slice().sort((a, b) => a.order - b.order).map(r => '<button class="prow" data-act="' + r.act + '"><span class="ic" aria-hidden="true">' + r.icon +
       '</span><span class="nm">' + r.label() + '</span><span class="val">' + (r.value ? r.value() : '') + '</span><span aria-hidden="true">›</span></button>').join('');
     return '<div class="page wide">' + parentHeader(t('panel.title')) + '<div class="pgrid"><div class="col">' + cards + '</div>' +
-      '<div class="col"><h2 class="lbl">' + t('panel.settings') + '</h2><div class="plist">' + rows + '</div></div></div></div>';
+      '<div class="col"><h2 class="lbl">' + t('panel.settings') + '</h2><div class="plist">' + rows + '</div></div></div>' + appFooter() + '</div>';
   },
 };
 /* RF-PAI-05: leaving goes back to "Who is playing?" and locks. */

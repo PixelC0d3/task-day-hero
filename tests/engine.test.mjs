@@ -649,3 +649,29 @@ test('RF-V1-02: the family pot fills with task and day stars of every kid, then 
   assert.deepEqual([S.pot.active, S.pot.progress, S.pot.last.prize, S.pot.round], [false, 0, 'Cinema', 3]);
   assert.equal(T.Engine.deliverPot(S), false);
 });
+
+test('RF-PAI-06: the report counts done and planned tasks, days, weekdays and tasks; rates skip today', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-14T17:00', 0); // Monday, 4 tasks
+  for (const e of markAll(T, S, P)) T.Engine.approve(S, e);
+  T.at('2026-12-15T17:00');
+  const tue = markAll(T, S, P);
+  T.Engine.approve(S, tue[0]); T.Engine.approve(S, tue[1]);
+  T.Engine.retry(S, tue[2], 'again');
+  T.at('2026-12-17T13:00'); T.Engine.tick(S); // Wed: nothing; today Thursday
+  const R = T.Engine.report(S, [P.id], '2026-12-14', '2026-12-31');
+  assert.equal(R.to, '2026-12-17', 'never past today');
+  assert.deepEqual(plain(R.days.map(d => [d.done, d.planned])), [[4, 4], [2, 4], [0, 4], [0, 4]]);
+  const k = R.totals;
+  assert.deepEqual([k.done, k.waiting, k.retry, k.closedDone, k.closedPlanned, k.rate, k.daysDone, k.daysMissed], [6, 1, 1, 6, 12, 0.5, 1, 2]);
+  assert.equal(k.stars, P.starsTotal);
+  assert.deepEqual(plain(R.weekdays.slice(1, 5).map(w => w.rate)), [1, 0.5, 0, null]);
+  assert.deepEqual(plain(R.tasks.map(r => [r.done, r.planned])), [[2, 3], [2, 3], [1, 3], [1, 3]]);
+  assert.deepEqual(plain(R.kids[0].status), { '2026-12-14': 'done', '2026-12-15': 'missed', '2026-12-16': 'missed', '2026-12-17': 'today' });
+  // a task deleted later still counts on the days it has entries
+  const gone = S.tasks[3].id;
+  S.tasks = S.tasks.filter(tk => tk.id !== gone);
+  const R2 = T.Engine.report(S, [P.id], '2026-12-14', '2026-12-17');
+  assert.deepEqual(plain(R2.tasks.find(r => r.id === gone)), { id: gone, title: tue[3].title, icon: tue[3].icon, done: 1, planned: 2, rate: 0.5 });
+  assert.equal(R2.totals.closedPlanned, 11);
+});

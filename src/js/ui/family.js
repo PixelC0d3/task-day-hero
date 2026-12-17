@@ -37,7 +37,7 @@ async function syncNow() {
  * front and when the connection returns. */
 setInterval(() => {
   if (!Sync.on(S) || document.visibilityState !== 'visible' || S.cloud.error === 'gone') return; // erased: only by hand
-  const every = ['approve', 'panel', 'family', 'summary'].includes(ui.screen) ? 15000 : 60000;
+  const every = ['approve', 'panel', 'family', 'summary', 'report'].includes(ui.screen) ? 15000 : 60000;
   if (Date.now() - Family.lastRun >= every - 1000) syncNow();
 }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
@@ -140,16 +140,25 @@ SCREENS.family = {
       return '<div class="prow">' + faceBadge(P) + '<span class="nm">' + esc(P.name) + '</span><span class="val">' + t(here ? 'family.here' : 'family.there') + '</span>' +
         (here ? '' : '<button class="btn sm" data-act="family-claim" data-p="' + P.id + '">' + t('family.claim') + '</button>') + '</div>';
     }).join('') || '<p class="sub">' + t('family.nokids') + '</p>';
+    const add = (Engine.canAddProfile(S) ? '<button class="btn sm mt" data-act="wizard-start">+ ' + t('players.new') + '</button>' : '') + '<p class="sub small mt">' + t('family.kids.hint') + '</p>';
     return '<div class="page wide">' + head + '<div class="pgrid"><div class="col">' +
       '<h2 class="lbl">' + t('family.code.title') + '</h2><p class="famcode">' + esc(familyCode()) + '</p>' +
       '<p class="sub">' + t('family.code.hint') + '</p><div class="row gap mt"><button class="btn navy" data-act="family-copy">📋 ' + t('family.copy') + '</button>' +
       '<button class="btn" data-act="family-share">📨 ' + t('family.share') + '</button></div>' +
       '<p class="mt2 b" role="status">' + esc(familyStatus()) + '</p><button class="btn sm mt" data-act="family-sync">🔄 ' + t('family.sync') + '</button>' + how +
-      '</div><div class="col"><h2 class="lbl">' + t('family.kids') + '</h2><div class="plist">' + kids + '</div>' +
+      '</div><div class="col"><h2 class="lbl">' + t('family.kids') + '</h2><div class="plist">' + kids + '</div>' + add +
       '<div class="row gap mt2" style="flex-wrap:wrap"><button class="btn" data-act="family-leave">' + t('family.leave') + '</button>' +
       '<button class="btn rose" data-act="family-erase">' + t('family.erase') + '</button></div></div></div></div>';
   },
 };
+/* Until the family is online, a card in the panel says it exists ("Not now" hides it). */
+PANEL_CARDS.push({
+  order: 30,
+  render: () => (!Cloud.available() || S.cloud || S.familyHint === false ? '' :
+    '<div class="pcardp"><h2>☁️ ' + t('family.card.title') + '</h2><p>' + t('family.card.text') + '</p>' +
+    '<div class="row gap mt"><button class="btn teal" data-act="go-family">' + t('family.create') + '</button><button class="btn" data-act="family-hint-off">' + t('family.card.later') + '</button></div></div>'),
+});
+ACTIONS['family-hint-off'] = () => { S.familyHint = false; commit(); };
 if (Cloud.available()) PANEL_ROWS.push({ order: 75, icon: '☁️', label: () => t('family.title'), value: () => t(S.cloud ? 'family.on' : 'family.off'), act: 'go-family' });
 ACTIONS['go-family'] = () => { go('family'); if (S.cloud) syncNow(); };
 ACTIONS['family-create'] = async () => {

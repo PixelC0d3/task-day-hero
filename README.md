@@ -16,6 +16,8 @@ sem internet. Português do Brasil e inglês.
 ![Pets, mochila e troféus](docs/itch/img/02-collect.png)
 
 **Para os pais:** aprovam as tarefas, acompanham o Pote da Família e definem as recompensas.
+O relatório do painel mostra 7, 30 ou 90 dias: tarefas feitas e previstas por dia, o calendário
+da sequência, a conclusão por criança e por dia da semana e as tarefas mais feitas e mais esquecidas.
 
 ![Aprovar tarefas, Pote da Família e recompensas](docs/itch/img/03-parents.png)
 

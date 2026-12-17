@@ -125,3 +125,8 @@ function itemIcon(id, scale, cls) {
   return sprite(id, scale, cls);
 }
 const rarityChip = r => '<span class="rar r-' + r + '">' + t('rarity.' + r) + '</span>';
+
+/** Footer of the main screens: who made the app, its page on itch.io and the version. */
+function appFooter() {
+  return '<footer class="appfoot">' + t('footer.by', { name: esc(APP.author) }) + ' · <a href="' + APP.itch + '" target="_blank" rel="noopener">itch.io</a> · v' + esc(APP.build) + '</footer>';
+}

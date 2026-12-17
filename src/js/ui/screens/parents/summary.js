@@ -25,7 +25,7 @@ PANEL_CARDS.push({
       '<b>' + (start === thisWeek ? t('summary.this') : formatDate(start) + ' – ' + formatDate(Dates.add(start, 6))) + '</b>' +
       '<button class="ibtn sm" data-act="summary-week" data-w="' + next + '" aria-label="' + t('summary.next') + '"' + (next > thisWeek ? ' disabled' : '') + '>›</button></div>' +
       '<table class="sumtab"><thead><tr><th></th><th title="' + t('summary.done') + '">🔥</th><th title="' + t('summary.shield') + '">🛡️</th><th title="' + t('summary.rest') + '">😴</th><th title="' + t('summary.tasks') + '">✓</th><th title="' + t('common.stars') + '">⭐</th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table><p class="sub legend">🔥 ' + t('summary.done') + ' · 🛡️ ' + t('summary.shield') + ' · 😴 ' + t('summary.rest') + ' · ✓ ' + t('summary.tasks') + '</p></div>';
+      '<tbody>' + rows + '</tbody></table><p class="sub legend">🔥 ' + t('summary.done') + ' · 🛡️ ' + t('summary.shield') + ' · 😴 ' + t('summary.rest') + ' · ✓ ' + t('summary.tasks') + '</p><button class="btn sm navy mt" data-act="go-report">📈 ' + t('report.open') + '</button></div>';
   },
 });
 ACTIONS['summary-week'] = d => { ui.summaryWeek = d.w; render(); };

@@ -205,6 +205,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-PAI-03 | Configurações avançadas: multiplicador de estrelas (×0,5 a ×2) e lista de vales. | O multiplicador afeta só créditos futuros. | v0.2 | T22 |
 | RF-PAI-04 | Resumo da semana por perfil: dias feitos, escudos, folgas, nº de tarefas e estrelas. | Bate com o histórico. | v0.2 | T22 |
 | RF-PAI-05 | Sair da área dos pais volta para "Quem vai jogar?" e ela tranca sozinha após 2 min sem toque. | Depois de trancar, precisa do PIN de novo. | v0.1 | T22 |
+| RF-PAI-06 | Relatório com gráficos de 7, 30 ou 90 dias, de todos ou de uma criança: tarefas feitas, conclusão, dias com a meta, estrelas; tarefas por dia (por semana em 90 dias), calendário da sequência, conclusão por criança, por dia da semana e por tarefa. | Os números batem com o histórico; a conclusão conta só os dias encerrados; cada barra e cada dia mostram os números ao tocar, e o gráfico tem versão em tabela. | v1.3 | T22 |
 
 ### 3.10 Dados e backup (DAD)
 
