@@ -11,12 +11,16 @@ export function loadEngine() {
     removeItem: k => mem.delete(k),
     _mem: mem,
   };
-  const ctx = { console, localStorage, crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob, setTimeout, clearTimeout, navigator: { languages: ['pt-BR'] } };
+  const ctx = { console, localStorage, crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob, setTimeout, clearTimeout, navigator: { languages: ['pt-BR'] },
+    // for the online family (core/cloud.js): compression, and a fetch the tests replace
+    Blob, Response, CompressionStream, DecompressionStream, AbortController, fetch: () => Promise.reject(new Error('no network in tests')) };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const file of engineScripts()) vm.runInContext(read(file), ctx, { filename: file });
   const helpers = {
     localStorage,
+    /** Replaces a global inside the VM (e.g. fetch). */
+    setGlobal(name, value) { ctx[name] = value; },
     /** Sets the clock to a local date/time 'YYYY-MM-DDTHH:MM'. */
     at(s) {
       const [d, h = '10:00'] = s.split('T');

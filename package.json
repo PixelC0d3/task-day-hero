@@ -14,7 +14,10 @@
     "itch:push": "command -v butler >/dev/null || { echo 'butler não encontrado: instale (https://itch.io/docs/butler/installing.html) e rode butler login'; exit 1; } && npm run build && butler push dist pixelcodes/task-day-hero:html5 --userversion $(node -p \"require('./package.json').version\")",
     "sw": "node tools/sw.mjs",
     "icons": "python3 tools/icons.py",
-    "sprites": "python3 tools/sprites.py"
+    "sprites": "python3 tools/sprites.py",
+    "cloud:deploy": "cd cloud && npx wrangler deploy"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

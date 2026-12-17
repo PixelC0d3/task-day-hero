@@ -10,8 +10,8 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ 
 /* The saved state. */
 let S = null;
 /** Saves after every action (RF-DAD-01) and redraws. */
-function commit() { Store.save(S); render(); }
-function save() { Store.save(S); }
+function commit() { Store.save(S); render(); if (window.syncSoon) syncSoon(); }
+function save() { Store.save(S); if (window.syncSoon) syncSoon(); }
 
 /* Interface state (not saved). */
 const ui = { screen: 'boot', params: {}, modal: null, modalLocked: false, celebration: null, celeb: null, box: null, toastTimer: 0, profileId: null };
@@ -68,7 +68,7 @@ document.addEventListener('click', ev => {
 window.addEventListener('pagehide', () => { if (S) Store.save(S); });
 
 /** First screen: no data → welcome (T1); at least one profile → who is playing (T2). RF-PER-01 */
-function startScreen() { return S && S.profiles.length ? 'players' : 'welcome'; }
+function startScreen() { return S && (S.profiles.length || S.cloud) ? 'players' : 'welcome'; }
 function currentProfile() { return Engine.profile(S, ui.profileId); }
 
 SCREENS.boot = { render: () => '<div class="page mid ctr"><p class="sub">' + t('boot.loading') + '</p></div>' };

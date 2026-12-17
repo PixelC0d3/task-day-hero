@@ -20,7 +20,7 @@ Engine.feedPot = (S, P, value, source) => {
     pot.done = true;
     pot.doneAt = Dates.stamp();
     // every kid sees the party when their house opens
-    for (const Q of S.profiles) Engine.celebrate(Q, { type: 'pot', prize: pot.prize, round: pot.round });
+    for (const Q of S.profiles) { Engine.celebrate(Q, { type: 'pot', prize: pot.prize, round: pot.round }); Q.potRound = pot.round; }
   }
   return add;
 };

@@ -6,3 +6,4 @@ release/
 .DS_Store
 .playwright-mcp/
 __pycache__/
+.cloud-dev.json

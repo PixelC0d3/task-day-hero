@@ -170,6 +170,7 @@ Engine.tick = S => {
   S.lastSeenDate = today;
   const now = Clock.now();
   for (const P of S.profiles) {
+    if (!Engine.hosts(S, P)) continue; // a kid played on another device: that device closes their days
     // a day completed while the clock was behind gets its streak and box now
     for (let d = Dates.add(P.base.date, 1); d <= today; d = Dates.add(d, 1)) {
       if (P.days[d] !== 'done' && Engine.dayInfo(S, P, d).complete) Engine.completeDay(S, P, d);

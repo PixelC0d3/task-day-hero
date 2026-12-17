@@ -13,7 +13,7 @@ PANEL_CARDS.push({
       esc(P.name) + ' · ' + formatDate(v.earnedOn) + '</small></span><button class="btn sm teal" data-act="voucher-use" data-p="' + P.id + '" data-v="' + v.id + '">✓ ' + t('rewards.use') + '</button></li>').join('') + '</ul></div>';
   },
 });
-ACTIONS['voucher-use'] = d => { if (Engine.useVoucher(S, d.p, d.v)) { commit(); toast(t('rewards.used')); } };
+ACTIONS['voucher-use'] = d => { if (Sync.useVoucher(S, d.p, d.v)) { commit(); toast(t('rewards.used')); } };
 
 SCREENS.rewards = {
   parent: true,

@@ -1,0 +1,13 @@
+# Cloudflare Worker of the "família online". Steps in cloud/README.md.
+name = "task-day-hero-sync"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "task-day-hero"
+database_id = "COLE_AQUI_O_ID_DO_BANCO" # printed by: npx wrangler d1 create task-day-hero
+
+# erases families untouched for 400 days, once a day
+[triggers]
+crons = ["17 4 * * *"]

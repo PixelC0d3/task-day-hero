@@ -10,6 +10,7 @@ const Backup = {
     delete data.storageError;
     delete data.pinFails;
     delete data.pinLockUntil;
+    delete data.cloud; // the family code stays on the device: a backup restored elsewhere starts disconnected
     return JSON.stringify({ app: 'task-day-hero', format: 1, build: APP.build, exportedAt: Dates.stamp(), data });
   },
   toCode(S) {

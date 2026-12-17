@@ -68,15 +68,32 @@ Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um
 quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK. Em `localhost` o
 service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
 
-Os dados ficam só no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
-instalado não se misturam. Para levar para outro aparelho, use o backup no painel dos pais (arquivo ou código).
+Os dados ficam no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
+instalado não se misturam. Para levar para outro aparelho, use o backup no painel dos pais (arquivo ou código),
+ou ligue a [família online](#família-online-opcional).
+
+## Família online (opcional)
+
+Cada criança joga no próprio aparelho e os pais acompanham, aprovam e mudam as tarefas pelo celular deles:
+
+1. **Pais:** Área dos pais → **Família online** → *Criar família online*. O app mostra um código de 28 caracteres
+   e um botão para enviar o convite.
+2. **Aparelho da criança** (ou o celular do outro responsável): na tela inicial, *Entrar na família com um código*.
+   Depois, escolha quem joga ali, ou "ninguém: este aparelho é dos pais".
+3. As tarefas que a criança marca aparecem para os pais aprovarem. A aprovação chega no aparelho dela com a festa e
+   as estrelas. Tarefas, recompensas, regras e o pote valem para todos os aparelhos.
+
+Cada aparelho continua funcionando sem internet e sincroniza quando ela volta. Os dados vão **criptografados de
+ponta a ponta**: o servidor guarda só texto embaralhado, e a chave vem do código, que nunca chega a ele. O servidor
+é um Cloudflare Worker gratuito em [`cloud/`](cloud/README.md). Lá estão como funciona, a segurança e o passo a
+passo para publicar. Enquanto `APP.cloud` estiver vazio, a família online só aparece em `localhost` (`npm start`).
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
 | `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
-| `npm test` | testes do motor de regras e das funções do Pixel Studio (`tests/`, node:test) |
+| `npm test` | testes do motor de regras, da família online (vários aparelhos simulados) e do Pixel Studio (`tests/`, node:test) |
 | `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho, PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
@@ -86,6 +103,7 @@ instalado não se misturam. Para levar para outro aparelho, use o backup no pain
 | `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`) |
 | `npm run sprites` | regenera `src/styles/sprites.css` e as animações dos pets |
 | `npm run icons` | regenera os ícones do app a partir da Capi |
+| `npm run cloud:deploy` | publica o servidor da família online (Cloudflare Worker, [cloud/README.md](cloud/README.md)) |
 
 ## Publicar no itch.io
 
@@ -114,6 +132,7 @@ assets/
   sprites/              arte em pixel art, uma pasta por tipo (pets, itens, caixas…)
   icons/                ícones do app (gerados por tools/icons.py)
   fonts/
+cloud/                  servidor da família online (Cloudflare Worker + D1), opcional
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
   studio/               Pixel Studio: editor de pixel art e animações (só no desenvolvimento)
 tests/                  testes do motor e do Pixel Studio

@@ -26,10 +26,10 @@ ACTIONS['set-rest'] = () => {
   openModal('<h2 class="pf t-m">' + t('rest.title') + '</h2><p class="sub">' + t('rest.text') + '</p><p class="lbl mt">' + t('rest.family') + '</p>' + dayToggles(S.settings.restDays, 'rest-day') +
     (S.profiles.length ? '<p class="lbl mt">' + t('rest.players') + '</p>' + own : '') + '<button class="btn navy mt2" data-act="modal-close">' + t('common.ok') + '</button>');
 };
-ACTIONS['rest-own'] = d => { const P = Engine.profile(S, d.p); Engine.setProfileRestDays(S, P, P.restDays ? null : S.settings.restDays.slice()); save(); ACTIONS['set-rest'](); render(); };
+ACTIONS['rest-own'] = d => { const P = Engine.profile(S, d.p); Sync.setRestDays(S, P, P.restDays ? null : S.settings.restDays.slice()); save(); ACTIONS['set-rest'](); render(); };
 ACTIONS['rest-pday'] = d => {
   const P = Engine.profile(S, d.p), n = Number(d.v);
-  Engine.setProfileRestDays(S, P, P.restDays.includes(n) ? P.restDays.filter(x => x !== n) : P.restDays.concat(n));
+  Sync.setRestDays(S, P, P.restDays.includes(n) ? P.restDays.filter(x => x !== n) : P.restDays.concat(n));
   save(); ACTIONS['set-rest'](); render();
 };
 ACTIONS['rest-day'] = d => {
@@ -66,7 +66,7 @@ ACTIONS['prof-edit'] = d => {
   if (typeof profileExtraEditor === 'function') profileExtraEditor(P);
 };
 ACTIONS['prof-save'] = d => {
-  const v = Engine.renameProfile(S, d.p, $('#pf-name').value);
+  const v = Sync.rename(S, d.p, $('#pf-name').value);
   if (!v.ok) { $('#pf-err').textContent = t('wizard.name.' + v.code); return; }
   closeModal(); commit();
   toast(v.duplicate ? t('wizard.name.dup') : t('common.saved'));
@@ -85,7 +85,7 @@ ACTIONS['prof-del2'] = d => {
 ACTIONS['prof-del3'] = d => {
   const P = Engine.profile(S, d.p);
   if ($('#del-name').value.trim().toLocaleLowerCase() !== P.name.toLocaleLowerCase()) { $('#del-err').textContent = t('profiles.del.mismatch'); return; }
-  Engine.removeProfile(S, P.id);
+  Sync.removeProfile(S, P.id);
   if (ui.profileId === P.id) ui.profileId = null;
   closeModal(); commit();
   toast(t('profiles.deleted', { name: P.name }));
@@ -116,5 +116,5 @@ SCREENS['profile-look'] = {
 ACTIONS['look-gender'] = d => { ui.lookDraft.gender = d.g; ui.lookEdit.gender = d.g; render(); };
 ACTIONS['look-save'] = () => {
   const d = ui.lookDraft;
-  if (Engine.setLook(S, d.id, d)) { ui.lookDraft = null; ui.lookEdit = null; commit(); toast(t('common.saved')); go('profiles'); }
+  if (Sync.setLook(S, d.id, d)) { ui.lookDraft = null; ui.lookEdit = null; commit(); toast(t('common.saved')); go('profiles'); }
 };

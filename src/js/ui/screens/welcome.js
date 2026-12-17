@@ -7,6 +7,7 @@ SCREENS.welcome = {
     '<div class="mt2"><span class="bubble">' + t('welcome.hello') + '</span></div>' +
     '<div class="parade">' + sprite('caramelo', 4, 'hop') + sprite('capi', 6, 'hop') + sprite('mingau', 4, 'hop') + '</div>' +
     '<button class="btn teal" data-act="wizard-start" style="max-width:420px">' + t('welcome.start') + '</button>' +
+    (Cloud.available() ? '<button class="btn mt" data-act="family-join" style="max-width:420px">☁️ ' + t('welcome.join') + '</button>' : '') +
     '<p class="sub small mt">' + t('welcome.privacy') + '</p>' + languageSwitch() +
     '<div id="install-slot">' + installButton() + '</div>' +
   '</div>',

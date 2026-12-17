@@ -5,11 +5,14 @@
 //   GET  /__studio/sprites   every PNG in assets/sprites (and the JSON of the pet animation sheets)
 //   POST /__studio/save      writes a PNG in assets/sprites (and the JSON of a pet sheet)
 //   POST /__studio/rebuild   runs tools/sprites.py and tools/sw.mjs (CSS, pet animations, service worker)
+// And the online family's sync server (cloud/api.mjs) under /__cloud/v1/…, kept in .cloud-dev.json, also only for
+// this computer: the app on localhost uses it instead of the Cloudflare Worker.
 import { createServer } from 'node:http';
 import { readFile, stat, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { join, extname, normalize, dirname, relative } from 'node:path';
 import { ROOT } from './files.mjs';
+import { handle as cloudApi, memoryStore } from '../cloud/api.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
@@ -69,8 +72,19 @@ async function studio(req, res, path) {
   return send(res, 404, { error: 'rota desconhecida' });
 }
 
+const CLOUD_FILE = join(ROOT, '.cloud-dev.json');
+const cloudStore = memoryStore(await readFile(CLOUD_FILE, 'utf8').then(JSON.parse).catch(() => null), data => writeFile(CLOUD_FILE, JSON.stringify(data)).catch(() => {}));
+async function cloud(req, res) {
+  if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return send(res, 403, { error: 'só neste computador' });
+  const text = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS' ? undefined : await body(req);
+  const answer = await cloudApi(new Request('http://localhost' + req.url, { method: req.method, headers: req.headers, body: text }), cloudStore);
+  res.writeHead(answer.status, Object.fromEntries(answer.headers));
+  res.end(Buffer.from(await answer.arrayBuffer()));
+}
+
 createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path.startsWith('/__cloud/')) return cloud(req, res).catch(e => send(res, 500, { error: String(e.message || e) }));
   if (path.startsWith('/__studio/')) return studio(req, res, path).catch(e => send(res, 500, { error: String(e.message || e) }));
   if (path.endsWith('/')) path += 'index.html';
   const file = normalize(join(ROOT, path));

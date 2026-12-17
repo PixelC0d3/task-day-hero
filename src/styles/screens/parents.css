@@ -72,3 +72,4 @@
 .restp{border-top:1px solid #EEF2F5;padding:8px 0;display:flex;flex-direction:column;gap:6px}
 .restp .face{width:34px;height:34px}
 .tog.sm{width:auto;min-height:44px;padding:4px 10px;font-size:13.5px}
+.famcode{font-family:ui-monospace,"Cascadia Mono","DejaVu Sans Mono",Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.04em;word-break:break-all;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:6px 0 10px;user-select:all}

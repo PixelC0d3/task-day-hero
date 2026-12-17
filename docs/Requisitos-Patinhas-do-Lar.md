@@ -282,8 +282,8 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | ID | Categoria | Requisito |
 |---|---|---|
 | RNF-01 | Entrega | Um único `index.html` com CSS e JS inline, sem build e sem dependências externas (nenhum CDN, fonte externa ou biblioteca). |
-| RNF-02 | Rede | Zero requisições de rede depois de carregado. Funciona offline. Exceção: na versão do itch.io, o app abre escondida a página de embed do próprio itch para saber se há versão nova (nenhum dado sai do aparelho; sem internet, fica na versão atual). |
-| RNF-03 | Privacidade | Dados apenas no `localStorage` do aparelho. Sem analytics, sem cookies, sem coleta. O único dado pessoal é o nome da criança. |
+| RNF-02 | Rede | Zero requisições de rede depois de carregado. Funciona offline. Exceção: na versão do itch.io, o app abre escondida a página de embed do próprio itch para saber se há versão nova (nenhum dado sai do aparelho; sem internet, fica na versão atual). Exceção 2: a **família online**, opcional e ligada pelos pais, sincroniza com o servidor do projeto (`cloud/`, Cloudflare Worker); sem internet, cada aparelho segue funcionando e envia depois. |
+| RNF-03 | Privacidade | Dados no `localStorage` do aparelho. Sem analytics, sem cookies, sem coleta. O único dado pessoal é o nome (apelido) da criança. Na família online, os documentos saem criptografados (AES-GCM) com uma chave que vem do código da família e nunca chega ao servidor; os pais podem apagar a família do servidor, e famílias sem uso por 400 dias são apagadas sozinhas (LGPD, art. 14: são os pais que ligam). |
 | RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
 | RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |
 | RNF-06 | Toque | Alvos de toque com no mínimo 48 px. Botões principais com no mínimo 56 px de altura. |

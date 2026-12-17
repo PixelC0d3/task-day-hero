@@ -1,6 +1,7 @@
 'use strict';
 /* Saved state, normalization, migrations and localStorage (RF-DAD-01, RF-DAD-06, RNF-03, RNF-10).
- * Everything lives only in this device's localStorage under one key (RNF-03). */
+ * Everything lives in this device's localStorage under one key (RNF-03); the optional online family (core/sync.js)
+ * copies it, encrypted, to the family's other devices. */
 
 function defaultSettings() {
   return { dayGoal: 'all', dayGoalPrev: 'all', dayGoalFrom: null, restDays: [0], starMultiplier: 1, sound: true, music: false, lang: null };
@@ -12,6 +13,7 @@ function newState() {
     profiles: [], tasks: [], log: [], credits: [],
     pot: { active: false, goal: 500, prize: '', progress: 0, round: 0, done: false, doneAt: null, by: {}, last: null },
     pinFails: 0, pinLockUntil: 0, clockWarning: null, storageError: false,
+    cloud: null, // online family (Sync): code, versions, which kids play on other devices
   };
 }
 function profileDefaults() {
@@ -21,6 +23,7 @@ function profileDefaults() {
     equipped: { head: null, pet: null, background: null }, inventory: {}, collected: {}, vouchers: [], pendingBoxes: [], celebrations: [],
     lastPetCareDate: null, petCare: {}, lastApprovedDate: null,
     stats: { tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, achievements: {}, restDays: null, tutorialDone: false, createdAt: Dates.stamp(),
+    potRound: null, // the family pot round whose party this kid already had
   };
 }
 
@@ -76,6 +79,7 @@ function normalizeState(s) {
   out.credits = Array.isArray(s.credits) ? s.credits : [];
   out.pot = Object.assign(newState().pot, s.pot || {});
   if (!out.pot.by || typeof out.pot.by !== 'object') out.pot.by = {};
+  out.cloud = s.cloud && typeof s.cloud === 'object' && s.cloud.family ? s.cloud : null;
   out.version = APP.version;
   return out;
 }

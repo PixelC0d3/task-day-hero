@@ -40,17 +40,18 @@ ACTIONS['apr-ok'] = d => {
   if (!e) return render();
   const P = Engine.profile(S, e.profile);
   const before = P.celebrations.map(c => c.id);
-  Engine.approve(S, e);
+  const r = Sync.approve(S, e); // a kid who plays on another device gets it there (online family)
   commit();
-  afterApproval(P, before, e.stars);
+  if (r && r.remote) toast(t('family.sent', { name: P.name })); else afterApproval(P, before, e.stars);
 };
 ACTIONS['apr-all'] = d => {
   const ps = d.p ? [Engine.profile(S, d.p)] : S.profiles.slice();
   const before = new Map(ps.map(P => [P.id, P.celebrations.map(c => c.id)]));
   let last = null;
-  for (const P of ps) { const r = Engine.approveAll(S, P.id); if (r.count) last = [P, r.stars]; }
+  for (const P of ps) { const r = Sync.approveAll(S, P.id); if (r.count) last = [P, r.stars, r.remote]; }
   commit();
-  if (last) afterApproval(last[0], before.get(last[0].id), last[1]);
+  if (last && last[2]) toast(t('family.sent', { name: last[0].name }));
+  else if (last) afterApproval(last[0], before.get(last[0].id), last[1]);
 };
 /* RF-TAR-07: "try again" with an optional message the kid sees on the task until marking it again. */
 const RETRY_CHIPS = ['retry.chip.1', 'retry.chip.2', 'retry.chip.3', 'retry.chip.4'];
@@ -69,7 +70,7 @@ ACTIONS['retry-send'] = d => {
   const e = findEntry(d.k);
   const note = $('#retry-note').value;
   closeModal();
-  if (e && Engine.retry(S, e, note)) { commit(); toast(t('approve.retried')); }
+  if (e && Sync.retry(S, e, note)) { commit(); toast(t('approve.retried')); }
 };
 ACTIONS['go-approve'] = () => go('approve');
 /* The lock opens straight on the queue when there is something to approve. */

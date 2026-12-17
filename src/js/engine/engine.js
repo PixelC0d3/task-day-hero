@@ -6,6 +6,8 @@ const Engine = {};
 
 /* ---------- profiles (RF-PER-02, RF-PER-03, RN-21) ---------- */
 Engine.profile = (S, id) => S.profiles.find(p => p.id === id) || null;
+/** Online family: only the device that hosts a kid runs the game for them (see Sync); without it, every profile is here. */
+Engine.hosts = (S, P) => !S.cloud || !S.cloud.mirrors.includes(P.id);
 Engine.canAddProfile = S => S.profiles.length < RULES.maxProfiles;
 
 /** RF-PER-03: 1 to 12 characters, letters (accents allowed) and spaces. A repeated name is allowed with a warning. */

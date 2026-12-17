@@ -8,6 +8,7 @@ const APP = {
   version: 1,                // data schema version, used by migrations (RF-DAD-06)
   build: '1.1.0',
   home: 'https://pixelc0d3.github.io/task-day-hero/', // where the app installs from (GitHub Pages); the itch.io copy sends people here
+  cloud: '', // the online family's sync server (cloud/README.md); empty = off. On localhost the dev server answers.
   languages: ['pt-BR', 'en'],
 };
 

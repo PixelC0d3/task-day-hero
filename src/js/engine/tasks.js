@@ -70,10 +70,11 @@ Engine.taskStars = (S, base) => Math.ceil(base * (S.settings.starMultiplier || 1
 /** Entries waiting for the parents (approval queue and the lock badge, RF-APR-05). */
 Engine.pending = S => S.log.filter(e => e.status === 'done');
 
-Engine.approve = (S, e) => {
+/** `at` (a stamp): when the parents approved, if it was on another device (online family) and arrives later. */
+Engine.approve = (S, e, at) => {
   const P = Engine.profile(S, e.profile);
   if (!P || e.status !== 'done') return null;
-  const now = Clock.now();
+  const now = at ? Dates.fromStamp(at) : Clock.now();
   e.status = 'approved';
   e.approvedAt = Dates.stamp(now);
   e.onTime = now < Dates.approvalDeadline(e.date);
