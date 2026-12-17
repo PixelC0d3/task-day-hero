@@ -85,8 +85,9 @@ Cada criança joga no próprio aparelho e os pais acompanham, aprovam e mudam as
 
 Cada aparelho continua funcionando sem internet e sincroniza quando ela volta. Os dados vão **criptografados de
 ponta a ponta**: o servidor guarda só texto embaralhado, e a chave vem do código, que nunca chega a ele. O servidor
-é um Cloudflare Worker gratuito em [`cloud/`](cloud/README.md). Lá estão como funciona, a segurança e o passo a
-passo para publicar. Enquanto `APP.cloud` estiver vazio, a família online só aparece em `localhost` (`npm start`).
+é um Cloudflare Worker gratuito em [`cloud/`](cloud/README.md), publicado em
+<https://task-day-hero-sync.welington-rmonteiro.workers.dev> (`APP.cloud`). Em `cloud/README.md` estão como funciona,
+a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um servidor local, sem tocar nos dados reais.
 
 ## Comandos
 

@@ -6,7 +6,7 @@ compatibility_date = "2026-06-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "task-day-hero"
-database_id = "COLE_AQUI_O_ID_DO_BANCO" # printed by: npx wrangler d1 create task-day-hero
+database_id = "224ad755-139f-480f-8b06-f17473eae77f"
 
 # erases families untouched for 400 days, once a day
 [triggers]
