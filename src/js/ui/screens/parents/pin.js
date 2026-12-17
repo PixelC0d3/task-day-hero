@@ -32,16 +32,18 @@ SCREENS.pin = {
   render() {
     if (!ui.pinPrompt) return '';
     const lock = Engine.pinLockSeconds(S);
-    return '<div class="page ctr"><div class="topbar" style="width:100%"><button class="ibtn" data-act="pin-back" aria-label="' + t('common.back') + '">‹</button>' +
+    const home = ui.pinPrompt.home;
+    return '<div class="page ctr"><div class="topbar" style="width:100%">' + (home ? '<span style="width:48px"></span>' : '<button class="ibtn" data-act="pin-back" aria-label="' + t('common.back') + '">‹</button>') +
       '<h1 class="pf t-l">' + t(ui.pinPrompt.title || 'pin.title') + '</h1><span style="width:48px"></span></div>' +
       '<p class="b">' + t('pin.enter') + '</p>' +
       '<p class="err" id="pin-msg" aria-live="polite">' + (lock ? t('pin.locked', { s: lock }) : ui.pinPrompt.msg) + '</p>' +
       keypad(ui.pad.buffer, { shake: ui.pad.shake, locked: !!lock }) +
-      (S.securityAnswerHash ? '<button class="btn ghost mt" data-act="pin-forgot">' + t('pin.forgot') + '</button>' : '') + '</div>';
+      (S.securityAnswerHash ? '<button class="btn ghost mt" data-act="pin-forgot">' + t('pin.forgot') + '</button>' : '') +
+      (home ? '<button class="btn ghost" data-act="view-kids">👧 ' + t('device.viewKids') + '</button>' : '') + '</div>';
   },
 };
 /* Countdown while locked out. */
-setInterval(() => { if (ui.screen === 'pin' && ui.pinPrompt && S && (Engine.pinLockSeconds(S) || S.pinLockUntil)) { if (!Engine.pinLockSeconds(S)) S.pinLockUntil = 0; render(); } }, 1000);
+setInterval(() => { if ((ui.screen === 'pin' || ui.screen === 'parents-lock') && ui.pinPrompt && S && (Engine.pinLockSeconds(S) || S.pinLockUntil)) { if (!Engine.pinLockSeconds(S)) S.pinLockUntil = 0; render(); } }, 1000);
 
 /* "Forgot?": the security answer allows creating a new PIN. */
 ACTIONS['pin-forgot'] = () => { ui.forgot = { step: 'answer', msg: '' }; ui.pad = null; go('pin-forgot'); };
@@ -95,4 +97,4 @@ function lockParents(silent) {
   }
 }
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (ui.parentSession) ui.parentSession.lastTouch = Date.now(); }, true));
-setInterval(() => { if (ui.parentSession && Date.now() - ui.parentSession.lastTouch > RULES.parentIdleMs) lockParents(); }, 5000);
+setInterval(() => { if (ui.parentSession && !ui.parentSession.keep && Date.now() - ui.parentSession.lastTouch > RULES.parentIdleMs) lockParents(); }, 5000);

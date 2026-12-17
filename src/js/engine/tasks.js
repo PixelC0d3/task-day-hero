@@ -22,6 +22,32 @@ Engine.importPack = function (S, packId, profileIds) {
   return made;
 };
 
+/* ---------- task templates (RF-TAR-02) ---------- */
+const TEMPLATE = Object.fromEntries(TASK_TEMPLATES.map(x => [x.id, x]));
+/** The task made from a template, if the family already has it (same title). */
+Engine.templateTask = (S, id) => { const x = TEMPLATE[id]; return x ? S.tasks.find(tk => tk.title === t('tpl.' + id)) || null : null; };
+/** True when every given profile already has the template. */
+Engine.templateAdded = (S, id, profileIds) => { const tk = Engine.templateTask(S, id); return !!tk && profileIds.every(p => tk.profiles.includes(p)); };
+/** Adds the ticked templates for the profiles. A template the family already has gets the missing profiles instead
+ * of a copy. Throws { pid, day } when a profile would go over 20 tasks on a weekday (RN-21). Returns how many were added. */
+Engine.addTemplates = (S, ids, profileIds) => {
+  const plan = ids.map(id => TEMPLATE[id]).filter(Boolean).map(x => {
+    const tk = Engine.templateTask(S, x.id);
+    return { x, tk, pids: profileIds.filter(p => Engine.profile(S, p) && !(tk && tk.profiles.includes(p))) };
+  }).filter(p => p.pids.length);
+  for (const pid of profileIds) for (let day = 0; day < 7; day++) {
+    const now = S.tasks.filter(tk => tk.profiles.includes(pid) && tk.days.includes(day)).length;
+    const extra = plan.filter(p => p.pids.includes(pid) && (p.tk ? p.tk.days : p.x.days).includes(day)).length;
+    if (extra && now + extra > RULES.maxTasksPerDay) { const e = new Error('limit'); e.limit = { pid, day }; throw e; }
+  }
+  let order = S.tasks.reduce((m, tk) => Math.max(m, tk.order), -1);
+  for (const p of plan) {
+    if (p.tk) p.tk.profiles.push(...p.pids);
+    else S.tasks.push({ id: makeId('t'), title: t('tpl.' + p.x.id), icon: p.x.icon, stars: p.x.stars, days: p.x.days.slice(), profiles: p.pids.slice(), required: true, trusted: false, order: ++order });
+  }
+  return plan.length;
+};
+
 /* ---------- today's tasks and the day goal (RF-TAR-03, RF-TAR-06, RN-04, RN-05) ---------- */
 Engine.restDays = (S, P) => (P && Array.isArray(P.restDays) ? P.restDays : S.settings.restDays);
 Engine.isRestDay = (S, P, date) => Engine.restDays(S, P).includes(Dates.weekday(date));

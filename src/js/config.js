@@ -6,7 +6,7 @@ const APP = {
   storageKey: 'patinhas_v1', // localStorage key (requirements, section 6)
   devKey: 'patinhas_v1_dev', // test-mode clock (RF-DEV-02)
   version: 1,                // data schema version, used by migrations (RF-DAD-06)
-  build: '1.3.1',
+  build: '1.4.0',
   author: 'Pixel Codes',
   itch: 'https://pixelcodes.itch.io/task-day-hero', // the game's page (footer)
   home: 'https://pixelc0d3.github.io/task-day-hero/', // where the app installs from (GitHub Pages); the itch.io copy sends people here

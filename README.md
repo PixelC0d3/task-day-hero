@@ -77,14 +77,30 @@ Os dados ficam no aparelho (localStorage), separados por endereço: o progresso 
 instalado não se misturam. Para levar para outro aparelho, use o backup no painel dos pais (arquivo ou código),
 ou ligue a [família online](#família-online-opcional).
 
+## Pais e crianças: um aparelho ou vários
+
+O primeiro acesso pergunta quem usa o aparelho. **Sou pai ou mãe** cria a família nesta ordem: o PIN dos pais e a
+pergunta de segurança, as crianças, as tarefas (60 modelos por idade, de 3 a 13+ anos, marcados numa lista) e onde
+as crianças jogam. **Sou criança** entra na família com
+o código que aparece no celular dos pais. O fluxo completo, com as telas e as setas, está em
+[docs/design](docs/design/README.md).
+
+Cada aparelho abre direto na visão certa (Painel dos pais → **📱 Este aparelho** muda isso):
+
+| Modo | Abre em | Trocar de visão |
+|---|---|---|
+| Pais e crianças (um aparelho para todos) | "Quem vai jogar?" | **🔒 Pais** + PIN abre o painel; **👧 Crianças** volta para a criança que estava aberta |
+| Só dos pais | o PIN e o painel dos pais (o PIN pode ser desligado no celular dos pais) | **🔒 Trancar**; "Ver as crianças" na tela do PIN |
+| Da criança | a casa da criança (quando só uma joga ali) | **🔒 Pais** + PIN, como no aparelho de todos |
+
 ## Família online (opcional)
 
 Cada criança joga no próprio aparelho e os pais acompanham, aprovam e mudam as tarefas pelo celular deles:
 
-1. **Pais:** Área dos pais → **Família online** → *Criar família online*. O app mostra um código de 28 caracteres
-   e um botão para enviar o convite.
-2. **Aparelho da criança** (ou o celular do outro responsável): na tela inicial, *Entrar na família com um código*.
-   Depois, escolha quem joga ali, ou "ninguém: este aparelho é dos pais".
+1. **Pais:** na criação da família, escolha *Cada criança no próprio aparelho*; ou, depois, Área dos pais →
+   **Família online** → *Criar família online*. O app mostra um código de 28 caracteres e um botão para enviar o convite.
+2. **Aparelho da criança:** na tela inicial, *Sou criança* e o código. Depois, escolha quem joga ali. No celular do
+   outro responsável: *Sou pai ou mãe* → *Entrar na família que já existe*.
 3. As tarefas que a criança marca aparecem para os pais aprovarem. A aprovação chega no aparelho dela com a festa e
    as estrelas. Tarefas, recompensas, regras e o pote valem para todos os aparelhos.
 

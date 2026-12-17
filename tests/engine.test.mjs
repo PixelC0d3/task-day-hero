@@ -422,7 +422,7 @@ test('UC-07 / RF-DAD-02/03: backup file and code reimport without differences; i
   assert.equal(T.Backup.parse(JSON.stringify({ version: 99, profiles: [], tasks: [] })).error, 'newer');
 });
 
-test('RF-TAR-07: the "try again" message stays until the kid marks it again', () => {
+test('RF-TAR-02: the "try again" message stays until the kid marks it again', () => {
   const T = loadEngine();
   const { S, P } = setup(T, '2026-12-16T17:00', 0, { tasks: 1 });
   const e = T.Engine.markDone(S, P, S.tasks[0].id);
@@ -674,4 +674,26 @@ test('RF-PAI-06: the report counts done and planned tasks, days, weekdays and ta
   const R2 = T.Engine.report(S, [P.id], '2026-12-14', '2026-12-17');
   assert.deepEqual(plain(R2.tasks.find(r => r.id === gone)), { id: gone, title: tue[3].title, icon: tue[3].icon, done: 1, planned: 2, rate: 0.5 });
   assert.equal(R2.totals.closedPlanned, 11);
+});
+
+test('RF-TAR-02: templates add ticked tasks, never twice, and respect 20 tasks a day', () => {
+  const T = loadEngine();
+  T.at('2026-12-14T10:00');
+  const { S, P } = withProfile(T);
+  const Q = T.Engine.createProfile(S, { name: 'Leo', gender: 'M', avatar: 'boy_1', pet: 'capi' });
+  assert.equal(T.Engine.addTemplates(S, ['a6.bed', 'a6.homework'], [P.id]), 2);
+  const hw = S.tasks.find(tk => tk.title === T.t('tpl.a6.homework'));
+  assert.deepEqual(plain(hw.days), [1, 2, 3, 4, 5], 'school tasks are Monday to Friday');
+  assert.equal(T.Engine.templateAdded(S, 'a6.bed', [P.id]), true);
+  assert.equal(T.Engine.templateAdded(S, 'a6.bed', [P.id, Q.id]), false);
+  // the same template for both: Leo joins the existing task, no copy
+  assert.equal(T.Engine.addTemplates(S, ['a6.bed', 'a6.read'], [P.id, Q.id]), 2);
+  assert.equal(S.tasks.filter(tk => tk.title === T.t('tpl.a6.bed')).length, 1);
+  assert.deepEqual(plain(S.tasks.find(tk => tk.title === T.t('tpl.a6.bed')).profiles), [P.id, Q.id]);
+  assert.equal(T.Engine.addTemplates(S, ['a6.bed'], [P.id, Q.id]), 0, 'nothing left to add');
+  // RN-21: 20 a day at most
+  const many = T.TASK_TEMPLATES.filter(x => x.days.includes(3)).map(x => x.id);
+  const before = S.tasks.length;
+  assert.throws(() => T.Engine.addTemplates(S, many, [P.id]), e => e.limit && e.limit.pid === P.id);
+  assert.equal(S.tasks.length, before, 'nothing added when it would go over');
 });

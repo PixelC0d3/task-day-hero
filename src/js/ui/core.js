@@ -68,7 +68,7 @@ document.addEventListener('click', ev => {
 window.addEventListener('pagehide', () => { if (S) Store.save(S); });
 
 /** First screen: no data → welcome (T1); at least one profile → who is playing (T2). RF-PER-01 */
-function startScreen() { return S && (S.profiles.length || S.cloud) ? 'players' : 'welcome'; }
+function startScreen() { return S && (S.profiles.length || S.cloud) ? deviceStart() : 'welcome'; }
 function currentProfile() { return Engine.profile(S, ui.profileId); }
 
 SCREENS.boot = { render: () => '<div class="page mid ctr"><p class="sub">' + t('boot.loading') + '</p></div>' };

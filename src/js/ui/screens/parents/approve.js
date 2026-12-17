@@ -53,7 +53,7 @@ ACTIONS['apr-all'] = d => {
   if (last && last[2]) toast(t('family.sent', { name: last[0].name }));
   else if (last) afterApproval(last[0], before.get(last[0].id), last[1]);
 };
-/* RF-TAR-07: "try again" with an optional message the kid sees on the task until marking it again. */
+/* RF-TAR-02: "try again" with an optional message the kid sees on the task until marking it again. */
 const RETRY_CHIPS = ['retry.chip.1', 'retry.chip.2', 'retry.chip.3', 'retry.chip.4'];
 ACTIONS['apr-retry'] = d => {
   const e = findEntry(d.k);
@@ -75,6 +75,7 @@ ACTIONS['retry-send'] = d => {
 ACTIONS['go-approve'] = () => go('approve');
 /* The lock opens straight on the queue when there is something to approve. */
 ACTIONS.parents = () => {
+  rememberKid();
   const next = () => go(Engine.pending(S).length ? 'approve' : 'panel');
   parentsUnlocked() ? next() : askPin(next);
 };

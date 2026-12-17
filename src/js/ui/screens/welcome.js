@@ -1,16 +1,15 @@
 'use strict';
-/* T1 · Welcome (RF-PER-01). Shown when there is no saved data. */
+/* T1 · Welcome (RF-PER-01). Shown when there is no saved data: parents create the family, kids join it (RF-PER-08). */
 
 SCREENS.welcome = {
   render: () => '<div class="page mid ctr">' +
     '<h1 class="pf logo">' + esc(APP.name) + '<small>' + t('app.tagline') + '</small></h1>' +
-    '<div class="mt2"><span class="bubble">' + t('welcome.hello') + '</span></div>' +
+    '<div class="mt2"><span class="bubble">' + t('welcome.who') + '</span></div>' +
     '<div class="parade">' + sprite('caramelo', 4, 'hop') + sprite('capi', 6, 'hop') + sprite('mingau', 4, 'hop') + '</div>' +
-    '<button class="btn teal" data-act="wizard-start" style="max-width:420px">' + t('welcome.start') + '</button>' +
-    '<p class="sub small hint">' + t('welcome.start.hint') + '</p>' +
-    (Cloud.available() ? '<button class="btn mt" data-act="family-join" style="max-width:420px">☁️ ' + t('welcome.join') + '</button>' +
-      '<p class="sub small hint">' + t('welcome.join.hint') + '</p>' : '') +
-    '<p class="sub small mt">' + t('welcome.privacy') + '</p>' + languageSwitch() +
+    '<div class="choices">' +
+    '<button class="choice" data-act="start-parent"><b>👨‍👩‍👧 ' + t('welcome.parent') + '</b><span>' + t('welcome.parent.text') + '</span></button>' +
+    (Cloud.available() ? '<button class="choice" data-act="family-join-kid"><b>🧒 ' + t('welcome.kid') + '</b><span>' + t('welcome.kid.text') + '</span></button>' : '') +
+    '</div><p class="sub small mt">' + t('welcome.privacy') + '</p>' + languageSwitch() +
     '<div id="install-slot">' + installButton() + '</div>' + appFooter() +
   '</div>',
 };

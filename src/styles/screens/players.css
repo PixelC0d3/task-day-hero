@@ -9,3 +9,4 @@
 .pcard.away{min-height:72px;box-shadow:none;opacity:.85}
 .pcard.away .nm{font-size:18px}
 .pedit{display:flex;justify-content:center;margin-top:12px}
+@media (max-width:520px){.scr-players .topbar{flex-wrap:wrap;justify-content:flex-end}.scr-players .topbar>.grow{order:1;flex-basis:100%}}

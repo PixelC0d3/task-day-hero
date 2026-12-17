@@ -144,12 +144,35 @@ const TASK_PACKS = {
   tweens: [['🛏️', 'pack.tweens.1', 10], ['🧽', 'pack.tweens.2', 20], ['🧹', 'pack.tweens.3', 10], ['👚', 'pack.tweens.4', 10], ['🗑️', 'pack.tweens.5', 5], ['📚', 'pack.tweens.6', 10], ['🚿', 'pack.tweens.7', 5]],
 };
 const PACK_DAYS = [1, 2, 3, 4, 5, 6];
+/* Task templates (RF-TAR-02): a catalog by age, simplest first, that parents tick to add.
+ * [id, age, group, emoji, stars, days]; the title is t('tpl.' + id); days default to Monday–Saturday. */
+const TEMPLATE_AGES = ['3-5', '6-8', '9-12', '13+'];
+const TEMPLATE_GROUPS = [['self', '🧼'], ['home', '🏠'], ['school', '📚']];
+const SCHOOL_DAYS = [1, 2, 3, 4, 5], SCHOOL_NIGHTS = [0, 1, 2, 3, 4], SATURDAY = [6];
+const TASK_TEMPLATES = [
+  ['a3.teeth', '3-5', 'self', '🪥', 5], ['a3.hands', '3-5', 'self', '🧼', 5], ['a3.dress', '3-5', 'self', '👕', 5], ['a3.shoes', '3-5', 'self', '👟', 5], ['a3.pajamas', '3-5', 'self', '🌙', 5],
+  ['a3.toys', '3-5', 'home', '🧸', 5], ['a3.laundry', '3-5', 'home', '🧦', 5], ['a3.napkins', '3-5', 'home', '🍽️', 5], ['a3.plant', '3-5', 'home', '💧', 5], ['a3.pet', '3-5', 'home', '🐶', 5], ['a3.books', '3-5', 'home', '📖', 5],
+  ['a3.story', '3-5', 'school', '📖', 5], ['a3.draw', '3-5', 'school', '🎨', 5], ['a3.backpack', '3-5', 'school', '🎒', 5, SCHOOL_DAYS],
+  ['a6.teeth', '6-8', 'self', '🪥', 5], ['a6.bath', '6-8', 'self', '🚿', 5], ['a6.bed', '6-8', 'self', '🛏️', 5], ['a6.clothes', '6-8', 'self', '👚', 5],
+  ['a6.room', '6-8', 'home', '🧸', 10], ['a6.table', '6-8', 'home', '🍽️', 10], ['a6.plate', '6-8', 'home', '🥛', 5], ['a6.sort', '6-8', 'home', '🧺', 10], ['a6.socks', '6-8', 'home', '🧦', 5],
+  ['a6.plants', '6-8', 'home', '🪴', 5], ['a6.pet', '6-8', 'home', '🐱', 10],
+  ['a6.homework', '6-8', 'school', '📚', 10, SCHOOL_DAYS], ['a6.read', '6-8', 'school', '📖', 10], ['a6.backpack', '6-8', 'school', '🎒', 5, SCHOOL_NIGHTS], ['a6.notes', '6-8', 'school', '✏️', 5, SCHOOL_DAYS],
+  ['a9.room', '9-12', 'self', '🛏️', 10], ['a9.bathroom', '9-12', 'self', '🚿', 5], ['a9.fold', '9-12', 'self', '👚', 10],
+  ['a9.dishes', '9-12', 'home', '🧽', 20], ['a9.sweep', '9-12', 'home', '🧹', 10], ['a9.trash', '9-12', 'home', '🗑️', 10], ['a9.line', '9-12', 'home', '🧺', 10], ['a9.snack', '9-12', 'home', '🥪', 10],
+  ['a9.walk', '9-12', 'home', '🐾', 15], ['a9.dust', '9-12', 'home', '🪣', 10, SATURDAY], ['a9.sheets', '9-12', 'home', '🛏️', 15, SATURDAY],
+  ['a9.homework', '9-12', 'school', '📚', 10, SCHOOL_DAYS], ['a9.study', '9-12', 'school', '✏️', 15, SCHOOL_DAYS], ['a9.read', '9-12', 'school', '📖', 10], ['a9.backpack', '9-12', 'school', '🎒', 5, SCHOOL_NIGHTS],
+  ['a9.practice', '9-12', 'school', '🎹', 10],
+  ['a13.room', '13+', 'self', '🛏️', 10], ['a13.wake', '13+', 'self', '☀️', 10, SCHOOL_DAYS], ['a13.wash', '13+', 'self', '🧺', 20, SATURDAY],
+  ['a13.cook', '13+', 'home', '🍳', 20], ['a13.dishes', '13+', 'home', '🧽', 20], ['a13.trash', '13+', 'home', '🗑️', 10], ['a13.sibling', '13+', 'home', '🧩', 15],
+  ['a13.bathroom', '13+', 'home', '🛁', 20, SATURDAY], ['a13.mop', '13+', 'home', '🪣', 15, SATURDAY], ['a13.windows', '13+', 'home', '🪟', 15, SATURDAY], ['a13.shopping', '13+', 'home', '🥕', 15, SATURDAY],
+  ['a13.homework', '13+', 'school', '📚', 15, SCHOOL_DAYS], ['a13.study', '13+', 'school', '✏️', 20, SCHOOL_DAYS], ['a13.read', '13+', 'school', '📖', 10], ['a13.plan', '13+', 'school', '📅', 10, [1]],
+].map(([id, age, group, icon, stars, days]) => ({ id, age, group, icon, stars, days: (days || PACK_DAYS).slice() }));
 const DIFFICULTY = { easy: 5, medium: 10, challenge: 20 };
 
 /* Praise lines drawn at approval (8.5). */
 const PRAISES = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5', 'praise.6', 'praise.7', 'praise.8'];
 
-const TASK_ICONS = ['🛏️', '🧸', '🪥', '👕', '👚', '🍽️', '🪴', '🎒', '🧽', '🧹', '🗑️', '📚', '🚿', '🐶', '🐱', '🧺', '🥗', '🍎', '🥛', '🧦', '👟', '🧼', '🪣', '🌱', '✏️', '🎹', '⚽', '🚲', '📖', '🧩', '🛁', '💧', '🌙', '☀️', '🦷', '🍳', '🥕', '🧃', '🪟', '🚪'];
+const TASK_ICONS = ['🛏️', '🧸', '🪥', '👕', '👚', '🍽️', '🪴', '🎒', '🧽', '🧹', '🗑️', '📚', '🚿', '🐶', '🐱', '🧺', '🥗', '🍎', '🥛', '🧦', '👟', '🧼', '🪣', '🌱', '✏️', '🎹', '⚽', '🚲', '📖', '🧩', '🛁', '💧', '🌙', '☀️', '🦷', '🍳', '🥕', '🧃', '🪟', '🚪', '🎨', '🥪', '🐾', '📅'];
 
 const SECURITY_QUESTIONS = ['security.q1', 'security.q2', 'security.q3', 'security.q4'];
 

@@ -10,7 +10,7 @@ ACTIONS['wizard-start'] = () => {
   ui.wizard = { step: 1, name: '', gender: null, avatar: null, pet: null };
   go('wizard');
 };
-ACTIONS['wizard-back'] = () => { const w = ui.wizard; if (w.step > 1) { w.step--; go('wizard'); } else go(startScreen()); };
+ACTIONS['wizard-back'] = () => { const w = ui.wizard; if (w.step > 1) { w.step--; go('wizard'); } else if (ui.setup && ui.setup.onboarding) { ui.wizard = null; go('setup'); } else go(startScreen()); };
 /* "Next" stays disabled until the step has a choice; going back keeps the choices. */
 ACTIONS['wizard-next'] = () => { const w = ui.wizard; if (!wizardStepValid(w)) return; w.step++; go('wizard'); };
 ACTIONS['wizard-gender'] = d => {
@@ -108,6 +108,7 @@ SCREENS.wizard = {
 };
 /** After creating: without a PIN go to the parents' setup (RF-PER-04); otherwise open the house. */
 function afterProfileCreated(P) {
+  if (ui.setup && ui.setup.onboarding) return go('setup'); // a new family: back to the kids list
   if (!S.pinHash) { ui.setup = { profileId: P.id, step: 'intro' }; go('setup'); }
   else openProfile(P.id);
 }

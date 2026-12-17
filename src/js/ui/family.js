@@ -65,7 +65,7 @@ SCREENS['family-join'] = {
     '<p class="sub small mt2">' + t('family.how.1') + '</p></div>',
   after: () => { const el = $('#join-code'); if (el && !ui.joinCode) el.focus(); },
 };
-ACTIONS['family-join'] = () => { ui.joinError = ''; go('family-join'); };
+ACTIONS['family-join'] = () => { ui.joinRole = 'kid'; ui.joinError = ''; go('family-join'); };
 ACTIONS['join-back'] = () => { ui.joinCode = ''; ui.joinError = ''; go(startScreen()); };
 ACTIONS['join-go'] = async () => {
   if (Family.busy) return;
@@ -74,12 +74,14 @@ ACTIONS['join-go'] = async () => {
   if (!Cloud.parseCode(ui.joinCode)) { ui.joinError = t('family.error.code'); return render(); }
   Family.busy = 'join';
   render();
-  const r = await Sync.join(ui.joinCode, 'kid');
+  const role = ui.joinRole === 'parent' ? 'parent' : 'kid';
+  const r = await Sync.join(ui.joinCode, role);
   Family.busy = null;
   if (!r.ok) { ui.joinError = familyError(r.error); return render(); }
   ui.joined = r.S;
   ui.joinPick = [];
   ui.joinCode = '';
+  if (role === 'parent') { adoptJoined('parent'); toast(t('join.parent.done')); return go(startScreen()); }
   go('family-pick');
 };
 
@@ -101,6 +103,7 @@ ACTIONS['pick-kid'] = d => { ui.joinPick = ui.joinPick.includes(d.p) ? ui.joinPi
 function adoptJoined(role) {
   S = ui.joined;
   S.cloud.role = role;
+  S.deviceMode = null; // automatic: a kid's device, or the parents' one (no kid plays here)
   for (const id of ui.joinPick) Sync.claim(S, id);
   ui.joined = null;
   ui.joinPick = [];

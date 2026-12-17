@@ -1,5 +1,5 @@
 'use strict';
-/* T21 · Tasks: list, reorder, create/edit, delete and import packs (RF-TAR-01, RF-TAR-02). */
+/* T21 · Tasks: list, reorder, create/edit and delete (RF-TAR-01); templates in templates.js (RF-TAR-02). */
 
 const dayLetters = days => [1, 2, 3, 4, 5, 6, 0].map(d => '<i class="' + (days.includes(d) ? 'on' : '') + '">' + t('weekday.letter.' + d) + '</i>').join('');
 SCREENS.tasks = {
@@ -13,7 +13,7 @@ SCREENS.tasks = {
       '<span class="move"><button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="-1" aria-label="' + t('task.up') + '"' + (i ? '' : ' disabled') + '>▲</button>' +
       '<button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="1" aria-label="' + t('task.down') + '"' + (i < list.length - 1 ? '' : ' disabled') + '>▼</button></span></div>').join('');
     return '<div class="page wide">' + parentHeader(t('task.title'), 'panel-back') +
-      '<div class="row gap"><button class="btn teal" data-act="task-new">+ ' + t('task.new') + '</button><button class="btn" data-act="task-packs">📦 ' + t('task.packs') + '</button></div>' +
+      '<div class="row gap"><button class="btn teal" data-act="task-new">+ ' + t('task.new') + '</button><button class="btn" data-act="go-templates">📋 ' + t('tpl.open') + '</button></div>' +
       '<div class="tlist mt">' + (rows || '<div class="empty">' + t('task.empty') + '</div>') + '</div></div>';
   },
 };
@@ -69,22 +69,6 @@ ACTIONS['task-save'] = () => {
 ACTIONS['task-del'] = () => openModal('<h2 class="pf t-m">' + t('task.delete.q') + '</h2><p class="mt">' + t('task.delete.text') + '</p><div class="row gap mt2">' +
   '<button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn rose" data-act="task-del-ok">' + t('common.delete') + '</button></div>');
 ACTIONS['task-del-ok'] = () => { Engine.deleteTask(S, ui.taskDraft.id); ui.taskDraft = null; closeModal(); commit(); go('tasks'); };
-
-/* RF-TAR-02 after the first use: import a pack for the chosen profiles. */
-ACTIONS['task-packs'] = () => { ui.packFor = S.profiles.map(P => P.id); packSheet(); };
-function packSheet(msg) {
-  const card = id => '<div class="card mt"><b>' + t('setup.pack.' + id) + '</b><ul class="packlist">' + TASK_PACKS[id].map(([icon, key, n]) => '<li><span aria-hidden="true">' + icon +
-    '</span><span class="grow">' + t(key) + '</span><span class="pill">+' + n + '</span></li>').join('') + '</ul><button class="btn sm navy" data-act="pack-import" data-p="' + id + '">' + t('setup.pack.use') + '</button></div>';
-  openModal('<h2 class="pf t-m">' + t('task.packs') + '</h2><p class="sub">' + t('setup.pack.days') + '</p><p class="lbl mt">' + t('task.profiles') + '</p><div class="seg">' +
-    S.profiles.map(P => '<button class="pbtn" data-act="pack-prof" data-v="' + P.id + '" aria-pressed="' + ui.packFor.includes(P.id) + '">' + faceBadge(P) + esc(P.name) + '</button>').join('') + '</div>' +
-    (msg ? '<p class="err">' + msg + '</p>' : '') + card('kids') + card('tweens') + '<button class="btn ghost mt" data-act="modal-close">' + t('common.close') + '</button>');
-}
-ACTIONS['pack-prof'] = x => { ui.packFor = ui.packFor.includes(x.v) ? ui.packFor.filter(y => y !== x.v) : ui.packFor.concat(x.v); packSheet(); };
-ACTIONS['pack-import'] = x => {
-  if (!ui.packFor.length) return packSheet(t('task.err.profiles'));
-  try { Engine.importPack(S, x.p, ui.packFor); } catch (e) { return packSheet(t('setup.pack.limit')); }
-  closeModal(); commit(); toast(t('task.imported'));
-};
 
 PANEL_ROWS.push({ order: 10, icon: '📝', label: () => t('task.title'), value: () => String(S.tasks.length), act: 'go-tasks' });
 ACTIONS['go-tasks'] = () => go('tasks');

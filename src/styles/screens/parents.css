@@ -141,3 +141,25 @@
 .kidrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kidrow .face{width:40px;height:40px}
 .kidrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+/* task templates (RF-TAR-02) */
+.tplages button{display:flex;align-items:center;justify-content:center;gap:4px}
+.badge-n.in{position:static;border:0;min-width:20px;height:20px;font-size:11.5px}
+.tplage{font-size:18px;margin:16px 0 2px}
+.tplgroup{background:#fff;border:2px solid var(--pline);border-radius:16px;padding:8px 12px 4px;margin:10px 0}
+.tplgroup h3{font-size:16px;margin:0}
+.tplgroup .btn.ghost{min-height:40px;font-size:14px;padding:2px 6px}
+.tplrow{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 2px;background:none;border:0;border-top:1px solid #EEF2F5;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tplgroup .row + .tplrow{border-top:0}
+.tplrow .box{flex:none;display:grid;place-items:center;width:28px;height:28px;border:2.5px solid var(--navy);border-radius:8px;background:#fff;color:#fff;font-weight:900;font-size:17px;line-height:1}
+.tplrow[aria-checked="true"] .box{background:var(--teal-btn);border-color:var(--teal-btn)}
+.tplrow.added{cursor:default}
+.tplrow.added .box{background:#A7B2BD;border-color:#A7B2BD}
+.tplrow.added .tx b{color:var(--muted)}
+.tplrow .ic{flex:none;width:28px;text-align:center;font-size:22px}
+.tplrow .tx{flex:1;min-width:0}
+.tplrow .tx b{display:block;font-size:15px;line-height:1.25}
+.tplrow .tx small{display:block;margin-top:1px;color:var(--muted);font-weight:700;font-size:12.5px}
+.tplrow .pill{flex:none}
+.tplbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0 0;padding:10px 12px calc(10px + var(--sab));background:rgba(255,255,255,.97);border:2px solid var(--pline);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 16px rgba(43,36,32,.08);font-weight:800}
+.tplbar .btn{width:auto;margin:0;min-height:52px;font-size:17px}
+.tplbar .err{flex-basis:100%;order:-1;margin:0}

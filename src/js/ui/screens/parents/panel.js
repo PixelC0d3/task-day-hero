@@ -9,7 +9,7 @@ const PANEL_ROWS = [];
 function parentHeader(title, backAct) {
   return '<header class="phead"><button class="ibtn" data-act="' + (backAct || 'panel-exit') + '" aria-label="' + t(backAct ? 'common.back' : 'panel.exit') + '">' +
     (backAct ? '‹' : '⏏') + '</button><h1 class="pf t-m">' + title + '</h1>' +
-    (backAct ? '' : '<button class="btn sm" data-act="panel-exit">' + t('panel.exit') + '</button>') + '</header>';
+    (backAct ? '' : '<button class="btn sm" data-act="panel-exit">' + panelExitLabel() + '</button>') + '</header>';
 }
 SCREENS.panel = {
   parent: true,
@@ -22,8 +22,7 @@ SCREENS.panel = {
       '<div class="col"><h2 class="lbl">' + t('panel.settings') + '</h2><div class="plist">' + rows + '</div></div></div>' + appFooter() + '</div>';
   },
 };
-/* RF-PAI-05: leaving goes back to "Who is playing?" and locks. */
-ACTIONS['panel-exit'] = () => { ui.parentSession = null; go('players'); };
+/* RF-PAI-05: leaving locks and goes back to the kids (panel-exit, in ui/device.js). */
 ACTIONS['panel-back'] = () => go('panel');
 
 PANEL_ROWS.push({ order: 90, icon: '🔒', label: () => t('pin.change'), act: 'pin-change' });

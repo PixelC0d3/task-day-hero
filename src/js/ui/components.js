@@ -112,8 +112,8 @@ ACTIONS.nav = d => go(d.s);
 /** Lock button for the parents' area, with the number of pending approvals (RF-APR-05). */
 function lockButton() {
   const n = Engine.pending(S).length;
-  return '<button class="ibtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
-    sprite('lock', 3) + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
+  return '<button class="ibtn pbtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
+    sprite('lock', 3) + '<span aria-hidden="true">' + t('device.parentsBtn') + '</span>' + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
 }
 
 /* ---------- items: sprite, sticker or background thumbnail ---------- */

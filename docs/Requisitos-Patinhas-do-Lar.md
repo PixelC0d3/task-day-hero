@@ -109,20 +109,21 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-PER-01 | Exibir a tela de boas-vindas quando não houver dados salvos. | Sem dados: abre em T1. Com ao menos um perfil: abre em T2. | v0.1 | T1 |
+| RF-PER-01 | Exibir a tela de boas-vindas quando não houver dados salvos, perguntando quem usa o aparelho: "Sou pai ou mãe" (criar a família ou entrar na que já existe) ou "Sou criança" (entrar com o código). | Sem dados: abre em T1. Com dados: abre na tela do modo do aparelho (RF-PER-08). | v1.4 | T1 |
 | RF-PER-02 | Criar perfil em 4 passos: nome, menina/menino, visual (3 opções do gênero), pet inicial (1 de 3), seguido de confirmação. | "Próximo" desabilitado até a escolha do passo. Voltar mantém as escolhas. Ao final, o perfil é salvo e a Casa abre. | v0.1 | T3–T7 |
 | RF-PER-03 | Validar o nome: 1 a 12 caracteres, letras (com acento) e espaço. | Mensagem amigável para vazio, longo demais ou caractere inválido. Aviso se já existir perfil com o mesmo nome. | v0.1 | T3 |
-| RF-PER-04 | No primeiro uso do aparelho, após criar o primeiro perfil, conduzir a configuração dos pais: PIN (digitado 2 vezes), pergunta de segurança e escolha do pacote de tarefas (por idade ou pular). | Não é possível chegar à Casa sem PIN definido. Pular o pacote cria a Casa sem tarefas e um aviso "Peça para um adulto criar suas tarefas". | v0.1 | T19, T21 |
+| RF-PER-04 | No primeiro uso, a família nova começa pelos pais e conduz a configuração dos pais: PIN (digitado 2 vezes), pergunta de segurança e escolha do pacote de tarefas (por idade ou pular). | Não é possível chegar à Casa sem PIN definido. Pular o pacote cria a Casa sem tarefas e um aviso "Peça para um adulto criar suas tarefas". | v0.1 | T19, T21 |
 | RF-PER-05 | Tela "Quem vai jogar?" com cartão por perfil: rosto, nome, estrelas, sequência e companheiro; botão "Novo jogador"; cadeado para a área dos pais. | Lista todos os perfis. Com 6 perfis, o botão "Novo jogador" some. O cadeado mostra quantas aprovações estão pendentes. | v0.1 | T2 |
 | RF-PER-06 | Editar e remover perfil, só pela área dos pais. | Remover pede confirmação dupla e apaga todo o progresso daquele perfil. | v0.1 | T22 |
 | RF-PER-07 | Trocar gênero e visual depois da criação (ajustes do perfil). | A troca não afeta progresso, itens nem pets. | v0.2 | — |
+| RF-PER-08 | Modo do aparelho: "Pais e crianças" (abre em "Quem vai jogar?"; 🔒 Pais com PIN abre o painel e 👧 Crianças volta para a criança que estava aberta), "Só dos pais" (abre no painel, com PIN; opção de não pedir o PIN) e "Da criança" (abre direto na casa quando só uma criança joga ali). Automático pelo uso, ajustável em Painel → Este aparelho. | Cada modo abre na tela certa ao recarregar; a troca de visão nunca pula o PIN, salvo no celular dos pais com o PIN desligado. | v1.4 | T1, T2, T19, T22 |
 
 ### 3.2 Tarefas (TAR)
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
 | RF-TAR-01 | Pais criam, editam, reordenam e excluem tarefas com: nome (1–30 caracteres), ícone (emoji de uma lista), estrelas (Fácil 5, Média 10, Desafio 20 ou valor livre de 1 a 50), dias da semana, perfis, obrigatória (sim/não) e confiança (sim/não). | Salvar exige nome, ao menos 1 dia e ao menos 1 perfil. Excluir uma tarefa não apaga estrelas já ganhas. | v0.1 | T21 |
-| RF-TAR-02 | Oferecer pacotes padrão de tarefas por faixa etária (6–8 e 9–12 anos), importáveis no primeiro uso e depois. | Importar cria as 7 tarefas do pacote para os perfis escolhidos (seção 8.4). | v0.1 | T21 |
+| RF-TAR-02 | Oferecer modelos de tarefas por idade (3–5, 6–8, 9–12 e 13+ anos), das mais simples às mais complexas, em três grupos (cuidar de mim, ajudar em casa, escola e estudos), marcáveis em lista com caixinhas para uma ou mais crianças, no primeiro uso e depois. | Adicionar cria as tarefas marcadas (tarefas de escola de segunda a sexta; faxinas no sábado); um modelo que a família já tem ganha as crianças que faltam, sem cópia; nada é adicionado se alguma criança passar de 20 tarefas num dia (RN-21). | v1.4 | T21 |
 | RF-TAR-03 | Mostrar na Casa as tarefas do dia do perfil (filtradas pelo dia da semana), com ícone, nome, estrelas e status. | Ordem definida pelos pais. Tarefas aprovadas descem para o fim da lista. | v0.1 | T8 |
 | RF-TAR-04 | A criança marca "Feito!". A tarefa vai para "aguardando aprovação" ou, se tiver confiança, é aprovada na hora. | Enquanto aguarda, a criança pode desfazer o "Feito!". | v0.1 | T8 |
 | RF-TAR-05 | Cada tarefa pode ser concluída uma vez por dia por perfil. | Depois de aprovada, o botão fica desabilitado até o dia seguinte. | v0.1 | T8 |

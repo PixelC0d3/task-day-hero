@@ -208,3 +208,12 @@ ol.howto{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;line-height:1.4}
 .linkbtn{background:none;border:0;padding:8px 6px;margin:-8px 0;min-height:40px;font:inherit;font-weight:800;color:inherit;text-decoration:underline;cursor:pointer}
 .appfoot a{color:inherit;font-weight:800}
 .hint{max-width:420px;margin:6px auto 0}
+/* choices: big option cards (welcome, new family, this device) */
+.choices{display:grid;gap:12px;width:100%;max-width:460px;margin-left:auto;margin-right:auto}
+.choice{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:14px 16px;color:var(--ink);transition:transform .06s}
+.choice:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.choice b{font-size:19px;font-weight:900;line-height:1.2}
+.choice span{font-size:14.5px;color:var(--muted);font-weight:700;line-height:1.35}
+.choice.on{background:var(--teal-soft);border-color:var(--teal)}
+.choice:disabled{opacity:.5}
+.ibtn.pbtn{display:flex;align-items:center;gap:6px;width:auto;padding:0 12px 0 8px;font-weight:900;font-size:15px}
