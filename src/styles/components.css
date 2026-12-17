@@ -217,3 +217,23 @@ ol.howto{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;line-height:1.4}
 .choice.on{background:var(--teal-soft);border-color:var(--teal)}
 .choice:disabled{opacity:.5}
 .ibtn.pbtn{display:flex;align-items:center;gap:6px;width:auto;padding:0 12px 0 8px;font-weight:900;font-size:15px}
+/* task pictures (RF-TAR-08) */
+.tico{display:inline-block;flex:none;width:calc(28px * var(--z,1));height:calc(28px * var(--z,1));background:url(../../assets/tasks.png) no-repeat;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:middle}
+.tico.emo{background:none;font-size:calc(23px * var(--z,1));line-height:calc(28px * var(--z,1));text-align:center;font-style:normal}
+.icons button .tico{pointer-events:none}
+.celeb-task{display:flex;align-items:center;justify-content:center;gap:10px}
+/* small animations (RF-V1-08) */
+.fxburst{position:fixed;z-index:90;width:0;height:0;pointer-events:none}
+.fxburst i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:3px;animation:fx-burst .8s cubic-bezier(.2,.7,.3,1) forwards}
+.fxburst i:nth-child(odd){border-radius:50%;width:8px;height:8px}
+@keyframes fx-burst{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 26px)) scale(1) rotate(200deg);opacity:0}}
+.fxfloat{position:fixed;z-index:90;transform:translate(-50%,0);pointer-events:none;font-size:20px;color:#8A5A00;text-shadow:0 2px 0 #fff;white-space:nowrap;animation:fx-float 1.1s ease-out forwards;display:flex;align-items:center;gap:4px}
+@keyframes fx-float{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-64px) scale(1);opacity:0}}
+.petwrap{cursor:pointer;-webkit-user-select:none;user-select:none}
+.petwrap.cheer>.fig{animation:fx-cheer .7s ease}
+@keyframes fx-cheer{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(4%) scale(1.08,.9)}50%{transform:translateY(-28%) scale(.95,1.06)}75%{transform:translateY(0) scale(1.06,.94)}}
+.fxheart{position:absolute;left:50%;top:0;pointer-events:none;animation:fx-heart 1s ease-out forwards}
+@keyframes fx-heart{0%{transform:translate(-50%,0) scale(.3);opacity:0}25%{transform:translate(-50%,-30px) scale(1.1);opacity:1}100%{transform:translate(-50%,-70px) scale(.9);opacity:0}}
+.nav button:active .e{transform:scale(.82)}
+.nav .e{transition:transform .12s}
+@media (prefers-reduced-motion:reduce){.fxburst,.fxfloat,.fxheart{display:none}}

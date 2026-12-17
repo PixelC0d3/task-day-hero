@@ -70,6 +70,17 @@ async (page) => {
   await shot('p11-panel', () => go('panel'));
   await shot('p12-pot', () => go('pot'));
   await shot('p13-rewards', () => go('rewards'));
+  // Play area (RF-JOG-01): the list, memory with two pairs found and one card up, tic-tac-toe after a move, volleyball
+  await shot('p14-play', () => { ui.parentSession = null; openProfile(S.profiles[0].id); go('play'); });
+  await shot('p15-memory', () => {
+    go('game', { id: 'memory' });
+    const c = Memo.st.cards, pair = pet => c.map((x, i) => (x === pet ? i : -1)).filter(i => i >= 0);
+    for (const pet of [c[0], c.find(x => x !== c[0])]) pair(pet).forEach(i => Memo.flip(i));
+    Memo.flip(c.findIndex(x => !Memo.st.found.includes(x)));
+  }, 900);
+  await shot('p16-ttt', () => { Play.stop(); go('game', { id: 'ttt' }); Ttt.play(4, 'x'); }, 1300);
+  await shot('p17-volley', () => { Play.stop(); go('game', { id: 'volley' }); }, 1600);
+  await p.evaluate(() => { Play.stop(); go('home'); });
   // box reveal: a new item (only for this shot, Ana keeps just what she is wearing)
   const trimmed = await p.evaluate(s => { const st = JSON.parse(s); const A = st.profiles[0]; const keep = new Set(Object.values(A.equipped)); for (const id of Object.keys(A.inventory)) if (!keep.has(id)) delete A.inventory[id]; return JSON.stringify(st); }, snap);
   const tries = [];

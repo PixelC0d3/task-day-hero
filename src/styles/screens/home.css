@@ -83,3 +83,15 @@ button.pill{border:0;font:inherit;cursor:pointer}
 .trophy-list{max-width:360px;margin:6px auto 14px}
 .sec-t .sub{margin-left:auto}
 .sec-t .help{width:34px;height:34px;min-width:34px;min-height:34px;font:800 17px/1 var(--font-b,inherit);color:var(--teal)}
+/* task pictures and animations (RF-TAR-08, RF-V1-08) */
+.task .ico{width:64px;height:64px;font-size:0;display:grid;place-items:center;background:var(--caramel-soft);border-radius:14px}
+.task.approved .ico{background:#DDF1D9}
+.task.waiting .ico{background:#FFF0C9}
+.task.fx-done{animation:fx-row .55s ease}
+.task.fx-done .ico .tico{animation:fx-hop .6s ease}
+.task.fx-undo{animation:fx-wiggle .4s ease}
+@keyframes fx-row{0%{transform:scale(1)}30%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes fx-hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes fx-wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.goal.full .bar b{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%);background-size:220% 100%;animation:fx-shine 2.2s linear infinite}
+@keyframes fx-shine{from{background-position:120% 0}to{background-position:-120% 0}}

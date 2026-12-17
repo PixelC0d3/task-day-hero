@@ -13,7 +13,7 @@ function approveRow(e) {
   const late = Clock.now() >= Dates.approvalDeadline(e.date);
   const hint = late ? '<span class="tag late">⏰ ' + t('approve.late') + '</span>' :
     e.date !== Dates.today() && e.required ? '<span class="tag">' + t('approve.window', { day: formatDate(e.date) }) + '</span>' : '';
-  return '<div class="arow"><span class="ico" aria-hidden="true">' + esc(e.icon) + '</span><span class="nm">' + esc(e.title) +
+  return '<div class="arow"><span class="ico">' + taskArt(e.icon) + '</span><span class="nm">' + esc(e.title) +
     '<small>' + markedWhen(e) + ' · +' + Engine.taskStars(S, e.base) + ' ⭐' + (e.required ? '' : ' · ' + t('home.extra')) + '</small>' + hint + '</span>' +
     '<span class="acts"><button class="btn sm ghost" data-act="apr-retry" data-k="' + k + '">↺ ' + t('approve.retry') + '</button>' +
     '<button class="btn sm teal" data-act="apr-ok" data-k="' + k + '">✓ ' + t('approve.ok') + '</button></span></div>';
@@ -35,21 +35,25 @@ function afterApproval(P, before, stars) {
   const day = P.celebrations.find(c => c.type === 'day' && !before.includes(c.id));
   toast(day ? t('approve.daydone', { name: P.name, n: day.streak }) : t('approve.credited', { n: stars, name: P.name }));
 }
-ACTIONS['apr-ok'] = d => {
+ACTIONS['apr-ok'] = (d, el) => {
   const e = findEntry(d.k);
   if (!e) return render();
+  const spot = el.getBoundingClientRect();
   const P = Engine.profile(S, e.profile);
   const before = P.celebrations.map(c => c.id);
   const r = Sync.approve(S, e); // a kid who plays on another device gets it there (online family)
   commit();
+  burst(spot); // RF-V1-08
   if (r && r.remote) toast(t('family.sent', { name: P.name })); else afterApproval(P, before, e.stars);
 };
-ACTIONS['apr-all'] = d => {
+ACTIONS['apr-all'] = (d, el) => {
+  const spot = el.getBoundingClientRect();
   const ps = d.p ? [Engine.profile(S, d.p)] : S.profiles.slice();
   const before = new Map(ps.map(P => [P.id, P.celebrations.map(c => c.id)]));
   let last = null;
   for (const P of ps) { const r = Sync.approveAll(S, P.id); if (r.count) last = [P, r.stars, r.remote]; }
   commit();
+  if (last) burst(spot, 24);
   if (last && last[2]) toast(t('family.sent', { name: last[0].name }));
   else if (last) afterApproval(last[0], before.get(last[0].id), last[1]);
 };
@@ -59,7 +63,7 @@ ACTIONS['apr-retry'] = d => {
   const e = findEntry(d.k);
   if (!e) return;
   const P = Engine.profile(S, e.profile);
-  openModal('<h2 class="pf t-m">↺ ' + t('approve.retry') + '</h2><p class="b mt">' + esc(e.icon) + ' ' + esc(e.title) + '</p>' +
+  openModal('<h2 class="pf t-m">↺ ' + t('approve.retry') + '</h2><p class="b mt">' + taskArt(e.icon) + ' ' + esc(e.title) + '</p>' +
     '<label class="lbl mt" for="retry-note">' + t('retry.note', { name: esc(P.name) }) + '</label>' +
     '<input class="field" id="retry-note" maxlength="' + RULES.retryNoteMax + '" autocomplete="off" placeholder="' + t('retry.placeholder') + '">' +
     '<div class="chips mt">' + RETRY_CHIPS.map(k => '<button class="chip" data-act="retry-chip" data-v="' + esc(t(k)) + '">' + t(k) + '</button>').join('') + '</div>' +

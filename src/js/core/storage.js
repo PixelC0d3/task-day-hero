@@ -4,7 +4,7 @@
  * copies it, encrypted, to the family's other devices. */
 
 function defaultSettings() {
-  return { dayGoal: 'all', dayGoalPrev: 'all', dayGoalFrom: null, restDays: [0], starMultiplier: 1, sound: true, music: false, lang: null };
+  return { dayGoal: 'all', dayGoalPrev: 'all', dayGoalFrom: null, restDays: [0], starMultiplier: 1, sound: true, music: false, lang: null, games: 'on' };
 }
 function newState() {
   return {
@@ -22,7 +22,7 @@ function profileDefaults() {
     starsTotal: 0, streak: 0, bestStreak: 0, shields: 0, base: null, days: {},
     equipped: { head: null, pet: null, background: null }, inventory: {}, collected: {}, vouchers: [], pendingBoxes: [], celebrations: [],
     lastPetCareDate: null, petCare: {}, lastApprovedDate: null,
-    stats: { tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, achievements: {}, restDays: null, tutorialDone: false, createdAt: Dates.stamp(),
+    stats: { tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, achievements: {}, restDays: null, tutorialDone: false, games: {}, createdAt: Dates.stamp(),
     potRound: null, // the family pot round whose party this kid already had
   };
 }

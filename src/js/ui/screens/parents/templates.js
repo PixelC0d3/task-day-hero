@@ -38,7 +38,7 @@ function templatePicker(opts) {
       const has = tk ? S.profiles.filter(P => st.for.includes(P.id) && tk.profiles.includes(P.id)).map(P => esc(P.name)) : [];
       const note = added ? t('tpl.added') : [has.length ? t('tpl.partial', { names: has.join(', ') }) : '', tplDays(x)].filter(Boolean).join(' · ');
       return '<button class="tplrow' + (added ? ' added' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="tpl-toggle" data-id="' + x.id + '"' + (added ? ' aria-disabled="true"' : '') + '>' +
-        '<span class="box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="ic" aria-hidden="true">' + x.icon + '</span>' +
+        '<span class="box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="ic">' + taskArt(x.icon) + '</span>' +
         '<span class="tx"><b>' + t('tpl.' + x.id) + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</span>' +
         '<span class="pill">' + sprite('star') + x.stars + '</span></button>';
     }).join('');

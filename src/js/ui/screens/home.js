@@ -18,7 +18,8 @@ function taskRow(P, tk, today) {
   else if (state === 'waiting') action = '<span class="st waiting">⏳ ' + t('home.waiting') + '</span><button class="btn sm" data-act="undo" data-t="' + tk.id + '">↩ ' + t('home.undo') + '</button>';
   else action = '<button class="btn sm teal" data-act="done" data-t="' + tk.id + '">✋ ' + t('home.done') + '</button>';
   const note = state === 'retry' ? '<span class="note">↺ ' + t('home.retry') + (entry.note ? ' · 💬 ' + esc(entry.note) : '') + '</span>' : '';
-  return '<div class="task ' + state + '"><span class="ico" aria-hidden="true">' + esc(tk.icon) + '</span><span class="nm">' + esc(tk.title) +
+  const fx = ui.fx && ui.fx.task === tk.id ? ' fx-' + ui.fx.kind : ''; // RF-V1-08: the row just marked or undone moves once
+  return '<div class="task ' + state + fx + '" data-t="' + tk.id + '"><span class="ico">' + taskArt(tk.icon, 2) + '</span><span class="nm">' + esc(tk.title) +
     (tk.required ? '' : '<small>' + t('home.extra') + '</small>') + note + '</span><span class="act">' + stars + action + '</span></div>';
 }
 function goalBox(info) {
@@ -26,7 +27,7 @@ function goalBox(info) {
   if (!info.total) return '';
   const setting = Engine.goalSetting(S, Dates.today());
   const pct = info.goal ? Math.min(100, Math.round(info.approved / info.goal * 100)) : 100;
-  return '<div class="goal"><div class="row between"><b>' + t('home.today') + '</b><span class="b">' + t('home.goal', { a: Math.min(info.approved, info.goal), b: info.goal }) +
+  return '<div class="goal' + (pct >= 100 ? ' full' : '') + '"><div class="row between"><b>' + t('home.today') + '</b><span class="b">' + t('home.goal', { a: Math.min(info.approved, info.goal), b: info.goal }) +
     ' · <span class="sub">' + (setting === 'all' ? t('home.goal.all') : t('home.goal.min', { n: info.goal })) + '</span></span></div>' +
     '<div class="bar"><b style="width:' + pct + '%"></b></div></div>';
 }
@@ -42,6 +43,9 @@ SCREENS.home = {
     const P = currentProfile();
     if (ui.tour) return showTour(); // the house was drawn again during the tour
     if (tourNeeded(P)) return startTour(); // RF-V1-01: first visit
+    const fx = ui.fx;
+    ui.fx = null;
+    if (fx && fx.kind === 'done') { petCheer(); burst($('.task.fx-done .ico')); }
     startCelebrations(P);
   },
   render() {
@@ -63,7 +67,8 @@ SCREENS.home = {
 ACTIONS.done = d => {
   const e = Engine.markDone(S, currentProfile(), d.t);
   if (!e) return;
+  ui.fx = { task: d.t, kind: 'done' };
   commit();
   if (e.status === 'done') toast(t('home.marked'));
 };
-ACTIONS.undo = d => { if (Engine.undoDone(S, currentProfile(), d.t)) { commit(); toast(t('home.undone')); } };
+ACTIONS.undo = d => { if (Engine.undoDone(S, currentProfile(), d.t)) { ui.fx = { task: d.t, kind: 'undo' }; commit(); toast(t('home.undone')); } };

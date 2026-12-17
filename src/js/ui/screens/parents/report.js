@@ -118,7 +118,7 @@ SCREENS.report = {
       label: '<span class="tx">' + t('weekday.full.' + w.wd) + '</span>', tip: t('report.tip.day', { a: w.done, b: w.planned }), rate: w.rate || 0, off: w.rate === null }))) + '</div>';
 
     // tasks: the best and the most forgotten
-    const taskRows = list => reportMeters(list.map(r => ({ label: '<span class="ic" aria-hidden="true">' + esc(r.icon || '') + '</span><span class="tx">' + esc(r.title) + '</span>',
+    const taskRows = list => reportMeters(list.map(r => ({ label: '<span class="ic">' + taskArt(r.icon) + '</span><span class="tx">' + esc(r.title) + '</span>',
       tip: r.title + ' · ' + t('report.tip.task', { a: r.done, b: r.planned }), rate: r.rate, off: false })));
     let tasks = '';
     if (R.tasks.length > 10) {

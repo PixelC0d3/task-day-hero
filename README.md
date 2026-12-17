@@ -11,6 +11,17 @@ sem internet. Português do Brasil e inglês.
 
 ![Quem vai jogar, o dia da criança e a caixa surpresa](docs/itch/img/01-kids.png)
 
+Cada tarefa tem uma figura em pixel art, igual em qualquer aparelho, e as ações têm animações curtas:
+a tarefa marcada pula e solta confete, o pet pula com um coração (também quando a criança toca nele)
+e a aprovação dos pais solta confete.
+
+**Para brincar:** a área Brincar tem 6 jogos simples em que o pet da criança joga junto: estoura bolhas,
+memória, jogo da velha, bloquinhos, vôlei dos bichos e damas (regras brasileiras). Tem nível fácil e
+difícil e recorde por jogo. Os jogos não dão estrelas, que só vêm das tarefas, e os pais escolhem em
+Pais → 🎮 Jogos se eles ficam sempre liberados, só depois das tarefas do dia ou desligados.
+
+![Brincar: a lista de jogos, a memória e o vôlei dos bichos](docs/itch/img/04-play.png)
+
 **Para colecionar:** 10 pets brasileiros, acessórios, fundos e troféus.
 
 ![Pets, mochila e troféus](docs/itch/img/02-collect.png)
@@ -172,6 +183,10 @@ no código (`capi.png`, `santa_hat.png`…).
 
 Os detalhes estão no cabeçalho de `tools/sprites.py`.
 
+As figuras das tarefas e dos jogos ficam numa folha só, `assets/tasks.png`. Depois de pôr um emoji
+novo em `TASK_ICONS`, nos modelos de tarefas ou em `GAME_ICONS` (`src/js/content.js`), rode
+`python3 tools/task_icons.py` (precisa da fonte Noto Color Emoji instalada).
+
 ### Pixel Studio (editor de pixel art)
 
 Com `npm start`, abra <http://localhost:5173/tools/studio/>. O estúdio não entra no app, no build do itch.io
@@ -220,5 +235,6 @@ aparecem sozinhos em Pais → Preferências → Créditos.
 ## Licenças
 
 Código e arte original do projeto: Task Day Hero. Fonte: Ninja Adventure Asset Pack
-(Pixel-boy & AAA, CC0). Arte de terceiros mantém a licença do autor; veja a tela de
+(Pixel-boy & AAA, CC0). Figuras das tarefas: feitas a partir do Noto Color Emoji (Google,
+Apache License 2.0) por `tools/task_icons.py`. Arte de terceiros mantém a licença do autor; veja a tela de
 créditos e o README da pasta de animações.

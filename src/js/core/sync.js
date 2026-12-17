@@ -9,7 +9,7 @@
  * a command inside the plan; the kid's device applies it and the others show it as done meanwhile. */
 
 const Sync = {
-  SHARED_SETTINGS: ['dayGoal', 'dayGoalPrev', 'dayGoalFrom', 'restDays', 'starMultiplier'],
+  SHARED_SETTINGS: ['dayGoal', 'dayGoalPrev', 'dayGoalFrom', 'restDays', 'starMultiplier', 'games'],
   KEEP_DAYS: 30, // commands nobody applied and old removals are forgotten after this
   ATTEMPTS: 4,
 

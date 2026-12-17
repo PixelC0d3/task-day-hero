@@ -129,6 +129,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-TAR-05 | Cada tarefa pode ser concluída uma vez por dia por perfil. | Depois de aprovada, o botão fica desabilitado até o dia seguinte. | v0.1 | T8 |
 | RF-TAR-06 | Mostrar o progresso da meta do dia ("X de Y"). | O contador atualiza a cada aprovação. | v0.1 | T8 |
 | RF-TAR-07 | Mostrar à criança o recado do "tenta de novo". | O recado aparece na tarefa até ela marcar "Feito!" de novo. | v0.2 | T8 |
+| RF-TAR-08 | Cada tarefa mostra uma figura em pixel art, a partir do emoji escolhido (Noto Color Emoji, Apache 2.0, gerada por `tools/task_icons.py`). Emoji sem figura continua como emoji. | A figura é igual em qualquer aparelho; na Casa ela aparece grande (56 px), num quadrado colorido conforme o estado. | v1.5 | T8, T20, T21 |
 
 ### 3.3 Aprovação (APR)
 
@@ -247,6 +248,18 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-V1-05 | Dias de folga por perfil. | v1.0 |
 | RF-V1-06 | Versão em inglês. | v1.0 |
 | RF-V1-07 | Eventos sazonais com caixas temáticas (Natal, Festa Junina, Dia das Crianças). | Futuro |
+| RF-V1-08 | Animações curtas: a tarefa marcada pula e solta confete, o pet pula com um coração (também ao tocar nele), a aprovação dos pais solta confete e a barra da meta brilha quando completa. Respeitam “reduzir movimento” do sistema. | v1.5 |
+
+### 3.14 Brincar (JOG)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-JOG-01 | Área “Brincar” no menu das crianças, com 6 jogos simples em que o pet da criança participa. Os jogos não dão estrelas nem itens. | Cada cartão mostra o jogo e o recorde da criança. | v1.5 | T23, T24 |
+| RF-JOG-02 | Jogo da velha contra o pet: a criança joga com o rosto dela, o pet com ele mesmo; as rodadas alternam quem começa. Nível fácil (o pet às vezes não bloqueia) e difícil (nunca perde). | Placar da sessão e vitórias guardadas. | v1.5 | T24 |
+| RF-JOG-03 | Damas com regras brasileiras contra o pet: peças comem para trás, comer é obrigatório, vale a jogada que come mais, dama voa. Só brilham as peças que podem jogar. | 40 lances sem captura = empate. | v1.5 | T24 |
+| RF-JOG-04 | Bloquinhos: peças caem e a criança completa linhas. Mostra onde a peça vai cair; fica mais rápido a cada 8 linhas. Botões, gestos ou teclado. | Recorde de pontos. | v1.5 | T24 |
+| RF-JOG-05 | Estoura bolhas (40 s, sem como perder), Memória (6, 8 ou 10 pares de pets) e Vôlei dos bichos (contra outro pet, até 5 pontos). | Recordes: pontos, menos jogadas e vitórias. | v1.5 | T24 |
+| RF-JOG-06 | Os pais escolhem quando as crianças jogam: sempre, depois das tarefas (a meta do dia marcada, sem esperar a aprovação) ou nunca (o botão some). Vale também nos aparelhos das crianças na família online. | Com “depois das tarefas”, a área mostra quantas faltam e um botão para as tarefas. | v1.5 | T22, T23 |
 
 ---
 
@@ -575,6 +588,8 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | T20 | Aprovar tarefas | RF-APR-01 a 04 | v0.1 |
 | T21 | Editar tarefa | RF-TAR-01, RF-TAR-02 | v0.1 |
 | T22 | Painel dos pais | RF-PAI-02 a 05, RF-DAD-02 a 05, RF-SEQ-01 | v0.1 / v0.2 |
+| T23 | Brincar | RF-JOG-01, RF-JOG-06 | v1.5 |
+| T24 | Jogo | RF-JOG-01 a 05 | v1.5 |
 
 ---
 
@@ -621,3 +636,4 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0 | 16/12/2026 | Welington | Primeira versão, a partir do GDD v0.2. |
+| 1.5 | 17/12/2026 | Welington | Figuras nas tarefas (RF-TAR-08), animações (RF-V1-08) e a área Brincar com 6 jogos (RF-JOG-01 a 06). |

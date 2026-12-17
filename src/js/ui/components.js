@@ -57,7 +57,7 @@ function houseScene(P, opts) {
   const bg = P.equipped && P.equipped.background && ITEM[P.equipped.background];
   return '<div class="scene bg-' + (bg ? bg.scene : 'house') + ' ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' +
     '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
-    '<span class="petwrap' + (opts.missing ? ' missing' : '') + '" id="petwrap">' + (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble', { Pet: petWithArticle(P.activePet, true), _g: PET[P.activePet].gender === 'f' ? 'f' : 'm' }) + '</span>' : '') +
+    '<span class="petwrap' + (opts.missing ? ' missing' : '') + '" id="petwrap" data-act="pet-poke" title="' + t('home.petPoke') + '">' + (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble', { Pet: petWithArticle(P.activePet, true), _g: PET[P.activePet].gender === 'f' ? 'f' : 'm' }) + '</span>' : '') +
     petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', opts.missing ? 'sad' : 'hop', opts.missing ? 'sad' : bg && bg.scene === 'night' ? 'sleep' : 'idle') + '</span></div></div>';
 }
 
@@ -101,9 +101,9 @@ function stepsBar(n) {
 }
 
 /* ---------- kid shell: bottom navigation (phone) or side rail (tablet/PC) ---------- */
-const NAV = [['home', '🏠', 'nav.home'], ['streak', '🔥', 'nav.streak'], ['bag', '🎒', 'nav.bag'], ['pets', '🐾', 'nav.pets'], ['trophies', '🏆', 'nav.trophies']];
+const NAV = [['home', '🏠', 'nav.home'], ['play', '🎮', 'nav.play'], ['streak', '🔥', 'nav.streak'], ['bag', '🎒', 'nav.bag'], ['pets', '🐾', 'nav.pets'], ['trophies', '🏆', 'nav.trophies']];
 function kidShell(active, inner) {
-  const nav = NAV.map(([id, icon, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
+  const nav = NAV.filter(n => n[0] !== 'play' || S.settings.games !== 'off').map(([id, icon, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
     '><span class="e">' + icon + '</span>' + t(key) + '</button>').join('');
   return '<div class="shell"><nav class="nav" aria-label="' + esc(APP.name) + '">' + nav + '</nav><div class="main">' + inner + '</div></div>';
 }
@@ -115,6 +115,62 @@ function lockButton() {
   return '<button class="ibtn pbtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
     sprite('lock', 3) + '<span aria-hidden="true">' + t('device.parentsBtn') + '</span>' + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
 }
+
+/* ---------- task pictures (RF-TAR-08): pixel art from assets/tasks.png; an emoji the sheet lacks stays an emoji ---------- */
+function taskArt(icon, z) {
+  const A = TASK_ART, i = A.at[String(icon || '').replace(/\uFE0F/g, '')];
+  if (i == null) return '<span class="tico emo" style="--z:' + (z || 1) + '" aria-hidden="true">' + esc(icon) + '</span>';
+  const pos = (n, of) => (of > 1 ? n * 100 / (of - 1) : 0) + '%';
+  return '<i class="tico" style="--z:' + (z || 1) + ';background-size:' + A.cols * 100 + '% ' + A.rows * 100 + '%;background-position:' +
+    pos(i % A.cols, A.cols) + ' ' + pos(Math.floor(i / A.cols), A.rows) + '" aria-hidden="true"></i>';
+}
+
+/* ---------- small animations (RF-V1-08): confetti, a floating text, the pet jumping with a heart ---------- */
+const calmMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/** Confetti from the middle of an element (or a saved DOMRect). */
+function burst(target, n) {
+  const r = target && (target.getBoundingClientRect ? target.getBoundingClientRect() : target);
+  if (!r || calmMotion()) return;
+  const box = document.createElement('div');
+  box.className = 'fxburst';
+  box.style.left = (r.left + r.width / 2) + 'px';
+  box.style.top = (r.top + r.height / 2) + 'px';
+  const colors = ['#F2B632', '#23877A', '#C2456E', '#D98B3A', '#2F74C6'];
+  n = n || 14;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * 2 * i / n + Math.random() * 0.5, d = 36 + Math.random() * 44, p = document.createElement('i');
+    p.style.cssText = '--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;background:' + colors[i % colors.length];
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 900);
+}
+/** Text that rises and fades from an element: "+3", "Ponto!" */
+function floatText(target, html) {
+  const r = target && (target.getBoundingClientRect ? target.getBoundingClientRect() : target);
+  if (!r) return;
+  const el = document.createElement('div');
+  el.className = 'fxfloat pf';
+  el.innerHTML = html;
+  el.style.left = (r.left + r.width / 2) + 'px';
+  el.style.top = r.top + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+/** The companion in the house jumps with a heart. */
+function petCheer() {
+  const w = $('#petwrap');
+  if (!w || w.classList.contains('missing')) return;
+  w.classList.remove('cheer');
+  void w.offsetWidth; // restart the animation
+  w.classList.add('cheer');
+  const h = document.createElement('i');
+  h.className = 'fxheart';
+  h.innerHTML = sprite('heart', 3);
+  w.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+}
+ACTIONS['pet-poke'] = () => { petCheer(); Sound.play('pop'); };
 
 /* ---------- items: sprite, sticker or background thumbnail ---------- */
 function itemIcon(id, scale, cls) {

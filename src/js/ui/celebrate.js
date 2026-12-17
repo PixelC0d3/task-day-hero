@@ -43,7 +43,7 @@ function celebStage(P, petId, extra, state) {
 }
 const CELEBRATIONS = {
   task: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.task') + '</h2>' + celebStage(P, c.pet || P.activePet, plusStars(c.stars)) +
-    '<p class="b big">' + esc(c.icon) + ' ' + esc(c.title) + '</p><p class="praise pf">' + t(c.praise, { Pet: petWithArticle(c.pet || P.activePet, true), name: esc(P.name), _g: petG(c.pet) }) + '</p>' +
+    '<p class="b big celeb-task">' + taskArt(c.icon, 2) + '<span>' + esc(c.title) + '</span></p><p class="praise pf">' + t(c.praise, { Pet: petWithArticle(c.pet || P.activePet, true), name: esc(P.name), _g: petG(c.pet) }) + '</p>' +
     '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',
   tasks: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.tasks', { n: c.count }) + '</h2>' + celebStage(P, c.pet || P.activePet, plusStars(c.stars)) +
     '<p class="praise pf">' + t(pick(PRAISES), { Pet: petWithArticle(c.pet || P.activePet, true), name: esc(P.name), _g: petG(c.pet) }) + '</p>' +

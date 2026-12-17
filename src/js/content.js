@@ -172,6 +172,9 @@ const DIFFICULTY = { easy: 5, medium: 10, challenge: 20 };
 /* Praise lines drawn at approval (8.5). */
 const PRAISES = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5', 'praise.6', 'praise.7', 'praise.8'];
 
+/* RF-JOG-01: games of the Play area; their pictures come from tools/task_icons.py like the task ones. */
+const GAME_ICONS = { ttt: '⭕', checkers: '🏁', blocks: '🧱', volley: '🏐', bubbles: '🫧', memory: '🃏' };
+
 const TASK_ICONS = ['🛏️', '🧸', '🪥', '👕', '👚', '🍽️', '🪴', '🎒', '🧽', '🧹', '🗑️', '📚', '🚿', '🐶', '🐱', '🧺', '🥗', '🍎', '🥛', '🧦', '👟', '🧼', '🪣', '🌱', '✏️', '🎹', '⚽', '🚲', '📖', '🧩', '🛁', '💧', '🌙', '☀️', '🦷', '🍳', '🥕', '🧃', '🪟', '🚪', '🎨', '🥪', '🐾', '📅'];
 
 const SECURITY_QUESTIONS = ['security.q1', 'security.q2', 'security.q3', 'security.q4'];

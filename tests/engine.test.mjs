@@ -697,3 +697,97 @@ test('RF-TAR-02: templates add ticked tasks, never twice, and respect 20 tasks a
   assert.throws(() => T.Engine.addTemplates(S, many, [P.id]), e => e.limit && e.limit.pid === P.id);
   assert.equal(S.tasks.length, before, 'nothing added when it would go over');
 });
+
+test('RF-JOG-02: tic-tac-toe finds the winner, and the pet takes a win and never loses on hard', () => {
+  const T = loadEngine();
+  const R = T.GameRules.ttt;
+  assert.deepEqual(plain(R.result(['x', 'x', 'x', 'o', 'o', '', '', '', ''])), { winner: 'x', line: [0, 1, 2] });
+  assert.equal(R.result(['x', 'o', 'x', 'x', 'o', 'o', 'o', 'x', 'x']).winner, 'draw');
+  assert.equal(R.result(['x', '', '', '', 'o', '', '', '', '']), null);
+  assert.equal(R.move(['o', 'o', '', 'x', 'x', '', '', '', 'x'], 'o', false, () => 0.99), 2, 'easy still takes the win');
+  assert.equal(R.move(['x', 'x', '', '', 'o', '', '', '', ''], 'o', true), 2, 'hard blocks');
+  // the pet on hard against every answer of the kid: the kid never wins
+  const play = (b, turn) => {
+    const r = R.result(b);
+    if (r) return r.winner !== 'x';
+    if (turn === 'o') { const c = b.slice(); c[R.move(b, 'o', true)] = 'o'; return play(c, 'x'); }
+    return b.every((v, i) => v || (() => { const c = b.slice(); c[i] = 'x'; return play(c, 'o'); })());
+  };
+  assert.equal(play(Array(9).fill(''), 'x'), true);
+});
+
+test('RF-JOG-03: checkers with Brazilian rules: compulsory and longest capture, backwards capture, flying king', () => {
+  const T = loadEngine();
+  const R = T.GameRules.checkers;
+  const at = (r, c) => r * 8 + c;
+  const start = R.start();
+  assert.equal(start.filter(p => p === 'a').length, 12);
+  assert.equal(start.filter(p => p === 'b').length, 12);
+  assert.equal(R.moves(start, 'a').length, 7, 'seven opening moves');
+  // a man captures backwards, and capturing is compulsory
+  let b = Array(64).fill('');
+  b[at(4, 3)] = 'a'; b[at(5, 4)] = 'b'; b[at(0, 1)] = 'b';
+  let ms = R.moves(b, 'a');
+  assert.equal(ms.length, 1);
+  assert.deepEqual(plain(ms[0]), { from: at(4, 3), to: at(6, 5), path: [at(4, 3), at(6, 5)], caps: [at(5, 4)] });
+  // the move that captures more pieces must be played
+  b = Array(64).fill('');
+  b[at(7, 0)] = 'a'; b[at(6, 1)] = 'b'; b[at(4, 3)] = 'b'; b[at(7, 6)] = 'a'; b[at(6, 7)] = 'b';
+  ms = R.moves(b, 'a');
+  assert.equal(ms.length, 1);
+  assert.deepEqual(plain(ms[0].caps), [at(6, 1), at(4, 3)]);
+  assert.equal(R.apply(b, ms[0])[at(3, 4)], 'a');
+  // a man on the far row becomes a king, and a king captures from a distance
+  b = Array(64).fill('');
+  b[at(1, 2)] = 'a';
+  assert.equal(R.apply(b, R.moves(b, 'a')[0])[R.moves(b, 'a')[0].to], 'A');
+  b = Array(64).fill('');
+  b[at(7, 0)] = 'A'; b[at(3, 4)] = 'b';
+  ms = R.moves(b, 'a');
+  assert.deepEqual(plain(ms.map(m => m.to).sort((x, y) => x - y)), [at(0, 7), at(1, 6), at(2, 5)], 'the king lands on any square after the piece');
+  // the pet takes a free piece
+  b = Array(64).fill('');
+  b[at(2, 1)] = 'b'; b[at(3, 2)] = 'a'; b[at(7, 6)] = 'a';
+  assert.deepEqual(plain(R.pick(b, 'b', true).caps), [at(3, 2)]);
+});
+
+test('RF-JOG-04: falling blocks turn near walls, lock and clear full rows', () => {
+  const T = loadEngine();
+  const R = T.GameRules.blocks;
+  assert.deepEqual(plain(R.bag(() => 0.5).sort()), ['I', 'J', 'L', 'O', 'S', 'T', 'Z']);
+  let board = R.empty(10, 18);
+  const p = R.piece('T', 10);
+  assert.equal(R.fits(board, p), true);
+  assert.equal(R.fits(board, Object.assign({}, p, { x: -1 })), false);
+  const t = R.turn(board, Object.assign({}, R.piece('I', 10), { x: -1, y: 4, m: R.rotate(R.piece('I', 10).m) }));
+  assert.ok(t && R.fits(board, t), 'a vertical I at the wall still turns');
+  board[17] = Array(10).fill(3);
+  board[16] = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1];
+  const c = R.clear(board);
+  assert.equal(c.lines, 1);
+  assert.deepEqual(plain(c.board[17]), [1, 1, 0, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(R.points(4, 2), 1600);
+  assert.ok(R.speed(1) > R.speed(5) && R.speed(99) === 120);
+});
+
+test('RF-JOG-06: the parents decide when the games open; records keep the best result', () => {
+  const T = loadEngine();
+  T.at('2026-12-14T10:00');
+  const { S, P } = withProfile(T);
+  T.Engine.addTemplates(S, ['a6.bed', 'a6.teeth'], [P.id]);
+  assert.equal(T.Engine.gamesOpen(S, P, '2026-12-14').open, true, 'open by default');
+  S.settings.games = 'after';
+  assert.deepEqual(plain(T.Engine.gamesOpen(S, P, '2026-12-14')), { open: false, mode: 'after', marked: 0, goal: 2 });
+  for (const tk of S.tasks) T.Engine.markDone(S, P, tk.id);
+  assert.equal(T.Engine.gamesOpen(S, P, '2026-12-14').open, true, 'marked tasks open the games, before the approval');
+  S.settings.games = 'off';
+  assert.equal(T.Engine.gamesOpen(S, P, '2026-12-14').open, false);
+  assert.equal(T.Engine.recordGame(P, 'blocks', 300, 'high'), true);
+  assert.equal(T.Engine.recordGame(P, 'blocks', 200, 'high'), false);
+  assert.equal(T.Engine.recordGame(P, 'memory6', 14, 'low'), true);
+  assert.equal(T.Engine.recordGame(P, 'memory6', 12, 'low'), true);
+  T.Engine.recordGame(P, 'ttt', 'w', 'win');
+  T.Engine.recordGame(P, 'ttt', 'd', 'win');
+  assert.deepEqual(plain(P.games), { blocks: 300, memory6: 12, ttt: { w: 1, l: 0, d: 1 } });
+  assert.equal(T.GameRules.memory.deck(['a', 'b', 'c'], 2, Math.random).length, 4);
+});

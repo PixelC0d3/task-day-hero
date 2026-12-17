@@ -1,12 +1,12 @@
 # Task Day Hero · pasta do designer
 
-Material para redesenhar as telas do app (versão 1.4.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
+Material para redesenhar as telas do app (versão 1.5.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
 
 | Arquivo | O que é |
 |---|---|
 | [`fluxo.html`](fluxo.html) | Página com o fluxo das telas e as setas. Abra no navegador; clique numa tela para ver o print grande. |
 | [`fluxo.png`](fluxo.png) | A mesma página como imagem, para colar no Figma ou num quadro. |
-| [`telas/`](telas/) | 29 prints de celular (390 × 844 pt, salvos em 2×). |
+| [`telas/`](telas/) | 37 prints de celular (390 × 844 pt, salvos em 2×). |
 
 ![Fluxo das telas](fluxo.png)
 
@@ -41,6 +41,12 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 **5 · Tarefas no painel dos pais**
 19 Painel → *📝 Tarefas* → 27 Tarefas → *📋 Modelos de tarefas* → 28 Modelos → *Adicionar as marcadas* ⇢ 27
 
+**6 · Brincar com o pet**
+16 Casa da criança → *🎮 Brincar* → 29 Brincar → *toca num jogo* → 32 Bloquinhos (ou outro jogo) → *fim da partida* → 35 Fim de jogo → *Outros jogos* ⇢ 29
+
+**7 · Jogos: o que os pais decidem**
+19 Painel → *🎮 Jogos* → 34 Quando jogar → *Depois das tarefas* → 30 Primeiro as tarefas → *a criança marca as tarefas* → 29 Brincar
+
 ## As telas
 
 | # | Print | Tela | Para que serve | Código |
@@ -60,7 +66,8 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 | 13 | [print](telas/13-onde-jogam.png) | Onde as crianças vão jogar? | Escolhe o modo do aparelho | `setup.js` |
 | 14 | [print](telas/14-dicas.png) | Dicas para os pais | Ensina a trocar entre a visão das crianças e a dos pais | `setup.js` |
 | 15 | [print](telas/15-quem-vai-jogar.png) | Quem vai jogar? | Visão das crianças num aparelho só | `src/js/ui/screens/players.js` |
-| 16 | [print](telas/16-casa-da-crianca.png) | Casa da criança | Tarefas do dia e o botão 🔒 Pais | `src/js/ui/screens/home.js` |
+| 16 | [print](telas/16-casa-da-crianca.png) | Casa da criança | A casa, a meta do dia e o botão 🔒 Pais | `src/js/ui/screens/home.js` |
+| 16b | [print](telas/16b-tarefas-do-dia.png) | Tarefas do dia | Cada tarefa com a figura em pixel art; ao marcar, a linha pula e solta confete | `home.js`, figuras em `assets/tasks.png` |
 | 17 | [print](telas/17-pin-dos-pais.png) | PIN dos pais | Entrada na visão dos pais | `src/js/ui/screens/parents/pin.js` |
 | 18 | [print](telas/18-aprovar.png) | Aprovar tarefas | Abre primeiro quando há tarefas esperando | `parents/approve.js` |
 | 19 | [print](telas/19-painel.png) | Painel dos pais | Tudo dos pais (print da página inteira) | `parents/panel.js` |
@@ -73,6 +80,13 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 | 26 | [print](telas/26-celular-da-crianca.png) | Celular da criança | Abre direto na casa dela | `home.js` |
 | 27 | [print](telas/27-tarefas.png) | Tarefas (painel) | Lista, ordem, dias e quem faz | `parents/tasks.js` |
 | 28 | [print](telas/28-modelos-no-painel.png) | Modelos no painel | Os mesmos modelos, a qualquer hora | `parents/templates.js` |
+| 29 | [print](telas/29-brincar.png) | Brincar | Os 6 jogos, com o pet e o recorde de cada um | `src/js/ui/games/play.js` |
+| 30 | [print](telas/30-brincar-depois-das-tarefas.png) | Primeiro as tarefas | A área trancada até a criança marcar as tarefas do dia | `games/play.js` |
+| 31 | [print](telas/31-jogo-da-velha.png) | Jogo da velha | O rosto da criança contra o pet; rodadas na mesma tela | `games/ttt.js` |
+| 32 | [print](telas/32-bloquinhos.png) | Bloquinhos | Peças que caem; botões, gestos ou teclado | `games/blocks.js` |
+| 33 | [print](telas/33-damas.png) | Damas | Regras brasileiras; só brilham as peças que podem jogar | `games/checkers.js` |
+| 34 | [print](telas/34-pais-jogos.png) | Pais: quando jogar | Sempre, depois das tarefas ou desligados | `games/play.js` |
+| 35 | [print](telas/35-fim-de-jogo.png) | Fim de jogo | Resultado, recorde e “Jogar de novo” | `games/play.js` |
 
 Os estilos ficam em `src/styles/` (`base.css`, `components.css`, `layout.css` e um arquivo por grupo de telas em `screens/`).
 
@@ -114,8 +128,11 @@ Os estilos ficam em `src/styles/` (`base.css`, `components.css`, `layout.css` e 
 3. **Telas 12 e 28**: a lista de modelos é comprida (cerca de 15 tarefas por idade). Vale testar grupos que abrem e fecham, ou ícones maiores.
 4. **Botão 🔒 Pais** (16 e 26): tem que ser fácil para o adulto achar e sem graça para a criança.
 5. **Painel (19)**: é uma página longa. Ajudaria uma ordem clara ou atalhos para o que os pais mais usam (aprovar, tarefas, relatório).
-6. **Telas largas**: o app também roda no computador e no tablet. Os prints são de celular. A coluna das crianças vai até 540 px (640 px em telas grandes) e as telas largas dos pais vão até 1080 px.
+6. **Jogos (29 a 35)**: os botões de controle (◀ ▶ ⟳) e as telas dos jogos foram feitos para funcionar; vale um desenho próprio para cada jogo, sem perder os alvos de toque de 48 px ou mais.
+7. **Telas largas**: o app também roda no computador e no tablet. Os prints são de celular. A coluna das crianças vai até 540 px (640 px em telas grandes) e as telas largas dos pais vão até 1080 px.
 
 ## Como refazer os prints
 
-Rode o servidor local com `node tools/serve.mjs 5199` e abra `http://localhost:5199/`. Os prints desta pasta foram feitos com o Playwright, num celular de 390 × 844 em 2×, com uma família de teste (Ana e Leo num aparelho; Bia na família online).
+1. Rode o servidor local: `node tools/serve.mjs 5199`.
+2. Rode `tools/design-shots.js` no Playwright (no Playwright MCP: `browser_run_code_unsafe` com o arquivo). Ele cria uma família de teste (Ana e Leo num aparelho; Bia na família online) e salva os prints em `telas/`, num celular de 390 × 844 em 2×. Depois apague `.cloud-dev.json`.
+3. Gere a página do fluxo com `python3 tools/design_flow.py` e faça um print da página inteira de `http://localhost:5199/docs/design/fluxo.html`, com 1400 px de largura, para `fluxo.png`.

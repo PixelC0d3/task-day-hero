@@ -7,7 +7,7 @@ SCREENS.tasks = {
   render() {
     if (!parentsUnlocked()) return '';
     const list = S.tasks.slice().sort((a, b) => a.order - b.order);
-    const rows = list.map((tk, i) => '<div class="trow"><span class="ico" aria-hidden="true">' + esc(tk.icon) + '</span><button class="nm" data-act="task-edit" data-t="' + tk.id + '"><b>' + esc(tk.title) + '</b>' +
+    const rows = list.map((tk, i) => '<div class="trow"><span class="ico">' + taskArt(tk.icon) + '</span><button class="nm" data-act="task-edit" data-t="' + tk.id + '"><b>' + esc(tk.title) + '</b>' +
       '<span class="meta"><span class="days">' + dayLetters(tk.days) + '</span> · +' + tk.stars + ' ⭐' + (tk.required ? '' : ' · ' + t('task.optional')) + (tk.trusted ? ' · 🤝' : '') + '</span>' +
       '<span class="faces">' + (tk.profiles.length ? tk.profiles.map(id => Engine.profile(S, id)).filter(Boolean).map(P => faceBadge(P)).join('') : '<span class="err">' + t('task.noProfile') + '</span>') + '</span></button>' +
       '<span class="move"><button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="-1" aria-label="' + t('task.up') + '"' + (i ? '' : ' disabled') + '>▲</button>' +
@@ -34,7 +34,7 @@ SCREENS['task-edit'] = {
     const tog = (k, label, hint) => '<button class="tog" role="switch" data-act="task-tog" data-k="' + k + '" aria-checked="' + !!d[k] + '"><span class="txt">' + label + '<small>' + hint + '</small></span><span class="sw"></span></button>';
     return '<div class="page">' + parentHeader(t(d.id ? 'task.edit' : 'task.new'), 'task-cancel') +
       '<label class="lbl" for="tk-title">' + t('task.name') + '</label><input class="field" id="tk-title" maxlength="' + RULES.taskTitleMax + '" value="' + esc(d.title) + '" autocomplete="off">' + err('title') +
-      '<p class="lbl mt">' + t('task.icon') + '</p><div class="icons">' + TASK_ICONS.map(ic => '<button data-act="task-icon" data-v="' + ic + '" aria-pressed="' + (d.icon === ic) + '">' + ic + '</button>').join('') + '</div>' +
+      '<p class="lbl mt">' + t('task.icon') + '</p><div class="icons">' + TASK_ICONS.map(ic => '<button data-act="task-icon" data-v="' + ic + '" aria-label="' + ic + '" aria-pressed="' + (d.icon === ic) + '">' + taskArt(ic) + '</button>').join('') + '</div>' +
       '<p class="lbl mt">' + t('task.stars') + '</p><div class="seg">' + seg + '</div>' +
       (preset ? '' : '<input class="field mt" id="tk-stars" type="number" inputmode="numeric" min="1" max="50" value="' + d.stars + '" aria-label="' + t('task.stars') + '">') + err('stars') +
       '<p class="lbl mt">' + t('task.days') + '</p><div class="seg days">' + [1, 2, 3, 4, 5, 6, 0].map(n => '<button data-act="task-day" data-v="' + n + '" aria-pressed="' + d.days.includes(n) + '" aria-label="' + t('weekday.full.' + n) + '">' + t('weekday.letter.' + n) + '</button>').join('') + '</div>' + err('days') +

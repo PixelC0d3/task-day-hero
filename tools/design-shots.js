@@ -1,0 +1,154 @@
+// Screens for the designer folder (docs/design/telas, see docs/design/README.md).
+// A Playwright snippet: run it with the Playwright MCP (browser_run_code_unsafe, filename tools/design-shots.js)
+// or any Playwright script that has a `page`, with the app served by `node tools/serve.mjs 5199` (its /__cloud stands in
+// for the online family). Phone 390x844 @2x, in Portuguese. Afterwards delete .cloud-dev.json.
+// Flows: A one device for everyone (Ana and Leo) · B the parents' phone (Bia, online family) · C the kid's phone · D games.
+async (page) => {
+  const browser = page.context().browser();
+  const D = 'docs/design/telas/';
+  const out = { errs: [], shots: [] };
+  const mk = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR' }); const p = await c.newPage(); p.on('pageerror', e => out.errs.push(String(e))); return { c, p }; };
+  const screen = (p, s) => p.waitForFunction(s => typeof ui !== 'undefined' && ui.screen === s, s, { timeout: 15000 });
+  const shot = async (p, name, full) => { await p.waitForTimeout(350); await p.screenshot({ path: D + name + '.png', fullPage: !!full }); out.shots.push(name); };
+  const pin = async p => { for (const k of '1234') await p.click('[data-act="pin-key"][data-k="' + k + '"]'); await p.waitForTimeout(700); };
+  const has = async (p, sel) => (await p.$$(sel)).length > 0;
+  const kid = async (p, name, g, a, pet, shots) => {
+    await p.click('[data-act="wizard-start"]'); await screen(p, 'wizard');
+    await p.fill('#wizard-name', name); await p.click('[data-act="wizard-next"]');
+    for (let i = 0; i < 6; i++) {
+      if (await has(p, '[data-act="wizard-finish"]')) break;
+      if (await has(p, '[data-act="wizard-gender"]')) await p.click('[data-act="wizard-gender"][data-g="' + g + '"]');
+      if (await has(p, '[data-act="wizard-avatar"][data-a="' + a + '"]')) await p.click('[data-act="wizard-avatar"][data-a="' + a + '"]');
+      if (await has(p, '[data-act="wizard-pet"]')) { await p.click('[data-act="wizard-pet"][data-p="' + pet + '"]'); if (shots) await shot(p, '09-crianca-pet'); }
+      else if (shots && i === 0) await shot(p, '08-crianca-visual');
+      await p.click('[data-act="wizard-next"]');
+    }
+    await p.waitForSelector('[data-act="wizard-finish"]');
+    if (shots) await shot(p, '10-crianca-pronta');
+    await p.click('[data-act="wizard-finish"]'); await screen(p, 'setup');
+  };
+  const newFamily = async (p, kids, shots) => {
+    await p.goto('http://localhost:5199/'); await screen(p, 'welcome');
+    if (shots) await shot(p, '01-boas-vindas');
+    await p.click('[data-act="start-parent"]'); await screen(p, 'start-parent');
+    if (shots) await shot(p, '02-familia-nova-ou-existente');
+    await p.click('[data-act="family-new"]'); await screen(p, 'setup');
+    if (shots) await shot(p, '03-criar-familia');
+    await p.click('[data-act="setup-go"]'); await p.waitForSelector('[data-act="pin-key"]');
+    if (shots) await shot(p, '04-pin');
+    await pin(p); await pin(p);
+    await p.waitForSelector('#sq-a');
+    if (shots) await shot(p, '05-pergunta-seguranca');
+    await p.fill('#sq-a', 'Rex'); await p.click('[data-act="setup-question"]');
+    await p.waitForSelector('[data-act="setup-kids-done"]');
+    if (shots) await shot(p, '06-criancas-vazio');
+    for (const k of kids) {
+      if (shots && k[0] === 'Ana') { await p.click('[data-act="wizard-start"]'); await screen(p, 'wizard'); await shot(p, '07-crianca-nome'); await p.click('[data-act="wizard-back"]'); await screen(p, 'setup'); }
+      await kid(p, ...k, shots && k[0] === 'Ana');
+    }
+    if (shots) await shot(p, '11-criancas-lista');
+    await p.click('[data-act="setup-kids-done"]'); await p.waitForSelector('.tplrow');
+    await p.locator('.tplgroup').first().locator('[data-act="tpl-group"]').click();
+    await p.click('[data-act="tpl-toggle"][data-id="a6.table"]');
+    await p.click('[data-act="tpl-toggle"][data-id="a6.homework"]');
+    if (shots) {
+      await p.evaluate(() => scrollTo(0, 0));
+      await shot(p, '12-modelos-de-tarefas');
+      await shot(p, '12b-modelos-de-tarefas-inteira', true);
+    }
+    await p.click('[data-act="tpl-add"]'); await p.waitForSelector('[data-act="setup-where"]');
+    if (shots) { await p.waitForTimeout(2800); await shot(p, '13-onde-jogam'); }
+  };
+
+  // A · one device for everyone
+  const A = await mk();
+  await newFamily(A.p, [['Ana', 'F', 'girl_1', 'capi'], ['Leo', 'M', 'boy_1', 'caramelo']], true);
+  await A.p.click('[data-act="setup-where"][data-w="together"]'); await A.p.waitForSelector('[data-act="setup-done"]');
+  await shot(A.p, '14-dicas');
+  await A.p.click('[data-act="setup-done"]'); await screen(A.p, 'players');
+  await shot(A.p, '15-quem-vai-jogar');
+  await A.p.evaluate(() => { S.profiles.forEach(P => { P.tutorialDone = true; }); save(); });
+  await A.p.click('.pcard[data-act="play"]'); await screen(A.p, 'home');
+  await A.p.evaluate(() => { const P = S.profiles[0]; const tk = Engine.tasksFor(S, P, Dates.today())[0]; Engine.markDone(S, P, tk.id); save(); render(); });
+  await shot(A.p, '16-casa-da-crianca');
+  await A.p.evaluate(() => document.querySelector('.col-r').scrollIntoView());
+  await shot(A.p, '16b-tarefas-do-dia');
+  await A.p.evaluate(() => scrollTo(0, 0));
+  await A.p.click('[data-act="parents"]'); await screen(A.p, 'pin');
+  await shot(A.p, '17-pin-dos-pais');
+  await pin(A.p); await screen(A.p, 'approve');
+  await shot(A.p, '18-aprovar');
+  await A.p.evaluate(() => go('panel')); await screen(A.p, 'panel');
+  await shot(A.p, '19-painel', true);
+  await A.p.click('[data-act="device-pick"]'); await A.p.waitForSelector('[data-act="device-set"]');
+  await shot(A.p, '20-este-aparelho');
+  await A.p.click('.sheet [data-act="modal-close"]');
+  await A.p.evaluate(() => go('tasks')); await screen(A.p, 'tasks');
+  await shot(A.p, '27-tarefas');
+  await A.p.click('[data-act="go-templates"]'); await screen(A.p, 'templates');
+  await A.p.click('[data-act="tpl-age"][data-a="9-12"]');
+  await A.p.click('[data-act="tpl-toggle"][data-id="a9.dishes"]');
+  await A.p.click('[data-act="tpl-toggle"][data-id="a9.sweep"]');
+  await A.p.evaluate(() => scrollTo(0, 0));
+  await shot(A.p, '28-modelos-no-painel');
+  // D · games (RF-JOG-01..06): the parents' choice, the locked area, the list and some games
+  await A.p.evaluate(() => go('panel'));
+  await A.p.click('[data-act="games-pref"]'); await A.p.waitForSelector('[data-act="games-set"]');
+  await shot(A.p, '34-pais-jogos');
+  await A.p.click('[data-act="games-set"][data-v="after"]');
+  await A.p.waitForTimeout(2800);
+  await A.p.evaluate(() => { ui.profileId = S.profiles[1].id; go('play'); });
+  await shot(A.p, '30-brincar-depois-das-tarefas');
+  await A.p.evaluate(() => { S.settings.games = 'on'; save(); ui.profileId = S.profiles[0].id; go('play'); });
+  await shot(A.p, '29-brincar');
+  await A.p.evaluate(() => { go('game', { id: 'ttt' }); Ttt.play(4, 'x'); });
+  await A.p.waitForTimeout(1100);
+  await shot(A.p, '31-jogo-da-velha');
+  await A.p.evaluate(() => { Play.stop(); go('game', { id: 'blocks' }); });
+  await A.p.waitForTimeout(2500);
+  await shot(A.p, '32-bloquinhos');
+  await A.p.evaluate(() => { Play.stop(); go('game', { id: 'checkers' }); });
+  await A.p.waitForTimeout(400);
+  await A.p.evaluate(() => { const m = Ck.st.legal[2]; Ck.st.sel = m.from; Ck.draw(); });
+  await shot(A.p, '33-damas');
+  await A.p.evaluate(() => { Play.stop(); go('game', { id: 'bubbles' }); });
+  await A.p.waitForTimeout(3000);
+  await A.p.evaluate(() => { Bubbles.st.score = 23; Bubbles.st.time = 0.05; });
+  await A.p.waitForTimeout(1200);
+  await shot(A.p, '35-fim-de-jogo');
+  await A.p.evaluate(() => { closeModal(); Play.stop(); go('panel'); });
+  await A.p.click('.phead .btn[data-act="panel-exit"]');
+  await A.p.waitForTimeout(300);
+  out.backTo = await A.p.evaluate(() => ui.screen + ':' + (ui.profileId && Engine.profile(S, ui.profileId).name));
+  await A.c.close();
+
+  // B · the parents' phone
+  const B = await mk();
+  await newFamily(B.p, [['Bia', 'F', 'girl_2', 'mingau']], false);
+  await B.p.click('[data-act="setup-where"][data-w="own"]'); await screen(B.p, 'family');
+  await B.p.waitForSelector('.famcode');
+  await B.p.waitForTimeout(2800);
+  await shot(B.p, '21-familia-online-codigo', true);
+  const code = await B.p.evaluate(() => familyCode());
+  await B.p.reload(); await screen(B.p, 'parents-lock');
+  await shot(B.p, '22-celular-dos-pais-pin');
+  await pin(B.p); await screen(B.p, 'panel');
+  await shot(B.p, '23-celular-dos-pais-painel');
+
+  // C · the kid's phone
+  const C = await mk();
+  await C.p.goto('http://localhost:5199/'); await screen(C.p, 'welcome');
+  await C.p.click('[data-act="family-join-kid"]'); await screen(C.p, 'family-join');
+  await C.p.fill('#join-code', code);
+  await shot(C.p, '24-crianca-codigo');
+  await C.p.click('[data-act="join-go"]'); await screen(C.p, 'family-pick');
+  await shot(C.p, '25-quem-joga-aqui');
+  await C.p.click('[data-act="pick-kid"]'); await C.p.click('[data-act="pick-done"]');
+  await C.p.waitForTimeout(800);
+  await C.p.evaluate(() => { S.profiles.forEach(P => { P.tutorialDone = true; }); save(); });
+  await C.p.reload(); await screen(C.p, 'home');
+  await shot(C.p, '26-celular-da-crianca');
+  out.kidReload = await C.p.evaluate(() => ui.screen + ':' + deviceMode());
+  await B.c.close(); await C.c.close();
+  return out;
+}
