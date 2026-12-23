@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the itch.io page images (cover, hero, description banners, sidebar screenshots) in docs/itch/img
 from the app captures in .playwright-mcp/shots (made by tools/itch-shots.js). Run: npm run itch:images"""
+import json
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -9,7 +10,7 @@ ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / '.playwright-mcp/shots'
 OUT = ROOT / 'docs/itch/img'
 (OUT / 'screenshots').mkdir(parents=True, exist_ok=True)
-FONT = str(ROOT / 'assets/fonts/ninja-adventure.ttf')
+FONT = str(ROOT / 'art/fonts/ninja-adventure.ttf')
 INK = (43, 36, 32)
 BROWN = (122, 62, 18)
 CREAM = (255, 248, 238)
@@ -34,8 +35,23 @@ WARM = [(0, (247, 201, 139)), (0.45, (244, 168, 106)), (1, (233, 140, 119))]
 SOFT = [(0, (255, 244, 228)), (1, (252, 222, 196))]
 
 
+def with_orange(im, orange):
+    """Capi with the orange on her head, on the point where the app puts it."""
+    x, y = json.loads((ROOT / 'art/pets/capi.json').read_text(encoding='utf-8'))['moves']['head'][0]
+    ax, ay = json.loads((ROOT / 'art/anchors.json').read_text(encoding='utf-8'))['orange']
+    left, top = round(x * 2 - ax), round(y * 2 - ay)
+    out = Image.new('RGBA', (im.width, im.height + max(0, -top)), (0, 0, 0, 0))
+    out.alpha_composite(im, (0, out.height - im.height))
+    out.alpha_composite(orange, (left, top + out.height - im.height))
+    return out
+
+
 def sprite(name, scale):
-    im = Image.open(ROOT / f'assets/sprites/pets/{name}.png').convert('RGBA')
+    fw, fh = json.loads((ROOT / f'art/pets/{name}.json').read_text(encoding='utf-8'))['frame']
+    im = Image.open(ROOT / f'art/pets/{name}.png').convert('RGBA').crop((0, 0, fw, fh - 2))  # first frame, standing
+    if name == 'capi':  # with her orange, like in the app
+        orange = Image.open(ROOT / 'art/items/orange.png').convert('RGBA')
+        im = with_orange(im, orange)
     return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
 
 
@@ -111,9 +127,9 @@ def banner(shots, out, w=1260, pw=340, pad=44):
 
 
 title_card(630, 500, ['TASK DAY', 'HERO'], 78, 'house chores with Brazilian pets', 24,
-           ['caramelo', 'capi', 'mingau'], 6, OUT / 'cover.png')
+           ['caramelo', 'capi', 'mingau'], 3, OUT / 'cover.png')
 title_card(1260, 520, ['TASK DAY HERO'], 104, 'house chores become an adventure', 34,
-           ['bicudo', 'caramelo', 'capi', 'mingau', 'soneca'], 7, OUT / 'hero.png')
+           ['bicudo', 'caramelo', 'capi', 'mingau', 'soneca'], 4, OUT / 'hero.png')
 banner(['p02-players.png', 'p03-home.png', 'p05-box-reveal.png'], OUT / '01-kids.png')
 banner(['p06-pets.png', 'p07-bag.png', 'p09-trophies.png'], OUT / '02-collect.png')
 banner(['p10-approve.png', 'p12-pot.png', 'p13-rewards.png'], OUT / '03-parents.png')

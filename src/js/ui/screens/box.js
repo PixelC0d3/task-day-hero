@@ -4,29 +4,28 @@
 
 const oldestBox = P => P.pendingBoxes.slice().sort((a, b) => (a.earnedOn < b.earnedOn ? -1 : 1))[0];
 /* RF-V1-07: themed boxes get the season's decoration */
-const seasonDeco = s => (s ? '<span class="season-deco" aria-hidden="true">' + s.deco[1] + '</span>' : '');
-const seasonTag = s => (s ? '<small class="season-tag">' + s.deco[1] + ' ' + t('season.tag', { season: t('season.' + s.id) }) + '</small>' : '');
-const seasonGarland = s => (s ? '<div class="garland" aria-hidden="true">' + [0, 1, 2, 1, 0, 1, 2].map(i => s.deco[i]).join('') + '</div>' : '');
+const seasonDeco = s => (s ? '<span class="season-deco">' + icon(s.deco[1]) + '</span>' : '');
+const seasonTag = s => (s ? '<span class="season-tag">' + t('season.tag', { season: t('season.' + s.id) }) + '</span>' : '');
+const seasonGarland = s => (s ? '<div class="garland" aria-hidden="true">' + [0, 1, 2, 1, 0, 1, 2].map(i => icon(s.deco[i])).join('') + '</div>' : '');
+const oddsButton = () => '<button class="ibtn tx" data-act="box-odds">' + icon('dice') + t('box.odds') + '</button>';
 
 function boxButton(P) {
   const today = Dates.today();
   const info = Engine.dayInfo(S, P, today);
-  const odds = '<button class="btn ghost" data-act="box-odds">' + t('box.odds') + '</button>';
   if (P.pendingBoxes.length) {
     const box = oldestBox(P);
     const season = Engine.boxSeason(box);
     const n = P.pendingBoxes.length;
-    return '<div class="boxbtn ready' + (season ? ' season s-' + season.id : '') + '"><button class="boxopen" data-act="box-open"><span class="boxart">' + sprite(box.tier, 4, 'wob') + seasonDeco(season) + '</span>' +
-      (n > 1 ? '<span class="badge-n">' + n + '</span>' : '') + '<span><span class="pf">' + t('box.open') + '</span><small>' + t('tier.' + box.tier) + '</small>' + seasonTag(season) + '</span></button>' + odds + '</div>';
+    return '<div class="boxbtn ready"><button class="btn gold boxopen" data-act="box-open"><span class="boxart">' + sprite(box.tier, 4, 'wob') + seasonDeco(season) +
+      (n > 1 ? '<span class="badge-n">' + n + '</span>' : '') + '</span><span class="grow">' + t('box.open') + '<small>' + t('tier.' + box.tier) + '</small>' + seasonTag(season) + '</span></button>' + oddsButton() + '</div>';
   }
   if (info.neutral) return '';
   const season = Engine.season(today);
-  if (info.complete) return '<div class="boxbtn done">' + sprite(Engine.tierFor(P.streak).id, 3) + '<span class="b">✓ ' + t('box.today.done') + '</span>' + odds + '</div>';
-  const missing = Math.max(0, info.goal - info.approved);
-  const waiting = S.log.filter(e => e.profile === P.id && e.date === today && e.status === 'done' && e.required).length;
+  if (info.complete) return '<div class="boxbtn done"><span class="boxart">' + sprite(Engine.tierFor(P.streak).id + '_open', 4) + '<i class="lk">' + icon('check') + '</i></span><b class="grow">' + t('box.today.done') + '</b>' + oddsButton() + '</div>';
+  const missing = Math.max(0, info.goal - info.approved), waiting = waitingToday(P);
   const next = Engine.tierFor(P.streak + 1).id;
-  return '<div class="boxbtn locked"><span class="lockbox">' + sprite(next, 3) + '<i>' + sprite('lock', 2) + '</i>' + seasonDeco(season) + '</span><span class="grow"><b>' + t('tier.' + next) + '</b><small>' +
-    tn('box.missing', missing) + (waiting ? ' · ' + tn('box.waiting', waiting) : '') + '</small>' + seasonTag(season) + '</span>' + odds + '</div>';
+  return '<div class="boxbtn locked"><span class="boxart">' + sprite(next, 4) + '<i class="lk">' + icon('lock_s') + '</i>' + seasonDeco(season) + '</span><span class="grow"><b>' + t('tier.' + next) + '</b><small>' +
+    tn('box.missing', missing) + (waiting ? ' · ' + tn('box.waiting', waiting) : '') + '</small>' + seasonTag(season) + '</span>' + oddsButton() + '</div>';
 }
 
 /* ---------- opening ---------- */
@@ -46,7 +45,7 @@ function showBox() {
     const skip = P.stats.boxesOpened > 0 && b.stage === 'shake' ? '<button class="btn ghost" data-act="box-skip">' + t('box.skip') + ' »</button>' : '';
     html = '<div class="celeb boxing ' + b.stage + (season ? ' season s-' + season.id : '') + '" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' +
       seasonGarland(season) + '<h2 class="pf t-l" id="celeb-t">' + t('tier.' + box.tier) + '</h2>' + seasonTag(season) +
-      '<button class="boxtap" data-act="box-tap" aria-label="' + t('box.tap') + '">' + sprite(box.tier, 8) + '</button>' +
+      '<button class="boxtap" data-act="box-tap" aria-label="' + t('box.tap') + '">' + sprite(box.tier + (b.stage === 'shake' ? '' : '_open'), 8) + '</button>' +
       '<p class="b">' + t(b.stage === 'shake' ? 'box.tap' : 'box.opening') + '</p>' + skip + '</div></div>';
   }
   ui.celebration = html;
@@ -54,6 +53,7 @@ function showBox() {
   Sound.play(b.stage === 'reveal' ? 'reveal' : b.stage === 'opening' ? 'open' : 'shake');
   const f = $('#layer [autofocus]') || $('#layer .boxtap');
   if (f) f.focus();
+  if (b.stage === 'reveal') setTimeout(() => burst($('#layer .celeb-stage.item'), 24), 550);
 }
 /** The draw happens on the tap and is saved at once; the animation only shows it (≈ 3 s in all). */
 function drawBox() {
@@ -79,6 +79,12 @@ ACTIONS['box-skip'] = () => {
   b.stage = 'reveal';
   showBox();
 };
+/** The prize, as big as the screen allows, over its open box: both with the same pixel. The front of the box is drawn again on top, so the prize comes from inside. */
+function prizeStage(r) {
+  const it = ITEM[r.item], a = it.type === 'background' ? { w: 45, h: 28 } : PET_ANIMS[it.art] || SPRITE[it.art || r.item], h = 12 + Math.max(12, a.h);
+  const tall = innerHeight > 699, z = Math.max(3, Math.min(tall ? 8 : 6, Math.floor(210 / a.w), Math.floor((tall ? 250 : 186) / h))), box = cls => sprite(r.box.tier + '_open', z * 2, cls);
+  return '<div class="celeb-stage item" style="--z:' + z + 'px;height:' + (48 + z * h) + 'px">' + box('bx') + itemIcon(r.item, z * 2, 'it') + box('bx fr') + plusStars(r.stars) + '</div>';
+}
 function revealHtml(P, r) {
   const it = ITEM[r.item];
   const slot = Engine.slotOf(r.item);
@@ -87,10 +93,10 @@ function revealHtml(P, r) {
   const season = r.rarity === 'seasonal' ? SEASONS.find(s => s.id === r.season) : null;
   return '<div class="celeb reveal' + (season ? ' season s-' + season.id : '') + '" style="--ray:var(--' + r.rarity + ')" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' +
     seasonGarland(season) + '<h2 class="pf t-l" id="celeb-t">' + t(r.duplicate ? 'box.dup.title' : season ? 'season.got' : 'box.new') + '</h2>' +
-    '<div class="celeb-stage item">' + itemIcon(r.item, 7, 'popin') + '<span class="plus">+' + r.stars + sprite('star', 3) + '</span></div>' +
+    prizeStage(r) +
     '<p class="pf t-m">' + t('item.' + r.item) + '</p><p>' + rarityChip(r.rarity) + ' <span class="sub">' + t('itemtype.' + it.type) + '</span></p>' +
     (r.duplicate ? '<p class="b dup">' + t('box.dup', { n: r.dupStars }) + '</p>' : '') +
-    (r.voucher ? '<div class="voucher">' + sprite('voucher', 3) + '<span><b>' + t('box.voucher') + '</b><br>' + esc(r.voucher.text) + '</span></div>' : '') +
+    (r.voucher ? '<div class="voucher fact">' + icon('ticket') + '<span><b>' + t('box.voucher') + '</b><br>' + esc(r.voucher.text) + '</span></div>' : '') +
     '<div class="row ctr gap">' + (useNow ? '<button class="btn gold" data-act="box-use" autofocus>' + t('box.use') + '</button>' : '') +
     (more ? '<button class="btn teal" data-act="box-next"' + (useNow ? '' : ' autofocus') + '>' + t('box.next', { n: more }) + '</button>' : '') +
     '<button class="btn' + (useNow || more ? ' ghost' : ' gold') + '" data-act="box-close"' + (useNow || more ? '' : ' autofocus') + '>' + t(useNow ? 'box.keep' : 'celeb.yay') + '</button></div></div></div>';
@@ -121,7 +127,7 @@ function seasonOdds(P, season) {
   if (!season) return '';
   const owned = Engine.owns(P, season.item);
   const until = formatDate(Dates.today().slice(0, 4) + '-' + season.to);
-  return '<div class="oddsbox season-odds">' + itemIcon(season.item, 3) + '<div class="grow"><b>' + season.deco[1] + ' ' + t('season.' + season.id) + ' · ' + t('item.' + season.item) + '</b><br><small>' +
+  return '<div class="oddsbox season-odds">' + itemIcon(season.item, 4) + '<div class="grow"><b>' + t('season.' + season.id) + ' · ' + t('item.' + season.item) + '</b><br><small>' +
     (owned ? t('season.owned') : t('season.odds', { date: until, n: Math.round(RULES.seasonChance * 100) })) + '</small></div></div>';
 }
 ACTIONS['box-odds'] = () => {
@@ -130,7 +136,7 @@ ACTIONS['box-odds'] = () => {
   const cur = pending ? Engine.tier(pending.tier) : Engine.tierFor(P.streak + 1);
   const next = Engine.nextTier(pending ? pending.streakAt : P.streak + 1);
   openModal('<h2 class="pf t-m">' + t('box.odds') + '</h2><div class="oddsbox">' + sprite(cur.id, 4) + '<div class="grow"><b>' + t(pending ? 'box.odds.saved' : 'box.odds.next') + '</b><br>' + t('tier.' + cur.id) + '</div></div>' +
-    oddsTable(cur) + seasonOdds(P, pending ? Engine.boxSeason(pending) : Engine.season()) + (next ? '<h3 class="lbl mt">' + t('box.odds.level', { box: t('tier.' + next.id), n: next.minStreak }) + '</h3><div class="oddsbox">' + sprite(next.id, 3) +
-    '<div class="grow sub">' + tn('box.odds.days', Math.max(0, next.minStreak - P.streak)) + '</div></div>' + oddsTable(next) : '') +
+    oddsTable(cur) + seasonOdds(P, pending ? Engine.boxSeason(pending) : Engine.season()) + (next ? '<div class="oddsbox">' + sprite(next.id, 4) + '<div class="grow"><b>' + t('box.odds.level', { box: t('tier.' + next.id), n: next.minStreak }) + '</b><br><small>' +
+    tn('box.odds.days', Math.max(0, next.minStreak - P.streak)) + '</small></div></div>' + oddsTable(next) : '') +
     '<p class="sub mt">' + t('box.odds.dup') + '</p><button class="btn teal mt" data-act="modal-close" autofocus>' + t('common.ok') + '</button>');
 };

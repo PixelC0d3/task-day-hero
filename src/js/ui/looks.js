@@ -1,93 +1,73 @@
 'use strict';
-/* Character composer: draws the outfit layer and the hair layer on a 20x22 canvas, swaps the
- * key colors for the chosen ones and registers the result as a CSS class (.lk-...).
- * If the canvas cannot be read (e.g. opening index.html straight from disk), the app falls back
- * to the 6 ready-made sprites in assets/sprites/characters/. */
+/* Character composer (RF-PER-07): stacks the parts of tools/kid.py (back hair, body, head, face, front hair) in the 4
+ * frames of the character, swaps the key colors for the chosen ones and registers the column as a CSS class (.lk-...).
+ * The parts come inside the script (LOOK_PARTS.url), so their pixels can be read even with the page opened from disk. */
 
-const LOOK_PARTS = {
-  hair_pigtails: 'assets/sprites/characters/parts/hair_pigtails.png',
-  hair_long: 'assets/sprites/characters/parts/hair_long.png',
-  hair_puffs: 'assets/sprites/characters/parts/hair_puffs.png',
-  hair_short: 'assets/sprites/characters/parts/hair_short.png',
-  hair_curly: 'assets/sprites/characters/parts/hair_curly.png',
-  hair_cap: 'assets/sprites/characters/parts/hair_cap.png',
-  body_dress: 'assets/sprites/characters/parts/body_dress.png',
-  body_skirt: 'assets/sprites/characters/parts/body_skirt.png',
-  body_pants: 'assets/sprites/characters/parts/body_pants.png',
-};
-/* Key colors painted in the parts (see the README in the parts folder). */
-const LOOK_KEYS = {
-  hair: 'ff0000', hairLight: 'ff7f7f', skin: '00ff00', skinShade: '008000', blush: '7fff7f', eyes: '0000ff',
-  top: 'ffff00', topShade: '808000', bottom: '00ffff', bottomShade: '008080', shoes: 'ff8000',
-};
+/* rest, breathe, blink, cheer: [arms, face, height of the head] */
+const LOOK_FRAMES = [['down', 'open', 0], ['down', 'open', 1], ['down', 'closed', 0], ['up', 'happy', -1]];
 
 const Looks = {
-  images: {},
   ready: false,
   classes: new Set(),
   sheet: null,
+  parts: null,
   load() {
-    const jobs = Object.entries(LOOK_PARTS).map(([name, src]) => new Promise(resolve => {
+    return new Promise(resolve => {
       const img = new Image();
-      img.onload = () => { this.images[name] = img; resolve(); };
-      img.onerror = () => resolve();
-      img.src = src;
-    }));
-    return Promise.all(jobs).then(() => { this.ready = this.canvasUsable(); });
+      img.onload = () => {
+        this.parts = img;
+        this.sheet = document.head.appendChild(document.createElement('style')).sheet;
+        this.ready = true;
+        resolve();
+      };
+      img.onerror = resolve;
+      img.src = LOOK_PARTS.url;
+    });
   },
-  canvasUsable() {
-    if (Object.keys(this.images).length !== Object.keys(LOOK_PARTS).length) return false;
-    try {
-      const c = document.createElement('canvas');
-      c.width = c.height = 1;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(this.images.body_dress, 0, 0);
-      ctx.getImageData(0, 0, 1, 1); // throws on a tainted canvas
-      const style = document.createElement('style');
-      style.id = 'looks';
-      document.head.appendChild(style);
-      this.sheet = style.sheet;
-      return true;
-    } catch (e) { return false; }
-  },
-  /** CSS class for a look, composing it the first time; null when composing is not possible. */
+  /** CSS class for a look, composing it the first time. */
   classFor(look) {
-    if (!this.ready || !look) return null;
+    if (!this.ready || !look) return '';
     const cls = 'lk-' + ['hair', 'hairColor', 'skin', 'eyes', 'outfit', 'top', 'bottom', 'shoes'].map(k => look[k]).join('-');
     if (!this.classes.has(cls)) {
-      this.sheet.insertRule('.' + cls + '{--w:20;--h:22;background-image:url(' + this.compose(look) + ')}', this.sheet.cssRules.length);
+      this.sheet.insertRule('.' + cls + '{background-image:url(' + this.compose(look).toDataURL() + ')}', this.sheet.cssRules.length);
       this.classes.add(cls);
     }
     return cls;
   },
+  /** Key color -> chosen color. Each choice of content.js gives 5 tones: shine, light, main, shade and line. */
   palette(look) {
     const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-    const [hairMain, hairLight] = LOOK_OPTIONS.hairColor[look.hairColor];
-    const [skin, skinShade, blush] = LOOK_OPTIONS.skin[look.skin];
-    const [top, topShade] = LOOK_OPTIONS.cloth[look.top], [bottom, bottomShade] = LOOK_OPTIONS.cloth[look.bottom];
-    return {
-      [LOOK_KEYS.hair]: rgb(hairMain), [LOOK_KEYS.hairLight]: rgb(hairLight),
-      [LOOK_KEYS.skin]: rgb(skin), [LOOK_KEYS.skinShade]: rgb(skinShade), [LOOK_KEYS.blush]: rgb(blush),
-      [LOOK_KEYS.eyes]: rgb(LOOK_OPTIONS.eyes[look.eyes]),
-      [LOOK_KEYS.top]: rgb(top), [LOOK_KEYS.topShade]: rgb(topShade),
-      [LOOK_KEYS.bottom]: rgb(bottom), [LOOK_KEYS.bottomShade]: rgb(bottomShade),
-      [LOOK_KEYS.shoes]: rgb(LOOK_OPTIONS.shoes[look.shoes]),
-    };
+    const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return x.map((v, i) => Math.round(v + (y[i] - v) * k)); };
+    const white = '#FFFFFF', dark = '#1C1030', L = LOOK_OPTIONS, K = LOOK_PARTS.keys, map = {};
+    const hair = L.hairColor[look.hairColor], skin = L.skin[look.skin], shoes = L.shoes[look.shoes];
+    const cloth = c => [mix(c[0], white, .45), mix(c[0], white, .2), rgb(c[0]), rgb(c[1]), mix(c[1], dark, .45)];
+    const put = (key, tones) => K[key].forEach((k, i) => { map[parseInt(k, 16)] = tones[i]; });
+    put('hair', [mix(hair[1], white, .3), rgb(hair[1]), rgb(hair[0]), mix(hair[0], dark, .32), mix(hair[0], dark, .6)]);
+    put('skin', [mix(skin[0], white, .45), mix(skin[0], white, .18), rgb(skin[0]), rgb(skin[1]), mix(skin[1], '#4A1420', .5)]);
+    put('top', cloth(L.cloth[look.top]));
+    put('bottom', cloth(L.cloth[look.bottom]));
+    put('shoes', [mix(shoes, white, .3), rgb(shoes), mix(shoes, dark, .35)]);
+    put('eyes', [rgb(L.eyes[look.eyes])]);
+    put('blush', [rgb(skin[2])]);
+    return map;
   },
+  /** The column of 4 frames, as a canvas (the games draw from it). */
   compose(look) {
-    const c = document.createElement('canvas');
-    c.width = 20; c.height = 22;
+    const { w, h, cols, cells } = LOOK_PARTS, c = document.createElement('canvas');
+    c.width = w; c.height = h * LOOK_FRAMES.length;
     const ctx = c.getContext('2d');
-    ctx.drawImage(this.images['body_' + look.outfit], 0, 0);
-    ctx.drawImage(this.images['hair_' + look.hair], 0, 0);
-    const img = ctx.getImageData(0, 0, 20, 22);
-    const d = img.data, map = this.palette(look);
+    LOOK_FRAMES.forEach(([arms, face, dy], f) => {
+      for (const name of ['back_' + look.hair, 'body_' + look.outfit + '_' + arms, 'head', 'face_' + face, 'hair_' + look.hair]) {
+        const i = cells.indexOf(name), y = name[0] === 'b' && name[1] === 'o' ? 0 : dy, cut = Math.max(0, y);
+        if (i >= 0) ctx.drawImage(this.parts, i % cols * w, Math.floor(i / cols) * h, w, h - cut, 0, f * h + y, w, h - cut);
+      }
+    });
+    const img = ctx.getImageData(0, 0, w, c.height), d = img.data, map = this.palette(look);
     for (let i = 0; i < d.length; i += 4) {
-      if (!d[i + 3]) continue;
-      const to = map[((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, '0')];
+      const to = d[i + 3] && map[d[i] << 16 | d[i + 1] << 8 | d[i + 2]];
       if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; }
     }
     ctx.putImageData(img, 0, 0);
-    return c.toDataURL('image/png');
+    return c;
   },
 };

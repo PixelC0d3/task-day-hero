@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4A86A">
+<meta name="theme-color" content="#FBE7C4">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Tarefas de casa viram aventura: estrelas, pets brasileiros e uma caixa surpresa por dia.">
 <title>Task Day Hero</title>
@@ -16,15 +16,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Day Hero">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- styles: base → layout → components → sprites (generated) → screens -->
+<!-- styles: base → layout → components → screens -->
 <link rel="stylesheet" href="src/styles/base.css">
 <link rel="stylesheet" href="src/styles/layout.css">
 <link rel="stylesheet" href="src/styles/components.css">
-<link rel="stylesheet" href="src/styles/sprites.css">
-<link rel="stylesheet" href="src/styles/screens/welcome.css">
-<link rel="stylesheet" href="src/styles/screens/wizard.css">
-<link rel="stylesheet" href="src/styles/screens/players.css">
+<link rel="stylesheet" href="src/styles/screens/start.css">
 <link rel="stylesheet" href="src/styles/screens/home.css">
+<link rel="stylesheet" href="src/styles/screens/album.css">
 <link rel="stylesheet" href="src/styles/screens/parents.css">
 <link rel="stylesheet" href="src/styles/screens/games.css">
 </head>
@@ -39,8 +37,10 @@
 <script src="src/js/probe.js"></script>
 <script src="src/js/config.js"></script>
 <script src="src/js/content.js"></script>
-  <script src="src/js/generated/task-art.js"></script>
+<script src="src/js/generated/task-art.js"></script>
+<script src="src/js/generated/sprites.js"></script>
 <script src="src/js/generated/pet-anims.js"></script>
+<script src="src/js/generated/look-parts.js"></script>
 <script src="src/js/i18n/i18n.js"></script>
 <script src="src/js/i18n/pt-BR.js"></script>
 <script src="src/js/i18n/en.js"></script>
@@ -56,12 +56,16 @@
 <script src="src/js/engine/items.js"></script>
 <script src="src/js/engine/pot.js"></script>
 <script src="src/js/engine/report.js"></script>
-  <script src="src/js/engine/games.js"></script>
+<script src="src/js/engine/games.js"></script>
 <script src="src/js/core/cloud.js"></script>
 <script src="src/js/core/sync.js"></script>
 <script src="src/js/ui/core.js"></script>
+<script src="src/js/ui/sprites.js"></script>
 <script src="src/js/ui/looks.js"></script>
+<script src="src/js/ui/petplay.js"></script>
+<script src="src/js/ui/scenery.js"></script>
 <script src="src/js/ui/components.js"></script>
+<script src="src/js/ui/house.js"></script>
 <script src="src/js/ui/look-editor.js"></script>
 <script src="src/js/ui/celebrate.js"></script>
 <script src="src/js/ui/pot.js"></script>
@@ -92,6 +96,7 @@
 <script src="src/js/ui/update.js"></script>
 <script src="src/js/ui/family.js"></script>
 <script src="src/js/ui/device.js"></script>
+<script src="src/js/ui/games/scenes.js"></script>
 <script src="src/js/ui/games/play.js"></script>
 <script src="src/js/ui/games/bubbles.js"></script>
 <script src="src/js/ui/games/memory.js"></script>

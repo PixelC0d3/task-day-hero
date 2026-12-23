@@ -7,6 +7,7 @@
  * has no kid playing here; together otherwise. The parents' panel can fix it ("This device"). */
 
 const DEVICE_MODES = ['together', 'parents', 'kid'];
+const DEVICE_ICON = { together: 'users', parents: 'parent', kid: 'kid' };
 function deviceMode() {
   if (!S) return 'together';
   if (DEVICE_MODES.includes(S.deviceMode)) return S.deviceMode;
@@ -31,6 +32,7 @@ function deviceStart() {
 
 /* The parents' device opens here: the PIN, then the panel. "See the kids" leaves without the PIN. */
 SCREENS['parents-lock'] = {
+  adults: true,
   render() {
     if (parentsUnlocked()) { setTimeout(() => go('panel')); return ''; }
     if (!ui.pinPrompt || !ui.pinPrompt.home) {
@@ -46,7 +48,7 @@ ACTIONS['view-kids'] = () => { ui.pinPrompt = null; ui.pad = null; go('players')
 const KID_SCREENS = ['home', 'streak', 'bag', 'pets', 'trophies'];
 function rememberKid() { ui.returnKid = KID_SCREENS.includes(ui.screen) ? ui.profileId : null; }
 function panelExitLabel() {
-  return deviceMode() === 'parents' && !(ui.parentSession && ui.parentSession.keep) ? '🔒 ' + t('device.lock') : '👧 ' + t('device.toKids');
+  return deviceMode() === 'parents' && !(ui.parentSession && ui.parentSession.keep) ? icon('lock_s') + t('device.lock') : t('device.toKids');
 }
 ACTIONS['panel-exit'] = () => {
   const keep = ui.parentSession && ui.parentSession.keep;
@@ -59,15 +61,15 @@ ACTIONS['panel-exit'] = () => {
 };
 
 /* "This device" in the parents' panel. */
-PANEL_ROWS.push({ order: 5, icon: '📱', label: () => t('device.title'), value: () => t('device.' + deviceMode()), act: 'device-pick' });
+PANEL_ROWS.push({ order: 5, icon: 'phone', label: () => t('device.title'), value: () => t('device.' + deviceMode()), act: 'device-pick' });
 ACTIONS['device-pick'] = () => {
   const mode = deviceMode();
   const kids = hostedKids().length;
-  const option = (id, disabled) => '<button class="choice' + (mode === id ? ' on' : '') + '" data-act="device-set" data-m="' + id + '" aria-pressed="' + (mode === id) + '"' + (disabled ? ' disabled' : '') + '>' +
-    '<b>' + t('device.icon.' + id) + ' ' + t('device.' + id) + '</b><span>' + t('device.' + id + '.text') + '</span></button>';
+  const option = (id, disabled) => choiceCard(DEVICE_ICON[id], t('device.' + id), t('device.' + id + '.text'),
+    'data-act="device-set" data-m="' + id + '"' + (disabled ? ' disabled' : ''), mode === id);
   const pin = mode === 'parents' ? '<button class="tog mt" role="switch" data-act="device-nopin" aria-checked="' + !S.parentsNoPin + '"><span class="txt">' + t('device.askPin') +
     '</span><span class="sw"></span></button><p class="sub small">' + t('device.askPin.text') + '</p>' : '';
-  openModal('<h2 class="pf t-m">📱 ' + t('device.title') + '</h2><p class="sub">' + t('device.text') + '</p><div class="choices mt">' +
+  openModal('<h2 class="pf t-m">' + t('device.title') + '</h2><p class="sub">' + t('device.text') + '</p><div class="choices mt">' +
     option('together') + option('parents') + option('kid', !kids) + '</div>' + (kids ? '' : '<p class="sub small">' + t('device.kid.none') + '</p>') + pin +
     '<button class="btn navy mt" data-act="modal-close">' + t('common.ok') + '</button>');
 };
@@ -93,10 +95,10 @@ ACTIONS['start-parent'] = () => {
   go('start-parent');
 };
 SCREENS['start-parent'] = {
-  render: () => '<div class="page mid ctr">' + adultHeader() + '<h1 class="pf t-l mt2">' + t('start.parent.title') + '</h1>' +
-    '<div class="choices mt2">' +
-    '<button class="choice" data-act="family-new"><b>✨ ' + t('start.parent.new') + '</b><span>' + t('start.parent.new.text') + '</span></button>' +
-    '<button class="choice" data-act="family-join-parent"><b>🔑 ' + t('start.parent.join') + '</b><span>' + t('start.parent.join.text') + '</span></button></div>' +
+  adults: true,
+  render: () => '<div class="page ctr">' + adultHeader(t('start.parent.title')) + '<div class="choices">' +
+    choiceCard('home', t('start.parent.new'), t('start.parent.new.text'), 'data-act="family-new"') +
+    choiceCard('key', t('start.parent.join'), t('start.parent.join.text'), 'data-act="family-join-parent"') + '</div>' +
     '<button class="btn ghost mt" data-act="start-back">' + t('common.back') + '</button></div>',
 };
 ACTIONS['start-back'] = () => go('welcome');

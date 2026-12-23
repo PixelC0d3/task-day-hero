@@ -4,7 +4,7 @@ Projeto: <https://pixelcodes.itch.io/task-day-hero> (canal do butler: `pixelcode
 
 O jogo vai para o itch como **um arquivo só** (`dist/index.html`, com CSS, JS, sprites e fonte embutidos).
 Essa versão não tem manifest nem service worker: dentro do iframe do itch o navegador instalaria a página do
-itch, não o app. Por isso o botão **📲 Instalar o app** dela abre o app no GitHub Pages
+itch, não o app. Por isso o botão **Instalar o app** dela abre o app no GitHub Pages
 (<https://pixelc0d3.github.io/task-day-hero/>, `APP.home` em `src/js/config.js`) numa aba nova, levando o
 progresso de todo mundo; lá o navegador instala no Windows, Linux, Mac, Android e iPhone. Detalhes no
 [README principal](../../README.md#instalar-como-app-pwa).
@@ -70,7 +70,7 @@ start on page load** e **Fullscreen button** marcados. Com 960 de largura o app 
 
 Quem abre a página do itch já recebe a versão mais nova. Para quem deixou o app aberto (o tablet da casa, uma aba
 esquecida), o app confere sozinho se saiu versão nova: 3 segundos depois de abrir, quando volta para a tela e a
-cada 30 minutos aberto. Achou, mostra a modal **✨ Versão nova!**, que só fecha pelo **OK**; o OK abre a versão
+cada 30 minutos aberto. Achou, mostra a modal **Versão nova!**, que só fecha pelo **OK**; o OK abre a versão
 nova no mesmo lugar, com os dados intactos (ficam no navegador, no mesmo domínio para todas as versões). Se outra
 modal, uma comemoração ou uma caixa estiver aberta, ela espera terminar.
 
@@ -103,13 +103,14 @@ editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arras
 1. Abra **Edit game** e role até **Description**.
 2. Clique no botão **`<>`** da barra do editor (código-fonte), apague o que houver, cole todo o
    `descricao.html` e clique em **`<>`** de novo.
-3. O texto aparece com 4 linhas **[IMAGEM: arquivo]**. Em cada uma, clique na linha, apague o aviso e arraste
+3. O texto aparece com 5 linhas **[IMAGEM: arquivo]**. Em cada uma, clique na linha, apague o aviso e arraste
    para ali o arquivo de [`img/`](img) com aquele nome (ou use o botão de imagem do editor):
 
    | Aviso | Arquivo |
    | --- | --- |
    | `[IMAGEM: hero.png]` | `img/hero.png`: nome do app e os pets |
    | `[IMAGEM: 01-kids.png]` | `img/01-kids.png`: quem vai jogar, o dia da criança, a caixa abrindo |
+   | `[IMAGEM: 04-play.png]` | `img/04-play.png`: a área Brincar e os jogos |
    | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: pets, mochila, troféus |
    | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: aprovar tarefas, Pote da Família, recompensas |
 

@@ -1,0 +1,80 @@
+/* T1–T7 · Welcome, who is playing, character creation and the look editor */
+.cover{--ps:6;position:relative;overflow:hidden;height:44vh;min-height:276px;max-height:400px;border-bottom:4px solid var(--rim);text-align:center}
+.cover+.page{min-height:0;padding-top:16px}
+.logo{position:relative;padding-top:calc(20px + var(--sat));margin-bottom:12px;font-size:45px;line-height:45px;color:#FFE08A;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 8px var(--ink),-4px 8px var(--ink),0 8px var(--ink)}
+.parade{display:flex;align-items:flex-end;justify-content:center}
+.parade .fig+.fig{margin-left:-32px}
+.parade .fig:nth-child(2){z-index:1}
+.cover .bubble{max-width:none;font-size:14px;white-space:nowrap}
+.cover .parade{position:absolute;left:0;right:0;bottom:calc(var(--ps)*4px)}
+.lang{width:220px;margin:12px auto}
+
+/* a pet or a kid on a plate of its color */
+.plate{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:8px 0;line-height:0;background:linear-gradient(hsl(var(--hue),78%,87%) 74%,hsl(var(--hue),42%,73%) 0)}
+.plate.F{--hue:342}.plate.M{--hue:204}
+.choices.two,.choices.three{--ps:4;max-width:none}
+.choices.two{--ps:8;grid-template-columns:1fr 1fr}
+.choices.two .choice{flex-direction:column;padding:0 0 14px;text-align:center}
+.choices.two .plate{align-self:stretch;padding-top:16px}
+.choices.two b{font:400 18px/1.2 "NA",ui-rounded,sans-serif;text-transform:uppercase}
+.choices.three .choice{padding:0 14px 4px 0}
+.choices.three .plate{width:128px;padding-top:12px}
+.foot{align-self:stretch;position:sticky;bottom:0;z-index:4;margin:2px -12px calc(-18px - var(--sab));padding:12px 8px calc(12px + var(--sab));background:linear-gradient(transparent,var(--bg) 12px)}
+.page.ctr>.topbar{align-self:stretch}
+.topbar .steps{margin-right:48px}
+.framed{border:4px solid var(--rim);width:100%}
+
+/* T5 · look editor */
+.look-top{--ps:6;position:sticky;top:0;z-index:3;display:flex;align-items:flex-end;height:164px;margin:0 -12px 8px;padding:0 0 12px calc(50% - 150px);overflow:hidden;border:solid var(--rim);border-width:4px 0}
+.look-top .btn{position:absolute;right:8px;bottom:12px}
+.tabs{flex-wrap:nowrap;margin-bottom:8px}
+.tabs button{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:48px;min-height:60px;margin:4px 3px;padding:6px 1px 8px;font-size:12px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.opt{display:flex;justify-content:center;height:72px;padding:4px 0 0;overflow:hidden;line-height:0}
+.opts:not(.hair) .opt{height:108px;align-items:center;padding:0}
+.swatches{display:flex;flex-wrap:wrap;gap:4px}
+.swatch{--hi:var(--c);--lo:var(--c);--ln:var(--ink);--lip:0px;position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0}
+.swatch::after{content:"";position:absolute;inset:-5px}
+
+/* T2 · Who is playing? Each kid is a saved game */
+.pcard{display:flex;align-items:center;gap:12px;width:calc(100% - 8px);padding:0 12px 2px 0;text-align:left}
+.pcard .nm{display:block;margin-bottom:4px}
+.pcard>.ic{align-self:flex-end;margin-bottom:24px}
+.pscene{position:relative;display:flex;align-items:flex-end;justify-content:center;flex:none;width:152px;height:108px;padding-bottom:8px;overflow:hidden;line-height:0}
+.pscene .petfig{margin-left:-24px}
+.btn.pnew{margin-top:12px}
+#pot-slot:not(:empty)+.grid-auto{margin-top:8px}
+.khead .btns{position:absolute;right:12px;top:calc(12px + var(--sat));display:flex}
+.scr-players .khead{height:calc(200px + var(--sat))}
+.scr-players .khead .grow{align-self:flex-end}
+.btn.pedit{margin:12px auto 0}
+@media (max-width:379px){.choices.two{--ps:6}.pscene{width:112px}.pcard{gap:8px;padding-right:8px}.pscene .petfig{margin-left:-32px}}
+@media (min-width:380px) and (min-height:780px){.choices.three{--ps:6}.choices.three .plate{width:168px;padding:0 0 4px}}
+@media (max-height:699px) and (max-width:639px){
+  .cover{--ps:4}
+  .choices.three{grid-template-columns:repeat(3,1fr);gap:4px}
+  .choices.three .choice{flex-direction:column;gap:6px;padding:0 0 8px;text-align:center;font-size:13px}
+  .choices.three .plate{width:auto;align-self:stretch}
+}
+@media (min-width:640px){.cover{--ps:8;height:400px}.parade .fig+.fig{margin-left:0}.logo{font-size:54px;line-height:54px}.btn.pnew{width:auto;margin-left:auto;margin-right:auto}}
+@media (min-width:760px){
+  .choices.three{--ps:6;grid-template-columns:repeat(3,1fr)}
+  .choices.three .choice{flex-direction:column;padding:0 0 12px;text-align:center}
+  .choices.three .plate{width:auto;align-self:stretch}
+  .looked{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+  .look-top{--ps:10;top:16px;justify-content:center;height:370px;margin:4px 0;padding-left:0;border-width:4px}
+  .look-top .btn{top:8px;bottom:auto}
+  .foot{margin:12px 0 -32px}
+  .scr-setup .page,.scr-wizard .page{justify-content:center}
+  .scr-setup .page>.grow,.scr-wizard .page>.grow{flex:0 0 12px}
+  .scr-wizard .page{max-width:780px;padding-top:10px}
+  .scr-wizard .khead{--ps:8;height:35vh}
+  .scr-wizard .choices.three{--ps:8}
+  .scr-wizard .looked{grid-template-columns:300px 1fr}
+  .scr-wizard .look-top{--ps:12;height:min(56vh,560px)}
+  .scr-wizard .opts{--os:6}
+  .scr-wizard .opt{height:108px}
+  .scr-wizard .opts:not(.hair) .opt{height:156px}
+  .scr-wizard .scene{--ps:8}
+}
+@media (min-width:760px) and (min-height:1000px){.scr-wizard .khead{height:40vh}.scr-wizard .scene{--ps:10}.scr-wizard .opts{--os:8}.scr-wizard .opt{height:144px}.scr-wizard .opts:not(.hair) .opt{height:196px}}

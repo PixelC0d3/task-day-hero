@@ -18,7 +18,7 @@ e a aprovação dos pais solta confete.
 **Para brincar:** a área Brincar tem 6 jogos simples em que o pet da criança joga junto: estoura bolhas,
 memória, jogo da velha, bloquinhos, vôlei dos bichos e damas (regras brasileiras). Tem nível fácil e
 difícil e recorde por jogo. Os jogos não dão estrelas, que só vêm das tarefas, e os pais escolhem em
-Pais → 🎮 Jogos se eles ficam sempre liberados, só depois das tarefas do dia ou desligados.
+Pais → Jogos se eles ficam sempre liberados, só depois das tarefas do dia ou desligados.
 
 ![Brincar: a lista de jogos, a memória e o vôlei dos bichos](docs/itch/img/04-play.png)
 
@@ -61,16 +61,16 @@ raridade): abra com `?debug=1` no endereço, depois de definir o PIN.
 
 O app instalável fica no GitHub Pages: <https://pixelc0d3.github.io/task-day-hero/>. Cada push na `main`
 publica a versão nova (o Pages serve a pasta do projeto como está; o `.nojekyll` evita o processamento do
-Jekyll), e o app instalado mostra a modal **✨ Versão nova!**.
+Jekyll), e o app instalado mostra a modal **Versão nova!**.
 
-- **PC (Chrome, Edge) no Windows, Linux, Mac e ChromeOS:** botão **📲 Instalar o app** em "Quem vai jogar?"
+- **PC (Chrome, Edge) no Windows, Linux, Mac e ChromeOS:** botão **Instalar o app** em "Quem vai jogar?"
   (ou o ícone de instalar na barra de endereço).
-- **Android (Chrome):** botão **📲 Instalar o app**, ou menu ⋮ → *Instalar app*.
-- **iPhone e iPad (Safari):** botão **📲 Instalar o app**, que mostra o passo a passo:
-  Compartilhar ⬆️ → *Adicionar à Tela de Início*.
+- **Android (Chrome):** botão **Instalar o app**, ou menu ⋮ → *Instalar app*.
+- **iPhone e iPad (Safari):** botão **Instalar o app**, que mostra o passo a passo:
+  Compartilhar → *Adicionar à Tela de Início*.
 
 **Vindo do itch.io:** dentro da página do itch o navegador instalaria a página do itch, não o app. Lá, o botão
-**📲 Instalar o app** abre o endereço do Pages numa aba nova e entrega a ela o progresso de todo mundo, por
+**Instalar o app** abre o endereço do Pages numa aba nova e entrega a ela o progresso de todo mundo, por
 mensagem entre as duas abas (sem limite de tamanho, e nada fica no endereço ou no histórico). A aba nova
 pergunta se traz o progresso; se o aparelho já tiver dados ali, pede o PIN dos pais antes de trocar.
 
@@ -78,10 +78,10 @@ O navegador só instala o app em **HTTPS** ou em **localhost**: `http://<ip-do-p
 celular, mas não para instalar.
 
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo `sw.js` (`npm run sw`);
-quando o app instalado baixa a versão nova, a modal **✨ Versão nova!** atualiza no OK. O `npm run sw` também
+quando o app instalado baixa a versão nova, a modal **Versão nova!** atualiza no OK. O `npm run sw` também
 grava o `version.json` com a versão do `config.js`: o app o consulta ao abrir, ao voltar para a tela e a cada
 30 minutos, e mostra a modal com as duas versões quando a publicada é mais nova. O rodapé e o painel dos pais têm
-**🔄 Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em `localhost` o
+**Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em `localhost` o
 service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
 
 Os dados ficam no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
@@ -96,13 +96,13 @@ as crianças jogam. **Sou criança** entra na família com
 o código que aparece no celular dos pais. O fluxo completo, com as telas e as setas, está em
 [docs/design](docs/design/README.md).
 
-Cada aparelho abre direto na visão certa (Painel dos pais → **📱 Este aparelho** muda isso):
+Cada aparelho abre direto na visão certa (Painel dos pais → **Este aparelho** muda isso):
 
 | Modo | Abre em | Trocar de visão |
 |---|---|---|
-| Pais e crianças (um aparelho para todos) | "Quem vai jogar?" | **🔒 Pais** + PIN abre o painel; **👧 Crianças** volta para a criança que estava aberta |
-| Só dos pais | o PIN e o painel dos pais (o PIN pode ser desligado no celular dos pais) | **🔒 Trancar**; "Ver as crianças" na tela do PIN |
-| Da criança | a casa da criança (quando só uma joga ali) | **🔒 Pais** + PIN, como no aparelho de todos |
+| Pais e crianças (um aparelho para todos) | "Quem vai jogar?" | **Pais** + PIN abre o painel; **Crianças** volta para a criança que estava aberta |
+| Só dos pais | o PIN e o painel dos pais (o PIN pode ser desligado no celular dos pais) | **Trancar**; "Ver as crianças" na tela do PIN |
+| Da criança | a casa da criança (quando só uma joga ali) | **Pais** + PIN, como no aparelho de todos |
 
 ## Família online (opcional)
 
@@ -127,14 +127,14 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 |---|---|
 | `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
 | `npm test` | testes do motor de regras, da família online (vários aparelhos simulados) e do Pixel Studio (`tests/`, node:test) |
-| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho, PWA em dia |
+| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 600 KB), PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
-| `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA) |
+| `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA, sem comentários nem recuo) |
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |
 | `npm run itch:images` | capa, topo, banners e capturas da página do itch.io em `docs/itch/img` (a partir de `tools/itch-shots.js`) |
 | `npm run itch:preview` | `docs/itch/previa.html`: a descrição do itch.io com as imagens no lugar |
 | `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`) |
-| `npm run sprites` | regenera `src/styles/sprites.css` e as animações dos pets |
+| `npm run sprites` | empacota a arte de `art/` nas folhas do app (`assets/*.webp` e `src/js/generated/`) |
 | `npm run icons` | regenera os ícones do app a partir da Capi |
 | `npm run cloud:deploy` | publica o servidor da família online (Cloudflare Worker, [cloud/README.md](cloud/README.md)) |
 
@@ -142,7 +142,7 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 
 Página: <https://pixelcodes.itch.io/task-day-hero>. Cada versão nova vai com `npm run itch:push`
 (suba antes o `version` do `package.json` e o `APP.build` de `src/js/config.js`). Quem estiver com o app
-aberto vê a modal **✨ Versão nova!** e atualiza no OK, desde que a versão vá sempre pelo butler, no mesmo upload.
+aberto vê a modal **Versão nova!** e atualiza no OK, desde que a versão vá sempre pelo butler, no mesmo upload.
 Os campos da página, as opções de embed (tela cheia), como a atualização funciona e a descrição pronta para colar
 estão em [docs/itch](docs/itch/README.md).
 
@@ -160,11 +160,9 @@ src/js/
   i18n/                 textos em pt-BR.js e en.js
   ui/                   telas (screens/ e screens/parents/), celebrações, sons, PWA
   generated/            gerado pelas ferramentas
-src/styles/             CSS: base, layout, componentes, sprites (gerado), telas
-assets/
-  sprites/              arte em pixel art, uma pasta por tipo (pets, itens, caixas…)
-  icons/                ícones do app (gerados por tools/icons.py)
-  fonts/
+src/styles/             CSS: base, layout, componentes e telas
+art/                    a arte original, em PNG: pets, itens, ícones, caixas, cenário (não vai para o app)
+assets/                 o que o app carrega: folhas em WebP geradas a partir de art/, ícones do app e fonte
 cloud/                  servidor da família online (Cloudflare Worker + D1), opcional
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
   studio/               Pixel Studio: editor de pixel art e animações (só no desenvolvimento)
@@ -174,18 +172,22 @@ docs/                   requisitos, GDD e a página do itch.io (docs/itch: guia,
 
 ## Trocar a arte
 
-Toda a arte fica em `assets/sprites/`, um PNG por sprite, com o mesmo nome do id usado
-no código (`capi.png`, `santa_hat.png`…).
+Toda a arte fica em `art/`, um PNG por figura, com o mesmo nome do id usado no código
+(`items/santa_hat.png`, `ui/star.png`…). O app não lê essa pasta: ele usa as folhas de `assets/`.
 
-- **Mesmo tamanho:** troque o PNG e pronto.
-- **Outro tamanho:** troque o PNG e rode `npm run sprites`.
-- **Alta resolução:** salve como `<id>@4x.png` (ou `@2x`, `@8x`) e rode `npm run sprites`.
+1. Troque o PNG em `art/` (o tamanho pode ser outro) ou use o [Pixel Studio](#pixel-studio-editor-de-pixel-art).
+2. Rode `npm run sprites` e `npm run sw`. O estúdio já faz os dois quando salva.
 
-Os detalhes estão no cabeçalho de `tools/sprites.py`.
+A arte tem **densidade 2**: 1 pixel do desenho vira 2 px na tela, e tudo o que aparece junto usa o mesmo tamanho de
+pixel. As pastas, os pontos de encaixe dos acessórios e as cores da criança estão em [art/README.md](art/README.md).
 
-As figuras das tarefas e dos jogos ficam numa folha só, `assets/tasks.png`. Depois de pôr um emoji
-novo em `TASK_ICONS`, nos modelos de tarefas ou em `GAME_ICONS` (`src/js/content.js`), rode
-`python3 tools/task_icons.py` (precisa da fonte Noto Color Emoji instalada).
+Quase toda a arte também pode ser refeita por código: `tools/pets.py` (os 10 pets e as animações), `tools/kid.py`
+(a criança) e `tools/art.py` (itens, ícones, caixas e cenário). Rodar um deles sobrescreve os PNGs que ele gera; se
+você mudou uma figura à mão, rode só as outras (`python3 tools/art.py ui/bag boxes/gold`).
+
+As figuras das tarefas são desenhadas em `tools/task_art.py` e ficam numa folha só, `art/tasks.png`. Depois de pôr um
+emoji novo em `TASK_ICONS` ou nos modelos de tarefas (`src/js/content.js`), desenhe a figura dele ali e rode
+`python3 tools/task_icons.py`. Se faltar o desenho de algum emoji, o script para e diz qual é.
 
 ### Pixel Studio (editor de pixel art)
 
@@ -193,28 +195,28 @@ Com `npm start`, abra <http://localhost:5173/tools/studio/>. O estúdio não ent
 nem no `sw.js`. Ele também abre no GitHub Pages (`…/task-day-hero/tools/studio/`), mas lá só converte, desenha e
 baixa: a biblioteca e o **Salvar no projeto** dependem do servidor local.
 
-- **Ver a arte do projeto:** à esquerda ficam todos os PNGs de `assets/sprites`, com busca. As folhas dos pets
-  (`pets/anim`) abrem já divididas em quadros, com os estados (`idle`, `happy`…) e a prévia da animação no fps de
-  cada um. `?open=assets/sprites/pets/anim/capi.png` no endereço abre direto uma arte.
+- **Ver a arte do projeto:** à esquerda ficam todos os PNGs de `art`, com busca. As folhas dos pets
+  (`art/pets`) abrem já divididas em quadros, com os estados (`idle`, `happy`…) e a prévia da animação no fps de
+  cada um. `?open=art/pets/capi.png` no endereço abre direto uma arte.
 - **Imagem → pixel art:** solte um PNG ou JPG na tela, cole (Ctrl+V) ou use **Abrir imagem…**. O estúdio tira o
   fundo, corta as sobras, reduz para a largura escolhida e limita as cores, com a prévia lado a lado. Também dá
   para usar só as cores do desenho aberto e pôr contorno. Se a imagem já for pixel art, abra como está; se for
   uma folha de animação, **É uma folha de animação?** divide em quadros (por exemplo 32×32) e espelha.
 - **Desenhar e animar:** lápis, borracha, balde, conta-gotas e mover, espelho horizontal, grade, casca de cebola
   (o quadro anterior por baixo), desfazer e refazer. Os quadros podem ser adicionados, duplicados, reordenados e
-  apagados, e a prévia toca a animação.
-- **Salvar no projeto** grava o PNG em `assets/sprites` (e o `.json` da folha, para os pets) e roda
+  apagados, e a prévia toca a animação. Os pontos dos acessórios acompanham os quadros.
+- **Salvar no projeto** grava o PNG em `art` (e o `.json` da folha, para os pets) e roda
   `tools/sprites.py` e `npm run sw`: recarregue o app para ver a arte nova. **Baixar PNG** baixa a folha com os
   quadros lado a lado.
 
 Os atalhos estão em **Atalhos e como salvar**, no painel da direita. As funções de imagem ficam em
 `tools/studio/pixel.js`, testadas em `tests/pixel.test.mjs`. O servidor só aceita gravar quando o pedido vem do
-próprio estúdio, aberto em `localhost`, e só PNGs dentro de `assets/sprites`.
+próprio estúdio, aberto em `localhost`, e só dentro de `art`.
 
 ### Animação dos pets e folhas de sprites de terceiros
 
-Cada pet tem uma folha em `assets/sprites/pets/anim/<pet>.png` + `<pet>.json`, com os
-estados `idle`, `happy`, `sad`, `sleep` e `party`. Para usar uma folha pronta (por exemplo
+Cada pet tem uma folha em `art/pets/<pet>.png` + `<pet>.json`, com os estados `idle`, `blink`, `act`, `happy`,
+`sad`, `sleep`, `party`, `walk` e `eat` (os que faltarem usam o mais parecido). Para usar uma folha pronta (por exemplo
 a capivara do pacote *Cute Capybara*, de Kalengo Phiri), use o importador:
 
 ```bash
@@ -229,12 +231,11 @@ python3 tools/pet_sheet.py capi --frame 32x32 --density 2 --flip \
 Cada estado é `estado=arquivo.png[:linha[:fps]]`; ajuste os nomes, a linha e o tamanho
 do quadro ao pacote. `--flip` espelha a arte (os pets do app olham para a esquerda).
 O passo a passo completo, incluindo a licença desse pacote, está em
-[assets/sprites/pets/anim/README.md](assets/sprites/pets/anim/README.md). Os créditos
+[art/README.md](art/README.md). Os créditos
 aparecem sozinhos em Pais → Preferências → Créditos.
 
 ## Licenças
 
 Código e arte original do projeto: Task Day Hero. Fonte: Ninja Adventure Asset Pack
-(Pixel-boy & AAA, CC0). Figuras das tarefas: feitas a partir do Noto Color Emoji (Google,
-Apache License 2.0) por `tools/task_icons.py`. Arte de terceiros mantém a licença do autor; veja a tela de
-créditos e o README da pasta de animações.
+(Pixel-boy & AAA, CC0). Arte de terceiros mantém a licença do autor; veja a tela de
+créditos e o `art/README.md`.

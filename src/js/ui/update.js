@@ -92,7 +92,7 @@ async function checkUpdate(manual) {
 /** Shows the modal; while another modal, a celebration or a box is open it waits (retried every minute). */
 function offerUpdate() {
   if (!Update.target || ui.modal || ui.celebration || ui.box) return;
-  openModal('<div class="ctr"><h2 class="pf t-m">✨ ' + t('update.title') + '</h2><p class="mt">' + t('update.text') + '</p>' +
+  openModal('<div class="ctr">' + petFigure('capi', null, 6, '', 'party') + '<h2 class="pf t-m mt">' + t('update.title') + '</h2><p class="mt">' + t('update.text') + '</p>' +
     (Update.version ? '<p class="sub mt">' + t('update.versions', { now: esc(APP.build), next: esc(Update.version) }) + '</p>' : '') +
     '<button class="btn teal mt" data-act="update-now" autofocus>' + t('common.ok') + '</button></div>', { locked: true });
 }
@@ -104,7 +104,7 @@ ACTIONS['update-now'] = () => {
 };
 /** Site and PWA: the service worker downloads the new version and takes over (sw.js skips waiting); then the page reloads. */
 async function applyUpdate() {
-  openModal('<div class="ctr"><h2 class="pf t-m">⏳ ' + t('update.loading') + '</h2><p class="sub mt">' + t('update.wait') + '</p></div>', { locked: true });
+  openModal('<div class="ctr">' + petFigure('caramelo', null, 6, '', 'walk') + '<h2 class="pf t-m mt">' + t('update.loading') + '</h2><p class="sub mt">' + t('update.wait') + '</p></div>', { locked: true });
   sessionSet('tdh-update-tried', Update.version);
   let done = false;
   const reload = () => { if (!done) { done = true; location.reload(); } };
@@ -126,4 +126,4 @@ function startUpdates() {
   setInterval(() => { checkUpdate(); offerUpdate(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 }
-PANEL_ROWS.push({ order: 95, icon: '🔄', label: () => t('update.check'), value: () => 'v' + APP.build, act: 'update-check' });
+PANEL_ROWS.push({ order: 95, icon: 'refresh', label: () => t('update.check'), value: () => 'v' + APP.build, act: 'update-check' });

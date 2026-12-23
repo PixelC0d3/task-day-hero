@@ -55,9 +55,8 @@ function familyStatus() {
 
 /* ---------- entering a family on a new device (from the welcome screen) ---------- */
 SCREENS['family-join'] = {
-  render: () => '<div class="page mid">' +
-    '<h1 class="pf t-l">☁️ ' + t('join.title') + '</h1><p class="sub mt">' + t('join.text') + '</p>' +
-    '<label class="lbl mt2" for="join-code">' + t('family.code.title') + '</label>' +
+  render: () => '<div class="page">' + capiHead(t('join.title'), t('join.text'), 1) +
+    '<label class="lbl" for="join-code">' + t('family.code.title') + '</label>' +
     '<input class="field code" id="join-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" value="' + esc(ui.joinCode || '') + '">' +
     '<p class="err" id="join-err" role="alert">' + esc(ui.joinError || '') + '</p>' +
     '<div class="row gap mt2"><button class="btn" data-act="join-back">' + t('common.back') + '</button>' +
@@ -90,13 +89,12 @@ SCREENS['family-pick'] = {
   render() {
     const J = ui.joined;
     if (!J) return SCREENS.welcome.render();
-    const kids = J.profiles.map(P => '<button class="pcard' + (ui.joinPick.includes(P.id) ? ' on' : '') + '" data-act="pick-kid" data-p="' + P.id + '" aria-pressed="' + ui.joinPick.includes(P.id) + '">' +
-      faceBadge(P, true) + '<span class="info"><span class="nm">' + esc(P.name) + '</span><span class="stats"><span class="pill">' + sprite('star') + formatNumber(P.starsTotal) + '</span></span></span>' +
-      (ui.joinPick.includes(P.id) ? '<span class="pill">✓</span>' : '') + '</button>').join('');
-    return '<div class="page wide"><h1 class="pf t-xl">' + t('pick.title') + '</h1><p class="sub">' + t('pick.sub') + '</p>' +
-      '<div class="grid-auto mt">' + kids + (Engine.canAddProfile(J) ? '<button class="pcard add" data-act="pick-new">' + t('pick.new') + '</button>' : '') + '</div>' +
-      '<div class="row gap mt2"><button class="btn" data-act="pick-parent">' + t('pick.parent') + '</button>' +
-      '<button class="btn teal grow" data-act="pick-done"' + (ui.joinPick.length ? '' : ' disabled') + '>' + t('pick.done') + '</button></div></div>';
+    const on = P => ui.joinPick.includes(P.id);
+    return '<div class="page wide"><h1 class="pf t-l">' + t('pick.title') + '</h1><p class="sub">' + t('pick.sub') + '</p>' +
+      '<div class="grid-auto mt">' + J.profiles.map(P => playerCard(P, 'data-act="pick-kid" data-p="' + P.id + '" aria-pressed="' + on(P) + '"', on(P) ? icon('check') : '')).join('') + '</div>' +
+      (Engine.canAddProfile(J) ? '<button class="btn pnew" data-act="pick-new">' + t('pick.new') + '</button>' : '') +
+      '<div class="ctr mt2"><button class="btn teal" data-act="pick-done"' + (ui.joinPick.length ? '' : ' disabled') + '>' + t('pick.done') + '</button>' +
+      '<button class="btn ghost pedit" data-act="pick-parent">' + t('pick.parent') + '</button></div></div>';
   },
 };
 ACTIONS['pick-kid'] = d => { ui.joinPick = ui.joinPick.includes(d.p) ? ui.joinPick.filter(x => x !== d.p) : ui.joinPick.concat(d.p); render(); };
@@ -132,7 +130,7 @@ SCREENS.family = {
   parent: true,
   render() {
     if (!parentsUnlocked()) return '';
-    const head = parentHeader('☁️ ' + t('family.title'), 'panel-back');
+    const head = parentHeader(t('family.title'), 'panel-back');
     const how = '<ul class="sub mt">' + [1, 2, 3, 4].map(i => '<li>' + t('family.how.' + i) + '</li>').join('') + '</ul>';
     if (!S.cloud) {
       return '<div class="page wide">' + head + '<p class="mt">' + t('family.intro') + '</p>' + how +
@@ -140,17 +138,16 @@ SCREENS.family = {
     }
     const kids = S.profiles.map(P => {
       const here = Engine.hosts(S, P);
-      return '<div class="prow">' + faceBadge(P) + '<span class="nm">' + esc(P.name) + '</span><span class="val">' + t(here ? 'family.here' : 'family.there') + '</span>' +
+      return '<div class="prow kidfam">' + faceBadge(P) + '<span class="grow b">' + esc(P.name) + '<small>' + t(here ? 'family.here' : 'family.there') + '</small></span>' +
         (here ? '' : '<button class="btn sm" data-act="family-claim" data-p="' + P.id + '">' + t('family.claim') + '</button>') + '</div>';
     }).join('') || '<p class="sub">' + t('family.nokids') + '</p>';
-    const add = (Engine.canAddProfile(S) ? '<button class="btn sm mt" data-act="wizard-start">+ ' + t('players.new') + '</button>' : '') + '<p class="sub small mt">' + t('family.kids.hint') + '</p>';
+    const add = (Engine.canAddProfile(S) ? '<button class="btn sm mt" data-act="wizard-start">' + t('players.new') + '</button>' : '') + '<p class="sub small mt">' + t('family.kids.hint') + '</p>';
     return '<div class="page wide">' + head + '<div class="pgrid"><div class="col">' +
-      '<h2 class="lbl">' + t('family.code.title') + '</h2><p class="famcode">' + esc(familyCode()) + '</p>' +
-      '<p class="sub">' + t('family.code.hint') + '</p><div class="row gap mt"><button class="btn navy" data-act="family-copy">📋 ' + t('family.copy') + '</button>' +
-      '<button class="btn" data-act="family-share">📨 ' + t('family.share') + '</button></div>' +
-      '<p class="mt2 b" role="status">' + esc(familyStatus()) + '</p><button class="btn sm mt" data-act="family-sync">🔄 ' + t('family.sync') + '</button>' + how +
-      '</div><div class="col"><h2 class="lbl">' + t('family.kids') + '</h2><div class="plist">' + kids + '</div>' + add +
-      '<div class="row gap mt2" style="flex-wrap:wrap"><button class="btn" data-act="family-leave">' + t('family.leave') + '</button>' +
+      panelCard('key', t('family.code.title'), '<p class="famcode">' + esc(familyCode()).replace(/-/g, '-<wbr>') + '</p><p class="sub">' + t('family.code.hint') + '</p><div class="row gap mt"><button class="btn navy" data-act="family-copy">' + icon('copy') + t('family.copy') + '</button>' +
+      '<button class="btn" data-act="family-share">' + icon('share') + t('family.share') + '</button></div>' +
+      '<p class="mt2 b" role="status">' + esc(familyStatus()) + '</p><button class="btn sm mt" data-act="family-sync">' + t('family.sync') + '</button>' + how) +
+      '</div><div class="col">' + panelCard('users', t('family.kids'), '<div class="rows">' + kids + '</div>' + add) +
+      '<div class="row gap mt"><button class="btn" data-act="family-leave">' + t('family.leave') + '</button>' +
       '<button class="btn rose" data-act="family-erase">' + t('family.erase') + '</button></div></div></div></div>';
   },
 };
@@ -158,11 +155,11 @@ SCREENS.family = {
 PANEL_CARDS.push({
   order: 30,
   render: () => (!Cloud.available() || S.cloud || S.familyHint === false ? '' :
-    '<div class="pcardp"><h2>☁️ ' + t('family.card.title') + '</h2><p>' + t('family.card.text') + '</p>' +
-    '<div class="row gap mt"><button class="btn teal" data-act="go-family">' + t('family.create') + '</button><button class="btn" data-act="family-hint-off">' + t('family.card.later') + '</button></div></div>'),
+    panelCard('cloud', t('family.card.title'), '<p>' + t('family.card.text') + '</p>' +
+    '<div class="row gap mt"><button class="btn teal" data-act="go-family">' + t('family.create') + '</button><button class="btn" data-act="family-hint-off">' + t('family.card.later') + '</button></div>')),
 });
 ACTIONS['family-hint-off'] = () => { S.familyHint = false; commit(); };
-if (Cloud.available()) PANEL_ROWS.push({ order: 75, icon: '☁️', label: () => t('family.title'), value: () => t(S.cloud ? 'family.on' : 'family.off'), act: 'go-family' });
+if (Cloud.available()) PANEL_ROWS.push({ order: 75, icon: 'cloud', label: () => t('family.title'), value: () => t(S.cloud ? 'family.on' : 'family.off'), act: 'go-family' });
 ACTIONS['go-family'] = () => { go('family'); if (S.cloud) syncNow(); };
 ACTIONS['family-create'] = async () => {
   if (Family.busy) return;
@@ -187,15 +184,12 @@ ACTIONS['family-share'] = async () => {
 ACTIONS['family-claim'] = d => {
   const P = Engine.profile(S, d.p);
   if (!P) return;
-  openModal('<h2 class="pf t-m">' + t('family.claim') + '</h2><p class="mt">' + t('family.claim.q', { name: esc(P.name) }) + '</p>' +
-    '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn teal" data-act="family-claim-ok" data-p="' + P.id + '">' + t('family.claim') + '</button></div>');
+  askModal(t('family.claim'), '<p class="mt">' + t('family.claim.q', { name: esc(P.name) }) + '</p>', 'family-claim-ok', t('family.claim'), 'teal', { p: P.id });
 };
 ACTIONS['family-claim-ok'] = d => { Sync.claim(S, d.p); closeModal(); commit(); syncNow(); };
-ACTIONS['family-leave'] = () => openModal('<h2 class="pf t-m">' + t('family.leave') + '</h2><p class="mt">' + t('family.leave.q') + '</p>' +
-  '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn rose" data-act="family-leave-ok">' + t('family.leave') + '</button></div>');
+ACTIONS['family-leave'] = () => askModal(t('family.leave'), '<p class="mt">' + t('family.leave.q') + '</p>', 'family-leave-ok', t('family.leave'), 'rose');
 ACTIONS['family-leave-ok'] = () => { Sync.leave(S); closeModal(); commit(); toast(t('family.leave.done')); };
-ACTIONS['family-erase'] = () => openModal('<h2 class="pf t-m">⚠️ ' + t('family.erase') + '</h2><p class="mt">' + t('family.erase.q') + '</p>' +
-  '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn rose" data-act="family-erase-ok">' + t('family.erase') + '</button></div>');
+ACTIONS['family-erase'] = () => askModal(t('family.erase'), '<p class="mt">' + t('family.erase.q') + '</p>', 'family-erase-ok', t('family.erase'), 'rose');
 ACTIONS['family-erase-ok'] = async () => {
   closeModal();
   const r = await Sync.erase(S);

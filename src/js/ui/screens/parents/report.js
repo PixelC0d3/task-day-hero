@@ -3,7 +3,8 @@
  * weekdays, kids and tasks. Charts are plain HTML (crisp text at any width); [data-tip] shows a tooltip. */
 
 const REPORT_PERIODS = [7, 30, 90];
-const REPORT_ICON = { done: '✓', shield: '🛡️', missed: '✕', rest: '😴', waiting: '⏳', today: '', none: '' };
+const REPORT_ICON = { done: 'check_s', shield: 'shield_s', waiting: 'clock_s' };
+const reportIcon = st => (REPORT_ICON[st] ? icon(REPORT_ICON[st]) : st === 'missed' ? '×' : '');
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
 const pctText = r => (r === null ? '—' : Math.round(r * 100) + '%');
@@ -47,7 +48,7 @@ function reportCalendar(R, kid, small) {
       if (d < R.from || d > R.to) { cells += '<i class="dc out"></i>'; continue; }
       const st = kid.status[d] || 'none';
       const tip = dayLabel(d) + ' · ' + t(st === 'today' || st === 'none' ? 'report.st.' + st : 'streak.st.' + st);
-      cells += '<i class="dc st-' + st + '" data-tip="' + esc(tip) + '" role="img" aria-label="' + esc(tip) + '">' + (small ? '' : REPORT_ICON[st] || '') + '</i>';
+      cells += '<i class="dc st-' + st + '" data-tip="' + esc(tip) + '" role="img" aria-label="' + esc(tip) + '">' + (small ? '' : reportIcon(st)) + '</i>';
     }
   }
   return '<div class="dcal"><div class="dname">' + faceBadge(kid.profile) + '<b>' + esc(kid.profile.name) + '</b></div><div class="dgrid' + (small ? ' sm' : '') + '">' + head + cells + '</div></div>';
@@ -66,19 +67,19 @@ SCREENS.report = {
 
     const filters = '<div class="rfil"><div class="seg" role="group" aria-label="' + t('report.period') + '">' +
       REPORT_PERIODS.map(d => '<button data-act="report-days" data-n="' + d + '" aria-pressed="' + (d === n) + '">' + t('report.days', { n: d }) + '</button>').join('') + '</div>' +
-      (S.profiles.length > 1 ? '<div class="kchips" role="group" aria-label="' + t('report.who') + '"><button class="kchip" data-act="report-kid" data-id="all" aria-pressed="' + (kid === 'all') + '">' + t('report.all') + '</button>' +
-        S.profiles.map(P => '<button class="kchip" data-act="report-kid" data-id="' + P.id + '" aria-pressed="' + (kid === P.id) + '">' + faceBadge(P) + '<span>' + esc(P.name) + '</span></button>').join('') + '</div>' : '') + '</div>';
+      (S.profiles.length > 1 ? '<div class="kchips" role="group" aria-label="' + t('report.who') + '"><button class="chip kchip" data-act="report-kid" data-id="all" aria-pressed="' + (kid === 'all') + '">' + t('report.all') + '</button>' +
+        S.profiles.map(P => '<button class="chip kchip" data-act="report-kid" data-id="' + P.id + '" aria-pressed="' + (kid === P.id) + '">' + faceBadge(P) + '<span>' + esc(P.name) + '</span></button>').join('') + '</div>' : '') + '</div>';
 
     const closed = T.daysDone + T.daysMissed + T.daysShield;
-    const kpi = (label, value, sub) => '<div class="kpi"><span class="k-l">' + label + '</span><b class="k-v">' + value + '</b><span class="k-s">' + sub + '</span></div>';
+    const kpi = (label, value, sub) => '<div class="card kpi"><small>' + label + '</small><b>' + value + '</b><small>' + sub + '</small></div>';
     const kpis = '<div class="kpis">' +
       kpi(t('report.kpi.done'), formatNumber(T.done), T.waiting ? t('report.waiting', { n: T.waiting }) : t('report.inPeriod')) +
       kpi(t('report.kpi.rate'), pctText(T.rate), t('report.kpi.rate.sub')) +
       kpi(t('report.kpi.days'), closed ? t('report.of', { a: T.daysDone, b: closed }) : '—', T.daysShield ? t('report.kpi.days.shield', { n: T.daysShield }) : t('report.kpi.days.sub')) +
-      kpi(t('report.kpi.stars'), '⭐ ' + formatNumber(T.stars), t('report.inPeriod')) + '</div>';
+      kpi(t('report.kpi.stars'), formatNumber(T.stars) + icon('star_s'), t('report.inPeriod')) + '</div>';
 
     if (!T.done && !T.closedPlanned && !R.days.some(d => d.planned)) {
-      return '<div class="page wide">' + parentHeader(t('report.title'), 'panel-back') + filters + kpis + '<div class="pcardp"><p class="sub">' + t('report.empty') + '</p></div>' + appFooter() + '</div>';
+      return '<div class="page wide">' + parentHeader(t('report.title'), 'panel-back') + filters + kpis + '<div class="empty">' + t('report.empty') + '</div>' + appFooter() + '</div>';
     }
 
     // tasks per day (per week for 90 days)
@@ -101,32 +102,31 @@ SCREENS.report = {
     const chartTitle = t(n > 30 ? 'report.perWeek' : 'report.perDay');
     const table = '<details class="rtable"><summary>' + t('report.table') + '</summary><table class="sumtab"><thead><tr><th scope="col">' + t(n > 30 ? 'report.col.week' : 'report.col.day') + '</th><th scope="col">' + t('report.done') + '</th><th scope="col">' + t('report.planned') + '</th></tr></thead><tbody>' +
       cols.map(c => '<tr><td>' + esc(c.x) + '</td><td>' + c.done + '</td><td>' + c.planned + '</td></tr>').join('') + '</tbody></table></details>';
-    const perDay = '<div class="pcardp full"><h2>📊 ' + chartTitle + '</h2>' + reportColumns(cols, chartTitle) + table + '</div>';
+    const perDay = panelCard('chart', chartTitle, reportColumns(cols, chartTitle) + table, 'full');
 
     // streak calendar
     const small = n > 30;
-    const legend = ['done', 'shield', 'missed', 'rest', 'waiting'].map(st => '<span><i class="dc st-' + st + '">' + REPORT_ICON[st] + '</i>' + t('streak.st.' + st) + '</span>').join('');
-    const calendar = '<div class="pcardp"><h2>🔥 ' + t('report.calendar') + '</h2><div class="dcals">' + R.kids.map(k => reportCalendar(R, k, small)).join('') + '</div><div class="rlegend">' + legend + '</div></div>';
+    const legend = ['done', 'shield', 'missed', 'rest', 'waiting'].map(st => '<span><i class="dc st-' + st + '">' + reportIcon(st) + '</i>' + t('streak.st.' + st) + '</span>').join('');
+    const calendar = panelCard('fire', t('report.calendar'), '<div class="dcals">' + R.kids.map(k => reportCalendar(R, k, small)).join('') + '</div><div class="rlegend">' + legend + '</div>');
 
     // kids side by side
-    const byKid = kid === 'all' && R.kids.length > 1 ? '<div class="pcardp"><h2>👧 ' + t('report.byKid') + '</h2>' + reportMeters(R.kids.map(k => ({
-      label: faceBadge(k.profile) + '<span class="tx">' + esc(k.profile.name) + '<small>' + t('report.kid.sub', { n: k.done, s: formatNumber(k.stars), k: k.profile.streak }) + '</small></span>',
-      tip: t('report.tip.day', { a: k.closedDone, b: k.closedPlanned }), rate: k.rate || 0, off: k.rate === null }))) + '</div>' : '';
+    const byKid = kid === 'all' && R.kids.length > 1 ? panelCard('users', t('report.byKid'), reportMeters(R.kids.map(k => ({
+      label: faceBadge(k.profile) + '<span class="tx">' + esc(k.profile.name) + '<small>' + t('report.kid.sub', { n: k.done, s: formatNumber(k.stars) + ' ' + icon('star_s'), k: k.profile.streak + ' ' + icon('fire_s') }) + '</small></span>',
+      tip: t('report.tip.day', { a: k.closedDone, b: k.closedPlanned }), rate: k.rate || 0, off: k.rate === null })))) : '';
 
     // weekdays, Monday first
-    const byWeekday = '<div class="pcardp"><h2>📅 ' + t('report.byWeekday') + '</h2>' + reportMeters(MONDAY_FIRST.map(wd => R.weekdays[wd]).map(w => ({
-      label: '<span class="tx">' + t('weekday.full.' + w.wd) + '</span>', tip: t('report.tip.day', { a: w.done, b: w.planned }), rate: w.rate || 0, off: w.rate === null }))) + '</div>';
+    const byWeekday = panelCard('calendar', t('report.byWeekday'), reportMeters(MONDAY_FIRST.map(wd => R.weekdays[wd]).map(w => ({
+      label: '<span class="tx">' + t('weekday.full.' + w.wd) + '</span>', tip: t('report.tip.day', { a: w.done, b: w.planned }), rate: w.rate || 0, off: w.rate === null }))));
 
     // tasks: the best and the most forgotten
-    const taskRows = list => reportMeters(list.map(r => ({ label: '<span class="ic">' + taskArt(r.icon) + '</span><span class="tx">' + esc(r.title) + '</span>',
+    const taskRows = list => reportMeters(list.map(r => ({ label: taskArt(r.icon) + '<span class="tx">' + esc(r.title) + '</span>',
       tip: r.title + ' · ' + t('report.tip.task', { a: r.done, b: r.planned }), rate: r.rate, off: false })));
     let tasks = '';
     if (R.tasks.length > 10) {
-      tasks = '<div class="pcardp"><h2>🏅 ' + t('report.best') + '</h2>' + taskRows(R.tasks.slice(0, 5)) + '</div>' +
-        '<div class="pcardp"><h2>🧭 ' + t('report.worst') + '</h2>' + taskRows(R.tasks.slice(-5).reverse()) + '</div>';
-    } else if (R.tasks.length) tasks = '<div class="pcardp"><h2>🏅 ' + t('report.tasks') + '</h2>' + taskRows(R.tasks) + '</div>';
+      tasks = panelCard('medal', t('report.best'), taskRows(R.tasks.slice(0, 5))) + panelCard('undo', t('report.worst'), taskRows(R.tasks.slice(-5).reverse()));
+    } else if (R.tasks.length) tasks = panelCard('medal', t('report.tasks'), taskRows(R.tasks));
 
-    const facts = T.retry ? '<p class="sub small">🔁 ' + t('report.retry', { n: T.retry }) + '</p>' : '';
+    const facts = T.retry ? '<p class="sub small mt">' + t('report.retry', { n: T.retry }) + '</p>' : '';
     return '<div class="page wide">' + parentHeader(t('report.title'), 'panel-back') + filters + kpis +
       '<div class="rgrid">' + perDay + calendar + byKid + byWeekday + tasks + '</div>' + facts + '<p class="sub small mt">' + t('report.note') + '</p>' + appFooter() + '</div>';
   },

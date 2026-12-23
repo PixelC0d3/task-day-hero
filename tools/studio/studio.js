@@ -88,6 +88,8 @@ function setDirty(v) { st.dirty = v; $('#dirty').hidden = !v; }
 const d = () => st.doc;
 function newDoc(frames, meta = {}) {
   st.doc = { w: frames[0].w, h: frames[0].h, frames, states: meta.states || [], path: meta.path || null, json: meta.json || null, name: meta.name || 'novo.png' };
+  const mv = st.doc.json && st.doc.json.moves; // where the accessories go in each frame: it follows the frames
+  st.doc.marks = mv ? frames.map((_, i) => Object.fromEntries(Object.entries(mv).filter(([, v]) => v[i]).map(([k, v]) => [k, v[i]]))) : null;
   st.state = st.doc.states.length ? 0 : -1;
   st.frame = st.state >= 0 ? st.doc.states[0].start : 0;
   st.fps = meta.fps || 6;
@@ -104,7 +106,7 @@ const range = () => {
 };
 const stateOf = i => d().states.find(s => i >= s.start && i < s.start + s.count) || null;
 const currentFps = () => (st.state >= 0 ? d().states[st.state].fps : st.fps);
-const snap = () => ({ w: d().w, h: d().h, frames: d().frames.map(Pixel.clone), states: d().states.map(s => ({ ...s })), frame: st.frame });
+const snap = () => ({ w: d().w, h: d().h, frames: d().frames.map(Pixel.clone), states: d().states.map(s => ({ ...s })), marks: d().marks && d().marks.slice(), frame: st.frame });
 function remember() {
   st.undo.push(snap());
   if (st.undo.length > 80) st.undo.shift();
@@ -112,7 +114,7 @@ function remember() {
   setDirty(true);
 }
 function restore(s) {
-  Object.assign(st.doc, { w: s.w, h: s.h, frames: s.frames, states: s.states });
+  Object.assign(st.doc, { w: s.w, h: s.h, frames: s.frames, states: s.states, marks: s.marks });
   st.frame = Math.min(s.frame, s.frames.length - 1);
   if (st.state >= s.states.length) st.state = -1;
   refresh();
@@ -327,6 +329,7 @@ function selectFrame(i) {
 function insertAfter(i, img) {
   const doc = d(), s0 = stateOf(i);
   doc.frames.splice(i + 1, 0, img);
+  if (doc.marks) doc.marks.splice(i + 1, 0, doc.marks[i]);
   for (const s of doc.states) { if (s === s0) s.count++; else if (s.start > i) s.start++; }
   st.frame = i + 1;
 }
@@ -338,6 +341,7 @@ ACT['frame-del'] = () => {
   if (s0 && s0.count === 1) return toast('O estado "' + s0.name + '" precisa de pelo menos um quadro.');
   remember();
   doc.frames.splice(i, 1);
+  if (doc.marks) doc.marks.splice(i, 1);
   for (const s of doc.states) { if (s === s0) s.count--; else if (s.start > i) s.start--; }
   st.frame = Math.min(i, doc.frames.length - 1);
   refresh();
@@ -347,6 +351,7 @@ function moveFrame(dir) {
   if (j < 0 || j >= doc.frames.length) return;
   remember();
   [doc.frames[i], doc.frames[j]] = [doc.frames[j], doc.frames[i]];
+  if (doc.marks) [doc.marks[i], doc.marks[j]] = [doc.marks[j], doc.marks[i]];
   st.frame = j;
   refresh();
 }
@@ -360,11 +365,19 @@ $('#fps').addEventListener('change', e => {
 });
 
 /* ---------- canvas size ---------- */
+/** The accessory points move with the drawing. fn(x, y) in pixels of the sheet. */
+function moveMarks(fn, only) {
+  const doc = d(), k = (doc.json && doc.json.density) || 1;
+  if (!doc.marks) return;
+  doc.marks = doc.marks.map((m, i) => (only != null && i !== only ? m : Object.fromEntries(Object.entries(m).map(([slot, [x, y]]) => [slot, fn(x * k, y * k).map(v => v / k)]))));
+}
 ACT.resize = () => {
   const w = Math.max(1, Math.min(512, Number($('#rw').value) || 0)), h = Math.max(1, Math.min(512, Number($('#rh').value) || 0));
   if (w === d().w && h === d().h) return;
   remember();
-  d().frames = d().frames.map(f => Pixel.resize(f, w, h, $('#ranchor').value));
+  const at = $('#ranchor').value, dx = at === 'topleft' ? 0 : Math.floor((w - d().w) / 2), dy = at === 'topleft' ? 0 : at === 'center' ? Math.floor((h - d().h) / 2) : h - d().h;
+  moveMarks((x, y) => [x + dx, y + dy]);
+  d().frames = d().frames.map(f => Pixel.resize(f, w, h, at));
   d().w = w;
   d().h = h;
   fitZoom();
@@ -375,14 +388,15 @@ ACT.trim = () => {
   if (!b) return toast('Não há nada desenhado.');
   if (b.w === d().w && b.h === d().h) return toast('Não há sobra para cortar.');
   remember();
+  moveMarks((x, y) => [x - b.x, y - b.y]);
   d().frames = d().frames.map(f => Pixel.crop(f, b.x, b.y, b.w, b.h));
   d().w = b.w;
   d().h = b.h;
   fitZoom();
   refresh();
 };
-ACT.flip = () => { remember(); d().frames[st.frame] = Pixel.flipX(d().frames[st.frame]); refresh(); };
-ACT['flip-all'] = () => { remember(); d().frames = d().frames.map(Pixel.flipX); refresh(); };
+ACT.flip = () => { remember(); moveMarks((x, y) => [d().w - x, y], st.frame); d().frames[st.frame] = Pixel.flipX(d().frames[st.frame]); refresh(); };
+ACT['flip-all'] = () => { remember(); moveMarks((x, y) => [d().w - x, y]); d().frames = d().frames.map(Pixel.flipX); refresh(); };
 
 /* ---------- library (the project's art, through npm start) ---------- */
 async function loadLibrary() {
@@ -404,13 +418,13 @@ function drawLibrary() {
   const groups = new Map();
   for (const it of st.library) {
     if (q && !it.path.toLowerCase().includes(q)) continue;
-    const parts = it.path.replace('assets/sprites/', '').split('/');
-    const g = parts.slice(0, -1).join('/') || 'sprites';
+    const parts = it.path.replace('art/', '').split('/');
+    const g = parts.slice(0, -1).join('/') || 'folhas';
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(it);
   }
   const v = loadLibrary.v || 0;
-  $('#lib').innerHTML = [...groups].map(([g, items]) => '<div class="lib-group"><h3>' + g + (g === 'pets/anim' ? ' (animações)' : '') + '</h3><div class="lib-items">' +
+  $('#lib').innerHTML = [...groups].map(([g, items]) => '<div class="lib-group"><h3>' + g + (g === 'pets' ? ' (animações)' : '') + '</h3><div class="lib-items">' +
     items.map(it => {
       const name = it.path.split('/').pop().replace(/\.png$/, '');
       const tag = it.sheet ? '<span class="tag">▶ ' + Object.keys(it.sheet.states || {}).length + ' estados</span>' : '';
@@ -441,6 +455,7 @@ function sheetJson() {
   j.frame = [doc.w, doc.h];
   j.states = {};
   for (const s of doc.states) j.states[s.name] = Object.assign({}, doc.json.states && doc.json.states[s.name], { row: 0, start: s.start, frames: s.count, fps: s.fps });
+  if (doc.marks) for (const slot of Object.keys(j.moves)) j.moves[slot] = doc.marks.map(m => m[slot] || doc.json.anchors[slot]);
   return j;
 }
 const sheetImage = () => (d().frames.length > 1 ? Pixel.join(d().frames) : d().frames[0]);
@@ -454,14 +469,15 @@ ACT.save = async () => {
   const doc = d();
   let path = doc.path;
   if (!path) {
-    path = prompt('Onde salvar? Um caminho dentro de assets/sprites, terminando em .png', 'assets/sprites/items/' + slug(doc.name) + '.png');
+    path = prompt('Onde salvar? Um caminho dentro de art, terminando em .png', 'art/items/' + slug(doc.name) + '.png');
     if (!path) return;
     path = path.trim().replace(/^\/+/, '');
-    if (!/^assets\/sprites\/.+\.png$/.test(path)) return toast('O caminho precisa começar com assets/sprites/ e terminar em .png');
+    if (!/^art\/.+\.png$/.test(path)) return toast('O caminho precisa começar com art/ e terminar em .png');
   }
   if (st.library && doc.path !== path && st.library.some(x => x.path === path) && !confirm(path + ' já existe. Trocar pelo desenho aberto?')) return;
   const payload = { png: { path, base64: await pngBase64(sheetImage()) } };
-  if (doc.json) payload.json = { path: path.replace(/\.png$/, '.json'), text: JSON.stringify(sheetJson(), null, 1) + '\n' };
+  const json = doc.json && sheetJson();
+  if (json) payload.json = { path: path.replace(/\.png$/, '.json'), text: JSON.stringify(json, null, 1) + '\n' };
   try {
     await post('/__studio/save', payload);
   } catch (e) {
@@ -470,6 +486,7 @@ ACT.save = async () => {
     return toast('Sem o servidor do projeto (npm start): baixei o arquivo em vez de salvar.', 6000);
   }
   doc.path = path;
+  if (json) doc.json = json;
   setDirty(false);
   drawInfo();
   toast('Salvo em ' + path + '. Atualizando os sprites do app…', 8000);
@@ -637,7 +654,7 @@ window.addEventListener('resize', () => { if (st.doc) draw(); });
 newDoc([Pixel.create(32, 32)], { name: 'novo.png' });
 requestAnimationFrame(loop);
 loadLibrary().then(() => {
-  // /tools/studio/?open=assets/sprites/pets/anim/capi.png opens that art right away
+  // /tools/studio/?open=art/pets/capi.png opens that art right away
   const open = new URLSearchParams(location.search).get('open');
   if (open && st.library) openFromLibrary(open);
 });

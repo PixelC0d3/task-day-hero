@@ -1,122 +1,99 @@
 'use strict';
-/* RF-JOG-05 · Bubble pop: bubbles with treats rise; a tap pops them (+1, the golden ones +3). 40 seconds, no way to lose,
- * so even the little ones can play. The companion jumps at the bottom on every pop. */
+/* RF-JOG-05 · Bubble pop at bath time: bubbles with treats rise; a tap pops them (+1, the golden ones +3). 40 seconds, no way
+ * to lose, so even the little ones can play. The companion jumps in the tub on every pop. */
 
 const BUBBLE_ITEMS = ['heart', 'bone_treat', 'fruit_treat', 'paw', 'special_treat'];
 const BUBBLE_TIME = 40;
 const Bubbles = {
   st: null,
+  skins: {},
   start(root, ctx) {
-    root.innerHTML = '<div class="gbar"><span>' + t('game.score') + ' <b id="bb-score">0</b></span><span class="gtime"><i id="bb-time" style="width:100%"></i></span></div><div class="bbwrap"></div>' +
-      '<p class="sub ctr">' + t('game.bubbles.tip') + '</p>';
-    const wrap = root.querySelector('.bbwrap');
-    const w = Math.min(560, wrap.clientWidth || 340), h = Math.round(Math.min(Math.max(window.innerHeight - 250, 320), 560));
-    const c = gameCanvas(wrap, w, h, 'bbcv');
-    const s = Bubbles.st = { ctx, c, list: [], parts: [], texts: [], score: 0, time: BUBBLE_TIME, spawn: 0, hop: 0, last: 0, over: false };
-    BUBBLE_ITEMS.concat(ctx.pet).forEach(spriteImage);
-    c.cv.addEventListener('pointerdown', e => {
+    root.innerHTML = '<canvas class="gcv"></canvas>' + gameBar(gameCount('bb-score', 'game.score', 0) + '<span class="cnt time"><small>' + t('game.time') + '</small><span class="bar"><b id="bb-time" style="width:100%"></b></span></span>') +
+      '<p class="bubble gtip">' + t('game.bubbles.tip') + '</p>';
+    const cv = $('.gcv', root);
+    const s = Bubbles.st = { ctx, cv, c: null, list: [], parts: [], score: 0, time: BUBBLE_TIME, spawn: 0, hop: -9999, wait: GAME_WAIT, over: false };
+    Bubbles.fit();
+    cv.addEventListener('pointerdown', e => {
       if (s.over || !Play.alive(ctx.token)) return;
-      const r = c.cv.getBoundingClientRect();
-      Bubbles.tap(e.clientX - r.left, e.clientY - r.top);
+      const r = cv.getBoundingClientRect();
+      Bubbles.tap((e.clientX - r.left) / s.c.z, (e.clientY - r.top) / s.c.z);
     });
-    const frame = now => {
-      if (!Play.alive(ctx.token) || Bubbles.st !== s) return;
-      const dt = Math.min(0.05, s.last ? (now - s.last) / 1000 : 0);
-      s.last = now;
-      Bubbles.step(dt);
-      Bubbles.draw();
-      if (!s.over) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
+    Play.loop(ctx.token, ms => { Bubbles.step(ms / 1000); Bubbles.draw(ms / 1000); });
+  },
+  fit() {
+    const s = Bubbles.st, { w, h, z } = gameRoom(), W = Math.ceil(w / z), H = Math.ceil(h / z);
+    s.c = { g: gameCanvas(s.cv, W, H, z), w: W, h: H, z };
   },
   step(dt) {
     const s = Bubbles.st, { w, h } = s.c;
+    if (s.wait > 0) { s.wait -= dt; return; }
+    if (s.over) return;
+    const before = Math.ceil(s.time);
     s.time -= dt;
-    const timeBar = $('#bb-time');
-    if (timeBar) timeBar.style.width = Math.max(0, s.time / BUBBLE_TIME * 100) + '%';
-    if (s.time <= 0 && !s.over) {
+    const bar = $('#bb-time');
+    if (bar) bar.style.width = Math.max(0, s.time / BUBBLE_TIME * 100) + '%';
+    if (s.time < 5 && Math.ceil(s.time) < before) { Sound.play('tap'); if (bar) bar.classList.add('hurry'); }
+    if (s.time <= 0) {
       s.over = true;
       const n = s.score;
-      setTimeout(() => Play.alive(s.ctx.token) && Play.end('bubbles', s.ctx, { win: true, value: n, title: t('game.bubbles.end'), text: tn('game.points', n) }), 400);
+      setTimeout(() => Play.alive(s.ctx.token) && Play.end('bubbles', s.ctx, { win: true, value: n, title: t('game.bubbles.end'), big: formatNumber(n), label: t('game.score') }), 400);
       return;
     }
     const busy = 1 - s.time / BUBBLE_TIME; // more and faster bubbles as the time goes
     s.spawn -= dt;
     if (s.spawn <= 0) {
       s.spawn = 0.75 - busy * 0.4;
-      const r = 24 + Math.random() * 14;
-      s.list.push({ x: r + Math.random() * (w - 2 * r), y: h + r, r, vy: 45 + Math.random() * 35 + busy * 60, ph: Math.random() * 6, gold: Math.random() < 0.12, item: BUBBLE_ITEMS[Math.floor(Math.random() * BUBBLE_ITEMS.length)] });
+      const r = 13 + Math.floor(Math.random() * 7);
+      s.list.push({ x: r + 4 + Math.random() * (w - 2 * r - 8), y: h + r, r, vy: (45 + Math.random() * 35 + busy * 60) * h / 560, ph: Math.random() * 6, gold: Math.random() < 0.12, item: BUBBLE_ITEMS[Math.floor(Math.random() * BUBBLE_ITEMS.length)] });
     }
     for (const b of s.list) { b.y -= b.vy * dt; b.ph += dt * 2.2; }
     s.list = s.list.filter(b => b.y > -b.r);
-    for (const p of s.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }
-    s.parts = s.parts.filter(p => p.life > 0);
-    for (const tx of s.texts) { tx.y -= 40 * dt; tx.life -= dt; }
-    s.texts = s.texts.filter(tx => tx.life > 0);
-    s.hop = Math.max(0, s.hop - dt * 3);
   },
   tap(x, y) {
     const s = Bubbles.st;
     // the top bubble under the finger, with a little extra room for small fingers
     for (let i = s.list.length - 1; i >= 0; i--) {
-      const b = s.list[i], bx = b.x + Math.sin(b.ph) * 6;
-      if (Math.hypot(x - bx, y - b.y) > b.r + 10) continue;
+      const b = s.list[i], bx = b.x + Math.sin(b.ph) * 3;
+      if (Math.hypot(x - bx, y - b.y) > b.r + 5) continue;
       s.list.splice(i, 1);
-      const pts = b.gold ? 3 : 1;
+      const pts = b.gold ? 3 : 1, r = s.cv.getBoundingClientRect(), z = s.c.z;
       s.score += pts;
       $('#bb-score').textContent = s.score;
-      for (let k = 0; k < 10; k++) {
-        const a = Math.PI * 2 * k / 10;
-        s.parts.push({ x: bx, y: b.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120 - 40, life: 0.45, gold: b.gold });
-      }
-      s.texts.push({ x: bx, y: b.y, n: '+' + pts, life: 0.8 });
-      s.hop = 1;
+      Sparks.add(s.parts, bx, b.y, b.gold ? 18 : 11, b.gold ? ['#FFE792', '#FFC53D', '#FFFFFF'] : ['#FFFFFF', '#8FDCF5', '#CDF3FF'], b.gold ? 95 : 70);
+      floatText({ left: r.left + bx * z, top: r.top + (b.y - 8) * z, width: 0, height: 0 }, '+' + pts + (b.gold ? icon('star') : ''));
+      if (PetPlay.now() - s.hop > 460) s.hop = PetPlay.now();
       Sound.play(b.gold ? 'star' : 'pop');
       return;
     }
   },
-  draw() {
-    const s = Bubbles.st, { g, w, h } = s.c;
-    const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#CDEFF7');
-    sky.addColorStop(1, '#F3FBFF');
-    g.fillStyle = sky;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#BFE3B9';
-    g.fillRect(0, h - 26, w, 26);
+  /** A bubble of r pixels, painted once. */
+  skin(r, gold) {
+    const key = r + (gold ? 'g' : '');
+    if (!Bubbles.skins[key]) {
+      const c = Bubbles.skins[key] = document.createElement('canvas'), n = r * 2 + 1, g = gameCanvas(c, n, n, 1);
+      const [line, rim, body] = gold ? ['#C97A17', '#FFF3B0', 'rgba(255,205,80,.5)'] : ['#3A87C8', '#E8FAFF', 'rgba(175,228,255,.5)'];
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+        const d = Math.hypot(x, y);
+        if (d > r + 0.3) continue;
+        const shine = (d > r - 5 && d < r - 2.4 && x + y < -r * 0.95) || Math.hypot(x - r * 0.52, y - r * 0.52) < 1.3;
+        g.fillStyle = shine ? '#FFFFFF' : d > r - 0.7 ? line : d > r - 1.7 ? rim : body;
+        g.fillRect(x + r, y + r, 1, 1);
+      }
+    }
+    return Bubbles.skins[key];
+  },
+  draw(dt) {
+    const s = Bubbles.st, { g, w, h } = s.c, now = PetPlay.now(), c = Math.round(w / 2);
+    Scenery.paint(g, 'g_bubbles', w, h, now);
+    const jump = now - s.hop;
+    PetPlay.draw(g, s.ctx.pet, s.over ? 'party' : jump < 600 ? 'happy' : 'idle', jump < 600 && !s.over ? jump : now, c, h - 33, { acc: s.ctx.acc });
+    Pixels.draw(g, 'tub', c - 57, h - 46);
     for (const b of s.list) {
-      const x = b.x + Math.sin(b.ph) * 6;
-      g.beginPath();
-      g.arc(x, b.y, b.r, 0, Math.PI * 2);
-      g.fillStyle = b.gold ? 'rgba(247,183,51,.35)' : 'rgba(255,255,255,.45)';
-      g.fill();
-      g.lineWidth = 2.5;
-      g.strokeStyle = b.gold ? '#E0A21E' : 'rgba(47,116,198,.55)';
-      g.stroke();
-      drawSprite(g, b.gold ? 'star' : b.item, x, b.y + b.r * 0.45, b.gold ? 3 : 2.5);
-      g.beginPath();
-      g.arc(x - b.r * 0.38, b.y - b.r * 0.4, b.r * 0.18, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(255,255,255,.9)';
-      g.fill();
+      const x = Math.round(b.x + Math.sin(b.ph) * 3), y = Math.round(b.y), name = b.gold ? 'star' : b.item, it = SPRITE[name];
+      g.drawImage(Bubbles.skin(b.r, b.gold), x - b.r, y - b.r);
+      Pixels.draw(g, name, x - it.w / 2, y - it.h / 2);
     }
-    for (const p of s.parts) {
-      g.globalAlpha = Math.max(0, p.life / 0.45);
-      g.fillStyle = p.gold ? '#F2B632' : '#7FC8E8';
-      g.fillRect(p.x - 3, p.y - 3, 6, 6);
-    }
-    g.globalAlpha = 1;
-    g.font = 'bold 22px ui-rounded, sans-serif';
-    g.textAlign = 'center';
-    for (const tx of s.texts) {
-      g.globalAlpha = Math.min(1, tx.life * 2);
-      g.lineWidth = 4;
-      g.strokeStyle = '#fff';
-      g.strokeText(tx.n, tx.x, tx.y);
-      g.fillStyle = '#8A5A00';
-      g.fillText(tx.n, tx.x, tx.y);
-    }
-    g.globalAlpha = 1;
-    drawSprite(g, s.ctx.pet, w / 2, h - 10 - Math.sin(s.hop * Math.PI) * 26, 4);
+    s.parts = Sparks.draw(g, s.parts, dt);
   },
 };
-GAME.bubbles = { id: 'bubbles', start: Bubbles.start };
+GAME.bubbles = { id: 'bubbles', start: Bubbles.start, fit: Bubbles.fit, own: true, action: true };

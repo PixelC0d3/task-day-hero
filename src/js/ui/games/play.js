@@ -1,6 +1,7 @@
 'use strict';
 /* Play area (RF-JOG-01): simple games with the kid's companion. They give no stars, so the tasks stay the way to earn them.
- * Each game file registers itself in GAME[id] = { id, start(root, ctx), stop?() } and draws only inside `root`. */
+ * Each game file registers itself in GAME[id] = { id, start(root, ctx), fit?(), own?, action? } and draws only inside `root`.
+ * fit: the screen changed its size. own: the game paints its own scenery. action: the time only runs after "Go!". */
 
 const GAME = {};
 const GAME_ORDER = ['bubbles', 'memory', 'ttt', 'blocks', 'volley', 'checkers'];
@@ -21,84 +22,107 @@ SCREENS.play = {
   render() {
     const P = currentProfile();
     if (!P) return '';
-    const open = Engine.gamesOpen(S, P, Dates.today());
-    const head = '<div class="playhead">' + petFigure(P.activePet, P.equipped.pet, 4, 'hop', 'happy') +
-      '<div><h1 class="pf t-l">' + t('play.title') + '</h1><p class="sub">' + t('play.sub', { Pet: petWithArticle(P.activePet, true) }) + '</p></div></div>';
+    const open = Engine.gamesOpen(S, P, Dates.today()), Pet = petWithArticle(P.activePet, true);
+    const page = (text, state, body) => kidShell('play', '<div class="page wide">' + kidHead(P, 'g_play', t('play.title'), text, state) + body + '</div>');
+    if (open.mode === 'off') return page(t('play.off'), 'idle', '');
     if (!open.open) {
-      const pct = open.goal ? Math.round(open.marked / open.goal * 100) : 0;
-      const body = open.mode === 'off' ? '<p class="b">' + t('play.off') + '</p>' :
-        '<h2 class="pf t-m">' + t('play.locked.title') + '</h2><p>' + t('play.locked.text', { Pet: petWithArticle(P.activePet, true) }) + '</p>' +
-        '<div class="bar mt"><b style="width:' + pct + '%"></b></div><p class="sub mt">' + t('play.locked.count', { a: open.marked, b: open.goal }) + '</p>' +
-        '<button class="btn teal mt" data-act="nav" data-s="home">' + t('play.locked.go') + '</button>';
-      return kidShell('play', head + '<div class="card playlock">' + body + '</div>');
+      return page(t('play.locked.title'), 'idle', '<div class="card playlock">' + icon('lock') + '<p class="b big">' + t('play.locked.text', { Pet }) + '</p>' +
+        '<div class="bar"><b style="width:' + (open.goal ? Math.round(open.marked / open.goal * 100) : 0) + '%"></b></div><p class="sub">' + t('play.locked.count', { a: open.marked, b: open.goal }) + '</p>' +
+        '<button class="btn gold" data-act="nav" data-s="home">' + t('play.locked.go') + '</button></div>');
     }
-    const cards = GAME_ORDER.filter(id => GAME[id]).map(id => '<button class="gcard g-' + id + '" data-act="game-open" data-g="' + id + '">' +
-      '<span class="gpic">' + taskArt(GAME_ICONS[id], 2) + '</span><b>' + t('game.' + id) + '</b><small>' + t('game.' + id + '.hint') + '</small>' +
-      '<span class="grec">' + gameRecordText(P, id) + '</span></button>').join('');
-    return kidShell('play', head + '<div class="gcards">' + cards + '</div><p class="sub ctr mt">' + t('play.note') + '</p>');
+    const cards = GAME_ORDER.filter(id => GAME[id]).map(id => {
+      const rec = gameRecordText(P, id);
+      return '<button class="card gcard" data-act="game-open" data-g="' + id + '"><span class="gpic g-' + id + '"><span class="gsc">' + Scenery.html('g_' + id, 2, 'still') + '</span>' + sprite('g_' + id, 4) + '</span>' +
+        '<b class="pf">' + t('game.' + id) + '</b><small>' + (rec ? icon('cup_s') + rec : t('game.' + id + '.hint')) + '</small></button>';
+    }).join('');
+    return page(t('play.sub', { Pet }), 'happy', '<div class="gcards">' + cards + '</div><p class="sub ctr mt">' + t('play.note') + '</p>');
   },
 };
 ACTIONS['game-open'] = d => go('game', { id: d.g });
 
-/* ---------- the game screen: the running game survives a redraw of the page (its root element moves to the new page) ---------- */
+/* ---------- the game screen: a redraw of the page keeps the running game ---------- */
+const GAME_WAIT = 1.1; // seconds from the name of the game to "Go!"
 const Play = {
   cur: null,
   token: 0,
   ctx() {
     const P = currentProfile();
-    return { P, pet: P.activePet, acc: P.equipped.pet, Pet: petWithArticle(P.activePet, true), pet_: petWithArticle(P.activePet, false), token: Play.token };
+    return { P, name: esc(P.name), pet: P.activePet, acc: P.equipped.pet, Pet: petWithArticle(P.activePet, true), token: Play.token };
   },
   attach(id) {
     const stage = $('#gstage');
     if (!stage) return;
-    // the same visit (same params object): a redraw only moves the running game into the new page
+    // the same visit (same params object): only move the running game into the new page
     if (Play.cur && Play.cur.id === id && Play.cur.params === ui.params) { if (Play.cur.root !== stage) stage.replaceWith(Play.cur.root); return; }
     Play.stop();
+    Play.begin(id, stage, ui.params);
+  },
+  begin(id, root, params) {
     Play.token += 1;
-    Play.cur = { id, root: stage, params: ui.params };
-    GAME[id].start(stage, Play.ctx());
+    Play.cur = { id, root, params };
+    root.innerHTML = '';
+    GAME[id].start(root, Play.ctx());
+    Play.intro(id);
   },
   restart() {
     if (!Play.cur) return;
     const { id, root, params } = Play.cur;
     Play.stop();
-    Play.token += 1;
-    Play.cur = { id, root, params };
-    root.innerHTML = '';
-    GAME[id].start(root, Play.ctx());
+    Play.begin(id, root, params);
   },
   stop() {
-    if (!Play.cur) return;
-    const G = GAME[Play.cur.id];
     Play.cur = null;
     Play.token += 1;
-    if (G.stop) G.stop();
+  },
+  /** The name of the game and, in the action games, "Go!". Touches go through it. */
+  intro(id) {
+    const token = Play.token, show = (html, ms) => {
+      const page = $('.gamepage');
+      if (!page || token !== Play.token) return;
+      $$('.gintro', page).forEach(el => el.remove());
+      page.insertAdjacentHTML('beforeend', '<div class="gintro pf" aria-hidden="true">' + html + '</div>');
+      const el = page.lastElementChild;
+      setTimeout(() => el.remove(), ms);
+    };
+    show(sprite('g_' + id, 'var(--ps)') + '<b>' + t('game.' + id) + '</b>', 900);
+    if (GAME[id].action) setTimeout(() => { show('<b class="now">' + t('game.go') + '</b>', 600); if (Play.alive(token)) Sound.play('star'); }, GAME_WAIT * 1000);
   },
   /** A game loop keeps going only while its own game is on screen. */
   alive: token => token === Play.token && ui.screen === 'game' && !!Play.cur,
-  /** The end of a game: result, record and the two ways out. win: true, false or null (draw). */
-  end(id, ctx, { win, value, title, text }) {
-    const P = ctx.P;
-    const kind = GAME_RECORD[id];
-    const key = id === 'memory' ? 'memory' + value.pairs : id;
+  /** Calls step(ms) on every frame while the game is on screen; it stops behind a sheet. */
+  loop(token, step) {
+    let last = 0;
+    const frame = now => {
+      if (!Play.alive(token)) return;
+      if (!ui.modal) step(last ? Math.min(100, now - last) : 0);
+      last = now;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  },
+  /** The end of a game. win: true, false or null (draw). big: the result, label: what it counts. */
+  end(id, ctx, { win, value, title, big, label, text }) {
+    const P = ctx.P, kind = GAME_RECORD[id], key = id === 'memory' ? 'memory' + value.pairs : id;
     const record = kind === 'win' ? Engine.recordGame(P, key, win ? 'w' : win === false ? 'l' : 'd', 'win') : Engine.recordGame(P, key, kind === 'low' ? value.moves : value, kind);
+    const best = kind === 'low' ? t('play.fewest', { n: P.games[key] }) : gameRecordText(P, id);
     save();
-    Sound.play(win === false ? 'shake' : 'approve');
-    openModal('<div class="ctr gameend">' + '<div class="celeb-stage">' + petFigure(ctx.pet, ctx.acc, 6, 'jump', win === false ? 'idle' : 'party') +
-      (win !== false ? '<i class="heart" aria-hidden="true">' + sprite('heart', 3) + '</i>' : '') + '</div>' +
-      '<h2 class="pf t-l">' + title + '</h2>' + (text ? '<p class="b big">' + text + '</p>' : '') +
-      (record ? '<p class="rec pf">🏆 ' + t('game.record') + '</p>' : '') +
-      '<button class="btn gold mt" data-act="game-again" autofocus>' + t('game.again') + '</button>' +
-      '<button class="btn ghost" data-act="game-exit">' + t('game.exit') + '</button></div>', { locked: true });
-    if (win !== false) setTimeout(() => burst($('#layer .gameend .celeb-stage'), 22), 120);
+    Sound.play(win === false ? 'pop' : 'approve');
+    openModal('<div class="celeb gameend' + (win === false ? ' lost' : '') + '" role="dialog" aria-modal="true" aria-labelledby="ge-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' +
+      '<h2 class="pf t-l" id="ge-t">' + title + '</h2><div class="celeb-stage">' + Scenery.html('g_' + id, 3) + avatarFigure(P, 6, { state: win === false ? 'idle' : 'cheer' }) +
+      petFigure(ctx.pet, ctx.acc, 6, '', win === false ? (id === 'volley' ? 'idle' : 'happy') : 'party') + '</div>' +
+      (big != null ? '<p class="gresult pf">' + (label ? '<small>' + label + '</small>' : '') + big + '</p>' : '') + (text || win === false ? '<p class="b big">' + (text || t('game.lost')) + '</p>' : '') +
+      (record ? '<p class="rec pf">' + icon('trophy') + t('game.record') + '</p>' : best ? '<p class="sub best">' + icon('cup_s') + best + '</p>' : '') +
+      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><button class="btn" data-act="game-exit">' + t('game.exit') + '</button></div></div>',
+    { locked: true, bare: true });
+    if (win !== false) setTimeout(() => burst($('#layer .gameend .celeb-stage'), 24), 200);
   },
 };
 SCREENS.game = {
   render(p) {
     const G = GAME[p.id];
     if (!G || !currentProfile()) return '';
-    return '<div class="page gamepage g-' + p.id + '"><div class="ghead"><button class="ibtn" data-act="game-exit" aria-label="' + t('game.exit') + '">←</button>' +
-      '<h1 class="pf t-m">' + t('game.' + p.id) + '</h1>' + muteButton() + '</div><div class="gstage" id="gstage"></div></div>';
+    return '<div class="gamepage g-' + p.id + '">' + (G.own ? '' : Scenery.html('g_' + p.id)) + '<div class="gstage" id="gstage"></div><div class="ghead"><button class="ibtn" data-act="game-exit" aria-label="' + t('game.exit') + '">' +
+      icon('back') + '</button><h1 class="vh">' + t('game.' + p.id) + '</h1>' + muteButton() + '</div></div>';
   },
   after(p) {
     const P = currentProfile();
@@ -108,69 +132,67 @@ SCREENS.game = {
 };
 ACTIONS['game-exit'] = () => { closeModal(); Play.stop(); go('play'); };
 ACTIONS['game-again'] = () => { closeModal(); Play.restart(); };
+window.addEventListener('resize', () => { const G = Play.cur && ui.screen === 'game' && GAME[Play.cur.id]; if (G && G.fit) G.fit(); });
 
 /* ---------- helpers for the games ---------- */
-/** Image of a sprite for a canvas, read from the CSS so it also works in the one-file build (images inlined). */
-const SpriteImages = {};
-function spriteImage(name) {
-  if (SpriteImages[name]) return SpriteImages[name];
-  const el = document.createElement('i');
-  el.className = 'sp sp-' + name;
-  document.body.appendChild(el);
-  const url = getComputedStyle(el).backgroundImage.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
-  el.remove();
-  const img = new Image();
-  img.src = url;
-  return (SpriteImages[name] = img);
+/** Room for the game in CSS pixels. z = CSS px per art px (--ps in games.css); wide = lying screen. */
+function gameRoom() {
+  const el = $('.gamepage'), w = el.clientWidth, h = el.clientHeight;
+  return { w, h, z: parseFloat(getComputedStyle(el).getPropertyValue('--ps')) / 2, wide: w > h };
 }
-/** Draws a sprite on a canvas with its feet at (x, y). flip: looking the other way. */
-function drawSprite(g, name, x, y, scale, flip) {
-  const img = spriteImage(name);
-  if (!img.complete || !img.naturalWidth) return;
-  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-  g.save();
-  g.imageSmoothingEnabled = false;
-  g.translate(Math.round(x), Math.round(y));
-  if (flip) g.scale(-1, 1);
-  g.drawImage(img, -w / 2, -h, w, h);
-  g.restore();
+/** Gives a canvas w x h pixels of the art, shown in whole pixels of the screen. */
+function gameCanvas(cv, w, h, z) {
+  cv.width = w; cv.height = h;
+  cv.style.width = w * z + 'px'; cv.style.height = h * z + 'px';
+  return cv.getContext('2d');
 }
-/** A canvas sized for the screen, sharp on high-density screens. Returns { cv, g, w, h } in CSS pixels. */
-function gameCanvas(parent, w, h, cls) {
-  const cv = document.createElement('canvas');
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
-  cv.style.width = w + 'px';
-  cv.style.height = h + 'px';
-  if (cls) cv.className = cls;
-  parent.appendChild(cv);
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.imageSmoothingEnabled = false;
-  return { cv, g, w, h };
+/** The line at the top, between the two round buttons: counters or the level. */
+const gameBar = html => '<div class="gbar">' + html + '</div>';
+const gameCount = (id, label, n) => '<span class="cnt"><small>' + t(label) + '</small><b class="pf" id="' + id + '">' + n + '</b></span>';
+const gameLevels = (act, list, now) => '<div class="seg" role="group" aria-label="' + t('game.level') + '">' +
+  list.map(([v, k]) => '<button data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (v === now) + '">' + t('game.' + k) + '</button>').join('') + '</div>';
+/** A player beside the board; the arrow shows whose turn it is. */
+const gamePlayer = (cls, figure, turn, says, more) => '<div class="gp ' + cls + '">' + (says ? '<span class="bubble" role="status">' + says + '</span>' : '') + '<span class="gpf">' + (turn ? icon('turn', 'hop') : '') + figure + '</span>' + (more || '') + '</div>';
+/** Paints a board game again. Who plays with the keyboard stays on the same square. */
+function repaint(root, html) {
+  const d = root.contains(document.activeElement) && document.activeElement.dataset;
+  root.innerHTML = html;
+  const el = d && d.act && $('[data-act="' + d.act + '"]' + (d.i ? '[data-i="' + d.i + '"]' : d.v ? '[data-v="' + d.v + '"]' : ''), root);
+  if (el) el.focus({ preventScroll: true });
+  bringToLife(root);
 }
-/** Hold-to-repeat buttons ([data-k]) and the keyboard, for the action games. */
+/** Hold-to-repeat buttons ([data-k] in .gpad) and the keyboard, for the action games. */
 function gameKeys(root, token, onKey, repeat) {
-  const timers = {}, held = {};
-  const release = k => { if (!held[k]) return; held[k] = false; clearInterval(timers[k]); onKey(k, false); };
-  root.querySelectorAll('[data-k]').forEach(b => {
-    const k = b.dataset.k;
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      if (!Play.alive(token)) return;
-      held[k] = true;
-      onKey(k, true);
-      clearInterval(timers[k]);
-      if (repeat && repeat[k]) timers[k] = setInterval(() => (Play.alive(token) ? onKey(k, true, true) : release(k)), repeat[k]);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => release(k)));
-    b.addEventListener('contextmenu', e => e.preventDefault());
+  const timers = {}, at = {}, pad = $('.gpad', root); // at: the button under each finger
+  const lift = b => { b.classList.remove('dn'); clearTimeout(timers[b.dataset.k]); onKey(b.dataset.k, false); };
+  const press = (id, b) => {
+    const k = b.dataset.k, again = ms => { timers[k] = setTimeout(() => { if (!Play.alive(token)) return lift(b); onKey(k, true, true); again(repeat[k]); }, ms); };
+    if (at[id]) lift(at[id]);
+    at[id] = b;
+    b.classList.add('dn');
+    clearTimeout(timers[k]);
+    onKey(k, true);
+    if (repeat && repeat[k]) again(260); // a short touch is one step
+  };
+  const arrow = el => el && el.closest('[data-k=left],[data-k=right]');
+  pad.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    e.preventDefault();
+    if (!Play.alive(token)) return;
+    if (e.isTrusted) pad.setPointerCapture(e.pointerId);
+    press(e.pointerId, b);
   });
+  pad.addEventListener('pointermove', e => { // the finger may slide from one arrow to the other
+    const b = arrow(at[e.pointerId]) && arrow(document.elementFromPoint(e.clientX, e.clientY));
+    if (b && b !== at[e.pointerId] && pad.contains(b)) press(e.pointerId, b);
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => pad.addEventListener(ev, e => { if (at[e.pointerId]) lift(at[e.pointerId]); delete at[e.pointerId]; }));
+  pad.addEventListener('contextmenu', e => e.preventDefault());
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'jump', Enter: 'jump' };
   const down = e => {
     if (!Play.alive(token)) return document.removeEventListener('keydown', down);
-    if (ui.modal || !KEYS[e.key]) return;
+    if (ui.modal || !KEYS[e.key] || (e.key === 'Enter' && e.target.closest && e.target.closest('button:not([data-k])'))) return;
     e.preventDefault();
     onKey(KEYS[e.key], true, e.repeat);
   };
@@ -181,13 +203,32 @@ function gameKeys(root, token, onKey, repeat) {
   document.addEventListener('keydown', down);
   document.addEventListener('keyup', up);
 }
-const padBtn = (k, icon, label) => '<button class="padbtn" data-k="' + k + '" aria-label="' + t(label) + '">' + icon + '</button>';
+const padBtn = (k, pic, label, cls) => '<button class="btn padbtn ' + (cls || '') + '" data-k="' + k + '" aria-label="' + t(label) + '">' + icon(pic) + '</button>';
+/** Little squares that fly and fall, in pixels of the art. */
+const Sparks = {
+  add(list, x, y, n, colors, force) {
+    if (calmMotion()) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * 2 * i / n + Math.random() * 0.6, v = force * (0.5 + Math.random() * 0.5);
+      list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - force * 0.4, life: 0.35 + Math.random() * 0.3, c: colors[i % colors.length], s: i % 3 ? 2 : 3 });
+    }
+  },
+  /** Moves them dt seconds and paints them. */
+  draw(g, list, dt) {
+    for (const p of list) {
+      p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      g.fillStyle = p.c;
+      g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    }
+    return list.filter(p => p.life > 0);
+  },
+};
 
 /* ---------- parents: when the kids can play (RF-JOG-06) ---------- */
 const GAMES_MODES = ['on', 'after', 'off'];
-PANEL_ROWS.push({ order: 40, icon: '🎮', label: () => t('games.pref'), value: () => t('games.pref.' + (S.settings.games || 'on')), act: 'games-pref' });
+PANEL_ROWS.push({ order: 40, icon: 'games', label: () => t('games.pref'), value: () => t('games.pref.' + (S.settings.games || 'on')), act: 'games-pref' });
 ACTIONS['games-pref'] = () => openModal('<h2 class="pf t-m">' + t('games.pref.title') + '</h2><p class="sub">' + t('games.pref.text') + '</p><div class="choices mt">' +
-  GAMES_MODES.map(m => '<button class="choice' + ((S.settings.games || 'on') === m ? ' on' : '') + '" data-act="games-set" data-v="' + m + '" aria-pressed="' + ((S.settings.games || 'on') === m) + '">' +
-    '<b>' + t('games.pref.icon.' + m) + ' ' + t('games.pref.' + m) + '</b><span>' + t('games.pref.' + m + '.text') + '</span></button>').join('') +
+  GAMES_MODES.map((m, i) => choiceCard(['games', 'check', 'lock'][i], t('games.pref.' + m), t('games.pref.' + m + '.text'),
+    'data-act="games-set" data-v="' + m + '"', (S.settings.games || 'on') === m)).join('') +
   '</div><button class="btn ghost mt" data-act="modal-close">' + t('common.close') + '</button>');
 ACTIONS['games-set'] = d => { S.settings.games = d.v; closeModal(); commit(); toast(t('games.pref.saved', { v: t('games.pref.' + d.v) })); };

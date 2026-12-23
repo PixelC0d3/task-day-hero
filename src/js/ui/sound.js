@@ -74,9 +74,9 @@ document.addEventListener('pointerdown', () => Music.sync(), { once: false, pass
 /** Mute button, always visible for the kid (house and "Who is playing?"). */
 function muteButton() {
   const on = Sound.on();
-  return '<button class="ibtn" data-act="mute" aria-pressed="' + !on + '" aria-label="' + t(on ? 'sound.mute' : 'sound.unmute') + '">' + (on ? '🔊' : '🔇') + '</button>';
+  return '<button class="ibtn" data-act="mute" aria-pressed="' + !on + '" aria-label="' + t(on ? 'sound.mute' : 'sound.unmute') + '">' + icon(on ? 'sound' : 'mute') + '</button>';
 }
 ACTIONS.mute = () => { if (!S) return; S.settings.sound = S.settings.sound === false; commit(); Music.sync(); };
-PANEL_ROWS.push({ order: 75, icon: '🔊', label: () => t('sound.effects'), value: () => t(Sound.on() ? 'common.yes' : 'common.no'), act: 'mute' });
-PANEL_ROWS.push({ order: 76, icon: '🎵', label: () => t('sound.music'), value: () => t(S.settings.music ? 'common.yes' : 'common.no'), act: 'music' });
+PANEL_ROWS.push({ order: 75, icon: 'sound', label: () => t('sound.effects'), value: () => t(Sound.on() ? 'common.yes' : 'common.no'), act: 'mute' });
+PANEL_ROWS.push({ order: 76, icon: 'music', label: () => t('sound.music'), value: () => t(S.settings.music ? 'common.yes' : 'common.no'), act: 'music' });
 ACTIONS.music = () => { S.settings.music = !S.settings.music; if (S.settings.music) S.settings.sound = true; commit(); Music.sync(); };

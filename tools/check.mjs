@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { join, relative, dirname, resolve } from 'node:path';
 import { ROOT, scripts, styles, indexHtml } from './files.mjs';
 import { swSource, precacheList, versionSource } from './sw.mjs';
+import { bundle } from './build.mjs';
 
 let fail = 0;
 const ok = m => console.log('ok   ' + m);
@@ -60,9 +61,13 @@ for (const css of refStyles) {
 const external = [indexHtml(), ...jsFiles.map(f => readFileSync(f, 'utf8'))].flatMap(s => [...s.matchAll(/(?:src|href)=["'](?:https?:)?\/\/[^"']+|fetch\(["']https?:[^"']+/g)].map(m => m[0]));
 if (external.length) bad('recursos externos: ' + external.join(', ')); else ok('sem recursos externos (RNF-01/02)');
 
-const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
-const kb = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
-if (kb > 600) bad(`tamanho do app ${kb} KB (limite 600 KB, RNF-07)`); else ok(`tamanho do app: ${kb} KB (limite 600 KB, RNF-07)`);
+// The budget is for the one file that is delivered (npm run build), so the comments of the source cost nothing. The loose files are only shown.
+try {
+  const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
+  const loose = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
+  const kb = Math.round(Buffer.byteLength(bundle().html) / 1024), text = `tamanho do arquivo único: ${kb} KB (limite 600 KB, RNF-07); arquivos soltos, com comentários: ${loose} KB`;
+  if (kb > 600) bad(text); else ok(text);
+} catch (e) { bad('não deu para montar o arquivo único: ' + e.message); }
 // PWA: manifest icons exist, the service worker caches every file and is up to date
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
 const missingIcons = manifest.icons.map(i => i.src).filter(src => !existsSync(join(ROOT, src)));

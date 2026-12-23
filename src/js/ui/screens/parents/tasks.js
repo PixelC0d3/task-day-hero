@@ -7,14 +7,14 @@ SCREENS.tasks = {
   render() {
     if (!parentsUnlocked()) return '';
     const list = S.tasks.slice().sort((a, b) => a.order - b.order);
-    const rows = list.map((tk, i) => '<div class="trow"><span class="ico">' + taskArt(tk.icon) + '</span><button class="nm" data-act="task-edit" data-t="' + tk.id + '"><b>' + esc(tk.title) + '</b>' +
-      '<span class="meta"><span class="days">' + dayLetters(tk.days) + '</span> · +' + tk.stars + ' ⭐' + (tk.required ? '' : ' · ' + t('task.optional')) + (tk.trusted ? ' · 🤝' : '') + '</span>' +
+    const rows = list.map((tk, i) => '<div class="trow">' + taskArt(tk.icon) + '<button class="nm grow" data-act="task-edit" data-t="' + tk.id + '"><b>' + esc(tk.title) + '</b>' +
+      '<span class="meta"><span class="days">' + dayLetters(tk.days) + '</span><span class="stars">+' + tk.stars + icon('star_s') + '</span>' + (tk.required ? '' : ' · ' + t('task.optional')) + (tk.trusted ? ' · ' + t('task.trusted') : '') + '</span>' +
       '<span class="faces">' + (tk.profiles.length ? tk.profiles.map(id => Engine.profile(S, id)).filter(Boolean).map(P => faceBadge(P)).join('') : '<span class="err">' + t('task.noProfile') + '</span>') + '</span></button>' +
-      '<span class="move"><button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="-1" aria-label="' + t('task.up') + '"' + (i ? '' : ' disabled') + '>▲</button>' +
-      '<button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="1" aria-label="' + t('task.down') + '"' + (i < list.length - 1 ? '' : ' disabled') + '>▼</button></span></div>').join('');
+      '<span class="move"><button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="-1" aria-label="' + t('task.up') + '"' + (i ? '' : ' disabled') + '>' + icon('up') + '</button>' +
+      '<button class="ibtn sm" data-act="task-move" data-t="' + tk.id + '" data-d="1" aria-label="' + t('task.down') + '"' + (i < list.length - 1 ? '' : ' disabled') + '>' + icon('down') + '</button></span></div>').join('');
     return '<div class="page wide">' + parentHeader(t('task.title'), 'panel-back') +
-      '<div class="row gap"><button class="btn teal" data-act="task-new">+ ' + t('task.new') + '</button><button class="btn" data-act="go-templates">📋 ' + t('tpl.open') + '</button></div>' +
-      '<div class="tlist mt">' + (rows || '<div class="empty">' + t('task.empty') + '</div>') + '</div></div>';
+      '<div class="row gap"><button class="btn teal" data-act="task-new">' + icon('plus') + t('task.new') + '</button><button class="btn" data-act="go-templates">' + icon('list') + t('tpl.open') + '</button></div>' +
+      (rows ? '<div class="card rows mt">' + rows + '</div>' : '<div class="empty mt">' + t('task.empty') + '</div>') + '</div>';
   },
 };
 ACTIONS['task-move'] = d => { if (Engine.moveTask(S, d.t, Number(d.d))) commit(); };
@@ -29,7 +29,7 @@ SCREENS['task-edit'] = {
     const E = ui.taskErr || {};
     const err = k => (E[k] ? '<p class="err">' + t('task.err.' + k + (k === 'title' ? '.' + E.title : ''), E.limit ? { name: esc((Engine.profile(S, E.limit.pid) || {}).name), day: t('weekday.full.' + E.limit.day) } : {}) + '</p>' : '');
     const preset = Object.entries(DIFFICULTY).find(([, v]) => v === d.stars);
-    const seg = Object.entries(DIFFICULTY).map(([k, v]) => '<button data-act="task-stars" data-v="' + v + '" aria-pressed="' + (d.stars === v) + '">' + t('task.diff.' + k) + ' · ' + v + '</button>').join('') +
+    const seg = Object.entries(DIFFICULTY).map(([k, v]) => '<button data-act="task-stars" data-v="' + v + '" aria-pressed="' + (d.stars === v) + '">' + t('task.diff.' + k) + '<br>' + v + ' ' + icon('star_s') + '</button>').join('') +
       '<button data-act="task-stars" data-v="free" aria-pressed="' + !preset + '">' + t('task.diff.free') + '</button>';
     const tog = (k, label, hint) => '<button class="tog" role="switch" data-act="task-tog" data-k="' + k + '" aria-checked="' + !!d[k] + '"><span class="txt">' + label + '<small>' + hint + '</small></span><span class="sw"></span></button>';
     return '<div class="page">' + parentHeader(t(d.id ? 'task.edit' : 'task.new'), 'task-cancel') +
@@ -39,9 +39,8 @@ SCREENS['task-edit'] = {
       (preset ? '' : '<input class="field mt" id="tk-stars" type="number" inputmode="numeric" min="1" max="50" value="' + d.stars + '" aria-label="' + t('task.stars') + '">') + err('stars') +
       '<p class="lbl mt">' + t('task.days') + '</p><div class="seg days">' + [1, 2, 3, 4, 5, 6, 0].map(n => '<button data-act="task-day" data-v="' + n + '" aria-pressed="' + d.days.includes(n) + '" aria-label="' + t('weekday.full.' + n) + '">' + t('weekday.letter.' + n) + '</button>').join('') + '</div>' + err('days') +
       '<p class="lbl mt">' + t('task.profiles') + '</p><div class="seg">' + S.profiles.map(P => '<button class="pbtn" data-act="task-prof" data-v="' + P.id + '" aria-pressed="' + d.profiles.includes(P.id) + '">' + faceBadge(P) + esc(P.name) + '</button>').join('') + '</div>' + err('profiles') + err('limit') +
-      '<div class="mt col gap">' + tog('required', t('task.required'), t('task.required.hint')) + tog('trusted', t('task.trusted'), t('task.trusted.hint')) + '</div>' +
-      '<button class="btn navy mt2" data-act="task-save">' + t('common.save') + '</button>' +
-      (d.id ? '<button class="btn ghost danger mt" data-act="task-del">🗑 ' + t('task.delete') + '</button>' : '') + '</div>';
+      '<div class="mt">' + tog('required', t('task.required'), t('task.required.hint')) + tog('trusted', t('task.trusted'), t('task.trusted.hint')) + '</div>' +
+      (d.id ? '<button class="btn ghost danger mt" data-act="task-del">' + t('task.delete') + '</button>' : '') + '<div class="foot"><button class="btn navy" data-act="task-save">' + t('common.save') + '</button></div></div>';
   },
 };
 /* Keep what was typed before redrawing for a toggle. */
@@ -66,9 +65,8 @@ ACTIONS['task-save'] = () => {
   toast(t('task.saved'));
   go('tasks');
 };
-ACTIONS['task-del'] = () => openModal('<h2 class="pf t-m">' + t('task.delete.q') + '</h2><p class="mt">' + t('task.delete.text') + '</p><div class="row gap mt2">' +
-  '<button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn rose" data-act="task-del-ok">' + t('common.delete') + '</button></div>');
+ACTIONS['task-del'] = () => askModal(t('task.delete.q'), '<p class="mt">' + t('task.delete.text') + '</p>', 'task-del-ok', t('common.delete'), 'rose');
 ACTIONS['task-del-ok'] = () => { Engine.deleteTask(S, ui.taskDraft.id); ui.taskDraft = null; closeModal(); commit(); go('tasks'); };
 
-PANEL_ROWS.push({ order: 10, icon: '📝', label: () => t('task.title'), value: () => String(S.tasks.length), act: 'go-tasks' });
+PANEL_ROWS.push({ order: 10, icon: 'list', label: () => t('task.title'), value: () => String(S.tasks.length), act: 'go-tasks' });
 ACTIONS['go-tasks'] = () => go('tasks');

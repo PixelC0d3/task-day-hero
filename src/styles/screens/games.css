@@ -1,79 +1,168 @@
 /* Play area and games (RF-JOG-01..06) */
-.playhead{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
-.playhead h1{margin:0}
-.playlock{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.playlock .bar{width:100%;max-width:320px}
-.gcards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (min-width:760px){.gcards{grid-template-columns:repeat(3,1fr)}}
-.gcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 10px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);font:inherit;color:var(--ink);text-align:center;cursor:pointer;transition:transform .08s,box-shadow .08s}
-.gcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.gcard .gpic{width:76px;height:76px;display:grid;place-items:center;border-radius:18px;background:var(--teal-soft);margin-bottom:4px}
-.gcard:hover .tico,.gcard:focus-visible .tico{animation:fx-hop .6s ease}
-.gcard b{font-size:17px;line-height:1.2}
-.gcard small{color:var(--muted);font-weight:700;font-size:13px}
-.gcard .grec{font-size:13px;font-weight:800;color:#8A5A00;min-height:18px}
-.gcard.g-bubbles .gpic{background:#DFF3FB}.gcard.g-memory .gpic{background:var(--rose-soft)}.gcard.g-ttt .gpic{background:var(--caramel-soft)}
-.gcard.g-blocks .gpic{background:#EDE3F6}.gcard.g-volley .gpic{background:#FFF0C9}.gcard.g-checkers .gpic{background:#E3E8F2}
-/* the game page */
-.gamepage{max-width:640px}
-.ghead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ghead h1{flex:1;margin:0}
-.gstage{display:flex;flex-direction:column;align-items:center;width:100%}
-.gbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font-weight:800;margin-bottom:8px}
-.gbar b{font-size:20px}
-.gwho{display:flex;align-items:center;gap:8px}
-.gstatus{font-size:17px;margin:2px 0 10px;text-align:center;min-height:24px}
-.gstatus.end{color:var(--teal)}
-.gtime{flex:1;max-width:220px;height:12px;border-radius:7px;background:#EADBC8;overflow:hidden;border:1.5px solid #D9C4A8}
-.gtime i{display:block;height:100%;background:var(--teal-btn)}
-.bbwrap,.vbwrap{width:100%;display:flex;justify-content:center}
-.bbcv,.bkcv,.vbcv{display:block;border:3px solid var(--ink);border-radius:14px;touch-action:none;-webkit-user-select:none;user-select:none}
-.gpad{display:flex;gap:8px;justify-content:center;margin-top:12px;width:100%}
-.padbtn{flex:1;max-width:86px;min-height:62px;font-size:26px;font-family:inherit;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--ink);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.padbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);background:var(--teal-soft)}
-.gameend .rec{color:#8A5A00;font-size:18px;animation:fx-pop .5s ease}
-@keyframes fx-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-/* tic-tac-toe */
-.tboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,330px)}
-.tcell{aspect-ratio:1;border:3px solid var(--ink);border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);padding:0}
-.tcell.on .fig{animation:fx-pop .3s ease}
-.tcell.win{background:#FFF0C9;border-color:#C98F10}
-.tcell.win .fig{animation:fx-hop .8s ease infinite}
-/* memory */
-.mboard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,400px)}
-.mboard.n10{grid-template-columns:repeat(5,1fr);width:min(100%,440px)}
-.mcard{aspect-ratio:4/5;border:3px solid var(--ink);border-radius:14px;padding:0;display:grid;place-items:center;background:var(--teal-btn);box-shadow:0 3px 0 var(--ink);cursor:pointer}
-.mcard .mface{display:none}
-.mcard.up{background:#fff}
-.mcard.up .mface{display:block}
-.mcard.up .mback{display:none}
-.mcard .mback .sp{filter:brightness(0) invert(1);opacity:.85}
-.mcard.flip .mface{display:block;animation:fx-flip .28s ease}
-.mcard.got{background:#EEF8EC;border-color:#3A8F46}
-.mcard.match{animation:fx-pop .45s ease}
-.mboard.n10 .mface .sp{--s:2}
-@keyframes fx-flip{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 4px}
+.gcard{--lip:4px;--ln:var(--ink);display:flex;flex-direction:column;align-items:center;padding:0 0 10px;text-align:center}
+.gpic{position:relative;width:100%;height:96px;overflow:hidden;display:grid;place-items:center;border-bottom:2px solid var(--ink)}
+.gsc{position:absolute;left:0;right:0;bottom:var(--o,0);height:400px}
+.gpic>.sp{position:relative;filter:drop-shadow(0 4px rgba(46,29,41,.3));transition:transform .12s}
+.gcard:hover .gpic>.sp{transform:translateY(-6px)}
+@media (min-width:640px){.gpic{height:148px}}
+@media (min-width:1000px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gcard b{display:grid;place-items:center;min-height:40px;margin-top:6px;padding:0 4px;font-size:18px;line-height:20px}
+.gcard small{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--muted);font-weight:800}
+.playlock{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;text-align:center}
+.playlock .bar{width:calc(100% - 4px);max-width:320px}
+
+/* the game page: scenery on the whole screen, the game on top. --ps/2 = pixels of the screen per pixel of the art */
+.gamepage{--ps:4;position:fixed;left:0;right:0;top:0;bottom:0;overflow:hidden;-webkit-user-select:none;user-select:none}
+@media (min-width:570px) and (min-height:690px){.gamepage{--ps:6}}
+@media (min-width:760px) and (min-height:920px){.gamepage{--ps:8}}
+body.dev .gamepage{top:calc(40px + var(--sat))}
+.ghead{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(6px + var(--sat)) 6px 0;pointer-events:none}
+.ghead>*{pointer-events:auto}
+.gstage{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;padding:calc(4px + var(--sat)) 8px calc(6px + var(--sab));overflow:hidden auto}
+.gstage>*{flex:none}
+.g-volley .gstage,.g-bubbles .gstage{overflow:hidden}
+.gcv{position:absolute;left:0;top:0;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+.gbar{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:560px;min-height:60px;padding:0 54px;pointer-events:none}
+.gbar .seg,.gbar .ibtn{pointer-events:auto}
+.gbar .seg{flex:1;max-width:300px;flex-wrap:nowrap}
+.gbar .seg button{min-width:0}
+.cnt,.bknext{--c:#FFF1D0;--ln:var(--ink);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;height:40px;margin:6px 4px;padding:0 8px}
+.cnt small,.bknext small{font-size:12px;font-weight:800;line-height:14px;color:var(--muted)}
+.cnt b.pf{font-size:27px;line-height:24px}
+.cnt.time{flex:1;max-width:220px;align-items:stretch;text-align:center}
+.cnt .bar{margin:4px 2px 6px}
+.hurry{background:#F0628C!important}
+.gintro{position:absolute;left:0;right:0;top:50%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 24px;margin-top:-90px;font-size:36px;line-height:1.1;text-align:center;color:#fff;text-shadow:var(--ol);
+  background:linear-gradient(transparent,rgba(46,29,60,.78) 16% 84%,transparent);pointer-events:none;animation:intro .9s both}
+.gintro .now{font-size:54px;color:#FFE36A}
+@keyframes intro{0%{transform:scale(.5);opacity:0}16%{transform:scale(1.08);opacity:1}24%,82%{transform:none;opacity:1}100%{transform:scale(1.2);opacity:0}}
+/* the players by the board */
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%;max-width:560px;margin-top:auto;padding:0 4px calc(var(--ps)*3px)}
+.gp{position:relative;display:flex;align-items:flex-end;gap:10px}
+.gpf{position:relative;line-height:0}
+.gpf>.ic{--s:var(--ps);position:absolute;z-index:2;left:50%;top:calc(var(--ps)*-10px);margin-left:calc(var(--ps)*-4px)}
+.gp .bubble{font-size:calc(11px + var(--ps)*1px);line-height:1.25}
+.bubble+.gpf>.ic{display:none}
+.dots3{display:block;width:28px;height:6px;margin:4px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 0 11px);animation:dots 1.2s steps(3,jump-none) infinite}
+@keyframes dots{from{clip-path:inset(0 22px 0 0)}to{clip-path:inset(0)}}
+/* buttons of the action games */
+.gpad{position:relative;touch-action:none;display:flex;gap:4px;width:100%;max-width:520px;margin-top:auto}
+.padbtn{flex:1;width:auto;min-height:64px;margin:4px!important;padding:0 0 6px;touch-action:none;-webkit-touch-callout:none}
+.padbtn .ic{--s:var(--ps)}
+.padbtn[data-k=left] .ic{transform:scaleX(-1)}.padbtn[data-k=down] .ic{transform:rotate(90deg)}.g-volley [data-k=jump] .ic{transform:rotate(-90deg)}
+.padbtn.dn{--lip:0px;transform:translateY(4px)}
+/* the end */
+.gameend .celeb-stage{justify-content:center;gap:4px}
+.gameend.lost .rays{display:none}
+.gresult{font-size:54px;line-height:54px;color:#A8480C}
+.gresult small{display:block;font:800 14px/1.3 ui-rounded,system-ui,sans-serif;color:var(--muted)}
+.gresult .vscore{justify-content:center;margin:0;box-shadow:none;background:none;color:inherit;text-shadow:none}
+.rec{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;font-size:18px;background:#FFE36A;box-shadow:0 0 0 2px var(--ink);animation:popin .5s .4s both}
+.best{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
+
+/* tic-tac-toe: a blackboard with a wooden frame */
+.chalk{position:relative;margin-top:auto;margin-bottom:auto;padding:8px 14px 6px;color:#F3FBEF;background:#2C6455;box-shadow:inset 0 0 0 2px #1D463B,0 0 0 2px var(--ink),0 0 0 8px var(--wood-hi),0 0 0 10px var(--ink)}
+.chalk::after{content:"";position:absolute;left:24px;right:24px;bottom:-20px;height:8px;background:linear-gradient(90deg,transparent 12%,#FFF 12% 20%,transparent 0 24%,#FF9CBC 24% 29%,transparent 0 70%,#4A5F8E 70% 86%,transparent 0) 0 0/100% 4px no-repeat,var(--wood-hi);box-shadow:0 0 0 2px var(--ink)}
+.gstatus{position:relative;z-index:4;min-height:40px;display:grid;place-items:center;font-size:18px;text-align:center;text-shadow:2px 0 #2C6455,-2px 0 #2C6455,0 2px #2C6455,0 -2px #2C6455;pointer-events:none}
+.tboard{--l:rgba(240,250,236,.85);display:grid;grid-template-columns:repeat(3,var(--cell));justify-content:center;
+  background:repeating-linear-gradient(var(--l) 0 18px,transparent 0 20px) 33.33% 0/4px 100% no-repeat,repeating-linear-gradient(var(--l) 0 14px,transparent 0 16px) 66.66% 0/4px 100% no-repeat,
+    repeating-linear-gradient(90deg,var(--l) 0 16px,transparent 0 18px) 0 33.33%/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--l) 0 20px,transparent 0 22px) 0 66.66%/100% 4px no-repeat}
+.tcell{width:var(--cell);height:var(--cell);display:grid;place-items:center}
+.mine .tcell:not([aria-disabled]):hover{background:rgba(255,255,255,.1)}
+.tcell.new .fig{animation:popin .3s cubic-bezier(.3,1.4,.6,1)}
+.tcell.dim{opacity:.35}
+.tcell .fig::before{content:none}
+.tally{display:flex;margin-top:6px}
+.tally span{flex:1;min-width:0;font:700 13px/16px ui-rounded,system-ui,sans-serif;text-transform:none;word-spacing:0;letter-spacing:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tally b{display:block;font:27px/28px "NA",sans-serif;color:#FFE27A}
+.duel .btn{flex:0 1 240px;width:auto;margin:4px 8px;padding-left:4px;padding-right:4px;pointer-events:auto}
+.g-ttt .gp .bubble{position:absolute;right:20%;bottom:calc(100% + 14px)}
+
+/* memory: cards on the cloth of the picnic */
+.cloth{padding:var(--pad);margin:4px -8px 0;background:linear-gradient(90deg,rgba(232,72,96,.5) 50%,transparent 0) 0 0/32px 32px,linear-gradient(rgba(232,72,96,.5) 50%,transparent 0) 0 0/32px 32px,#FFF6EA;box-shadow:0 0 0 2px #B23A52,0 6px 0 2px rgba(46,60,29,.28)}
+.mboard{display:grid;grid-template-columns:repeat(var(--cols),var(--cw));gap:var(--gap)}
+.mcard{position:relative;width:var(--cw);height:var(--ch);display:grid;place-items:center;line-height:0;background:repeating-linear-gradient(45deg,#35AFA2 0 8px,#2A9C92 8px 16px);box-shadow:inset 0 0 0 4px #BFF3E6,0 0 0 2px var(--ink),0 4px 0 2px rgba(46,29,41,.35)}
+.mcard>.ic{--s:var(--ps);filter:drop-shadow(0 2px rgba(20,70,66,.6))}
+.mcard .fig{position:absolute;z-index:1;left:50%;bottom:calc(var(--ch)/2 - var(--ps)*11px);margin-left:calc(var(--ps)*-13px)}
+.mcard.up{z-index:1;background:hsl(var(--hue),75%,87%)}
+.mcard.up::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #FFFDF5}
+.mcard.got::after{box-shadow:inset 0 0 0 4px #8BDD62}
+.mcard.flip{animation:flip .26s ease}
+.mcard.match{animation:popin .4s ease}
+.cnts{display:flex;align-self:center}
+@keyframes flip{from{transform:scaleX(0)}}
+
 /* falling blocks */
-.bkrow{display:flex;gap:10px;align-items:flex-start;justify-content:center;width:100%}
-.bkside{display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;flex:none}
-.bknext canvas{display:block;border:2px solid var(--line);border-radius:10px;background:#fff}
-.bkpet{margin-top:14px}
-.bkpet.cheer .fig{animation:fx-cheer .7s ease}
+.bkrow{display:flex;justify-content:center;gap:14px;margin-top:4px}
+.bkbox{line-height:0;box-shadow:0 0 0 2px var(--ink),0 0 0 6px #9A7BD0,0 0 0 8px var(--ink)}
+.bkbox canvas{image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+.bkside{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:calc(var(--ps)*19px + 6px)}
+.bknext{height:auto;margin:0;padding:2px 0 4px;min-width:0;width:100%}
+.bknext canvas{image-rendering:crisp-edges;image-rendering:pixelated}
+.bkside .fig{margin:0 -10px}
+.tall .gpad{display:grid;grid-template-columns:repeat(6,1fr)}
+.tall .padbtn{grid-column:span 2;min-height:76px}
+.tall .padbtn:nth-child(n+4){grid-column:span 3}
+
+/* volleyball */
+.vscore{--c:var(--wood-hi);--ln:var(--ink);position:relative;display:flex;align-items:center;gap:12px;margin:8px 0 6px;padding:2px 8px;font-size:36px;line-height:40px;color:#fff;text-shadow:var(--ol)}
+.vscore i{font-style:normal;font-size:18px}
+.vscore b{min-width:26px;text-align:center;font-weight:400}
+.vgoal{position:relative;font-size:14px;font-weight:800;color:#17466B}
+.g-volley .gpad{max-width:none}
+.g-volley .padbtn{flex:0 0 84px;min-height:84px}
+.g-volley .padbtn:last-child{flex-basis:124px;margin-left:auto!important}
+
 /* checkers */
-.ckboard{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,440px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
-.ckboard .sq{background:#F6E7CF;display:grid;place-items:center;border:0;padding:0;position:relative;min-width:0}
-.ckboard .sq.d{background:#B98552}
-.ckboard .sq.trail{background:#C99A63}
-.sq.can .pc{box-shadow:0 0 0 3px #FFE27A,0 3px 0 rgba(0,0,0,.35)}
-.sq.sel .pc{transform:translateY(-3px) scale(1.08);box-shadow:0 0 0 4px #fff,0 5px 0 rgba(0,0,0,.35)}
-.sq.dest::after{content:'';position:absolute;width:32%;height:32%;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 3px var(--teal-btn)}
-.pc{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .1s}
-.pc.a{background:radial-gradient(circle at 35% 30%,#6FD9C8,#1F6F66);border:2px solid #154B45}
-.pc.b{background:radial-gradient(circle at 35% 30%,#F7CB8C,#C0732A);border:2px solid #7A4512}
-.pc.b .sp{opacity:.8}
-.pc .crown{position:absolute;top:-6px}
-.pc.land{animation:fx-pop .35s ease}
-.pc.poof{animation:fx-poof .45s ease forwards}
-@keyframes fx-poof{to{transform:scale(1.6);opacity:0}}
-.ckrules{width:100%;max-width:440px;font-size:14px;color:var(--muted)}
-.ckrules summary{font-weight:800;color:var(--teal);cursor:pointer}
+.ckboard{display:grid;grid-template-columns:repeat(8,var(--sq));margin:12px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 7px var(--wood-hi),0 0 0 9px var(--ink),0 8px 0 9px rgba(46,29,41,.25)}
+.sq{position:relative;width:var(--sq);height:var(--sq);display:grid;place-items:center;line-height:0;background:#FBE9C6}
+.sq.d{background:#B97C4C;box-shadow:inset 0 0 0 1px #A66B3F}
+.sq.way{background:#D29C5F}
+.sq.to{z-index:2}
+.sq.can{box-shadow:inset 0 0 0 3px #FFE36A}
+.sq.sel{background:#7CCB57}
+.sq.sel .pc{transform:translateY(-4px)}
+.sq.dest::after{content:"";width:16px;height:16px;background:#8BDD62;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink);animation:hop .8s steps(4) infinite}
+.pc.poof{animation:poof .4s .12s both}
+@keyframes poof{to{transform:scale(1.5);opacity:0}}
+.g-checkers .gp{width:100%;max-width:calc(var(--sq)*8 + 14px)}
+.g-checkers .gp .cnt{flex:none;height:auto;min-height:calc(var(--ps)*11px);min-width:0;flex-direction:row;gap:6px;margin-bottom:14px;padding:0 8px 0 4px}
+.g-checkers .cnt b.pf{font-size:calc(9px + var(--ps)*4.5px);line-height:1}
+.g-checkers .gp.pet{flex-direction:row-reverse;margin-top:auto}
+.g-checkers .gp.kid{margin-bottom:auto;margin-top:26px}
+.g-checkers .gp .bubble{order:1;margin:0 0 16px;flex:0 1 auto}
+.g-checkers .gp .bubble::after{content:none}
+.g-checkers .gp .cnt{order:2}
+
+/* lying screens: the players stand at the sides of the board */
+@media (orientation:landscape){
+  .duel{position:absolute;left:0;right:0;bottom:0;max-width:none;padding:0 5% calc(var(--ps)*4px);pointer-events:none}
+  .g-checkers .gp{position:absolute;bottom:calc(var(--ps)*5px);width:auto;flex-direction:column!important;align-items:center;margin:0!important}
+  .g-checkers .gp.kid{left:3%}.g-checkers .gp.pet{right:3%}
+  .g-checkers .gp .bubble{order:0;max-width:calc(var(--ps)*30px)}
+  .g-checkers .gp .cnt{margin:4px}
+  .g-checkers .ckboard{margin:auto}
+  .g-memory .duel{flex-direction:column-reverse;align-items:flex-start;right:auto;width:auto;padding-left:1.5%}
+  .cnts{flex-direction:column;margin-bottom:calc(var(--ps)*8px)}
+  .cloth{margin:auto}
+  .chalk{margin:14px 0 0}
+  .bkrow{flex-direction:row-reverse;gap:26px;margin-right:calc(var(--ps)*19px + 32px)}
+  .g-blocks .gpad{position:absolute;right:4%;bottom:6%;display:grid;grid-template-columns:repeat(6,1fr);width:240px}
+  .g-blocks .padbtn{grid-column:span 2;min-height:72px}
+  .g-blocks .padbtn:nth-child(n+4){grid-column:span 3}
+  .g-volley .gpad{padding:0 12px 6px}
+}
+/* a lying phone: the words beside the blackboard, and buttons that leave room for the court */
+@media (orientation:landscape) and (max-height:500px){
+  .chalk{display:grid;grid-template-columns:168px auto;column-gap:16px;margin:auto}
+  .gstatus{align-self:end}
+  .tboard{grid-area:1/2/3/3}
+  .g-ttt .duel .btn{margin:0 auto 0 12px}
+  .g-blocks .gpad{right:1%;width:224px}
+  .g-volley .vscore{position:absolute;left:10px;top:62px;margin:0}
+  .g-volley .vgoal{position:absolute;left:14px;top:130px;max-width:176px}
+  .g-volley .padbtn{flex-basis:60px;min-height:64px}
+  .g-volley .padbtn:last-child{flex-basis:92px}
+}
+@media (prefers-reduced-motion:reduce){.gintro{animation:none}}

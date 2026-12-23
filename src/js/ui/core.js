@@ -14,7 +14,7 @@ function commit() { Store.save(S); render(); if (window.syncSoon) syncSoon(); }
 function save() { Store.save(S); if (window.syncSoon) syncSoon(); }
 
 /* Interface state (not saved). */
-const ui = { screen: 'boot', params: {}, modal: null, modalLocked: false, celebration: null, celeb: null, box: null, toastTimer: 0, profileId: null };
+const ui = { screen: 'boot', params: {}, modal: null, modalLocked: false, modalBare: false, celebration: null, celeb: null, box: null, toastTimer: 0, profileId: null };
 const SCREENS = {};
 const ACTIONS = {};
 
@@ -27,27 +27,43 @@ function go(screen, params) {
 function render() {
   const screen = SCREENS[ui.screen];
   const app = $('#app');
+  document.body.classList.toggle('adults', !!(screen && (screen.parent || screen.adults)));
   app.className = 'scr-' + ui.screen + (screen && screen.parent ? ' parent' : '');
   app.innerHTML = screen ? screen.render(ui.params) : '';
+  bringToLife(app);
   if (screen && screen.after) screen.after(ui.params);
   renderLayer();
 }
 function renderLayer() {
   let html = '';
   if (ui.celebration) html += ui.celebration;
-  if (ui.modal) html += '<div class="backdrop"' + (ui.modalLocked ? '' : ' data-act="modal-close"') + '></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
+  if (ui.modal) html += ui.modalBare ? ui.modal : '<div class="backdrop"' + (ui.modalLocked ? '' : ' data-act="modal-close"') + '></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
   $('#layer').innerHTML = html;
+  bringToLife($('#layer'));
 }
-/** locked: tapping outside does not close it, only its own buttons do. */
-function openModal(html, { locked = false } = {}) {
+/** New HTML: paints the scenery and puts each character on its frame of now (petplay.js, scenery.js). */
+function bringToLife(root) {
+  if (!root.firstChild) return;
+  Scenery.mount(root);
+  PetPlay.tick(PetPlay.now(), root);
+}
+/** locked: tapping outside does not close it, only its own buttons do. bare: the html fills the screen by itself. */
+function openModal(html, { locked = false, bare = false } = {}) {
   ui.modal = html;
   ui.modalLocked = locked;
+  ui.modalBare = bare;
   renderLayer();
-  const f = $('#layer .sheet [autofocus]');
+  const f = $('#layer [autofocus]');
   if (f) f.focus();
 }
 function closeModal() { ui.modal = null; ui.modalLocked = false; renderLayer(); }
 ACTIONS['modal-close'] = () => closeModal();
+/** Title, content and two buttons: cancel (or `no`) and one action (cls = its color, data = its data-*). */
+function askModal(title, body, act, label, cls, data, no) {
+  const attrs = Object.entries(data || {}).map(([k, v]) => ' data-' + k + '="' + esc(v) + '"').join('');
+  openModal('<h2 class="pf t-m">' + title + '</h2>' + body + '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t(no || 'common.cancel') +
+    '</button><button class="btn ' + cls + '" data-act="' + act + '"' + attrs + '>' + label + '</button></div>');
+}
 
 function toast(message, ms) {
   const el = $('#toast');

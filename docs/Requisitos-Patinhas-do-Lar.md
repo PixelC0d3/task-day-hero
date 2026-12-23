@@ -116,7 +116,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-PER-05 | Tela "Quem vai jogar?" com cartão por perfil: rosto, nome, estrelas, sequência e companheiro; botão "Novo jogador"; cadeado para a área dos pais. | Lista todos os perfis. Com 6 perfis, o botão "Novo jogador" some. O cadeado mostra quantas aprovações estão pendentes. | v0.1 | T2 |
 | RF-PER-06 | Editar e remover perfil, só pela área dos pais. | Remover pede confirmação dupla e apaga todo o progresso daquele perfil. | v0.1 | T22 |
 | RF-PER-07 | Trocar gênero e visual depois da criação (ajustes do perfil). | A troca não afeta progresso, itens nem pets. | v0.2 | — |
-| RF-PER-08 | Modo do aparelho: "Pais e crianças" (abre em "Quem vai jogar?"; 🔒 Pais com PIN abre o painel e 👧 Crianças volta para a criança que estava aberta), "Só dos pais" (abre no painel, com PIN; opção de não pedir o PIN) e "Da criança" (abre direto na casa quando só uma criança joga ali). Automático pelo uso, ajustável em Painel → Este aparelho. | Cada modo abre na tela certa ao recarregar; a troca de visão nunca pula o PIN, salvo no celular dos pais com o PIN desligado. | v1.4 | T1, T2, T19, T22 |
+| RF-PER-08 | Modo do aparelho: "Pais e crianças" (abre em "Quem vai jogar?"; Pais com PIN abre o painel e Crianças volta para a criança que estava aberta), "Só dos pais" (abre no painel, com PIN; opção de não pedir o PIN) e "Da criança" (abre direto na casa quando só uma criança joga ali). Automático pelo uso, ajustável em Painel → Este aparelho. | Cada modo abre na tela certa ao recarregar; a troca de visão nunca pula o PIN, salvo no celular dos pais com o PIN desligado. | v1.4 | T1, T2, T19, T22 |
 
 ### 3.2 Tarefas (TAR)
 
@@ -129,7 +129,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-TAR-05 | Cada tarefa pode ser concluída uma vez por dia por perfil. | Depois de aprovada, o botão fica desabilitado até o dia seguinte. | v0.1 | T8 |
 | RF-TAR-06 | Mostrar o progresso da meta do dia ("X de Y"). | O contador atualiza a cada aprovação. | v0.1 | T8 |
 | RF-TAR-07 | Mostrar à criança o recado do "tenta de novo". | O recado aparece na tarefa até ela marcar "Feito!" de novo. | v0.2 | T8 |
-| RF-TAR-08 | Cada tarefa mostra uma figura em pixel art, a partir do emoji escolhido (Noto Color Emoji, Apache 2.0, gerada por `tools/task_icons.py`). Emoji sem figura continua como emoji. | A figura é igual em qualquer aparelho; na Casa ela aparece grande (56 px), num quadrado colorido conforme o estado. | v1.5 | T8, T20, T21 |
+| RF-TAR-08 | Cada tarefa mostra uma figura em pixel art, a partir do emoji escolhido (arte própria: desenhos em `tools/task_art.py`, folha gerada por `tools/task_icons.py`). Emoji sem figura continua como emoji. | A figura é igual em qualquer aparelho; na Casa ela aparece grande (56 px), num quadrado colorido conforme o estado. | v1.5 | T8, T20, T21 |
 
 ### 3.3 Aprovação (APR)
 
@@ -244,7 +244,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-V1-01 | Tutorial guiado pela Capi no primeiro uso. | v1.0 |
 | RF-V1-02 | Pote da Família: meta coletiva entre irmãos com prêmio para todos. | v1.0 |
 | RF-V1-03 | Conquistas (ex.: 7 dias seguidos, 100 tarefas, todos os pets). | v1.0 |
-| RF-V1-04 | Pets com 4 quadros de animação (2 parado + 2 feliz). | v1.0 |
+| RF-V1-04 | Pets animados, cada um com 10 estados: parado, piscando, um gesto só dele, feliz, triste, dormindo, em festa, andando, comendo e a pose estreita das cartas da memória. Na casa, o companheiro anda, reage ao toque e dorme à noite. | v1.0, refeito na v1.6 |
 | RF-V1-05 | Dias de folga por perfil. | v1.0 |
 | RF-V1-06 | Versão em inglês. | v1.0 |
 | RF-V1-07 | Eventos sazonais com caixas temáticas (Natal, Festa Junina, Dia das Crianças). | Futuro |
@@ -258,7 +258,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-JOG-02 | Jogo da velha contra o pet: a criança joga com o rosto dela, o pet com ele mesmo; as rodadas alternam quem começa. Nível fácil (o pet às vezes não bloqueia) e difícil (nunca perde). | Placar da sessão e vitórias guardadas. | v1.5 | T24 |
 | RF-JOG-03 | Damas com regras brasileiras contra o pet: peças comem para trás, comer é obrigatório, vale a jogada que come mais, dama voa. Só brilham as peças que podem jogar. | 40 lances sem captura = empate. | v1.5 | T24 |
 | RF-JOG-04 | Bloquinhos: peças caem e a criança completa linhas. Mostra onde a peça vai cair; fica mais rápido a cada 8 linhas. Botões, gestos ou teclado. | Recorde de pontos. | v1.5 | T24 |
-| RF-JOG-05 | Estoura bolhas (40 s, sem como perder), Memória (6, 8 ou 10 pares de pets) e Vôlei dos bichos (contra outro pet, até 5 pontos). | Recordes: pontos, menos jogadas e vitórias. | v1.5 | T24 |
+| RF-JOG-05 | Estoura bolhas (40 s, sem como perder), Memória (6, 8 ou 10 pares de pets) e Vôlei dos bichos (contra outro pet, até 5 pontos; no fácil, um alvo na areia mostra onde a bola vai cair). | Recordes: pontos, menos jogadas e vitórias. | v1.5 | T24 |
 | RF-JOG-06 | Os pais escolhem quando as crianças jogam: sempre, depois das tarefas (a meta do dia marcada, sem esperar a aprovação) ou nunca (o botão some). Vale também nos aparelhos das crianças na família online. | Com “depois das tarefas”, a área mostra quantas faltam e um botão para as tarefas. | v1.5 | T22, T23 |
 
 ---
@@ -302,12 +302,12 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
 | RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |
 | RNF-06 | Toque | Alvos de toque com no mínimo 48 px. Botões principais com no mínimo 56 px de altura. |
-| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 600 KB sem música e até 1 MB com música. |
+| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 600 KB sem música e até 1 MB com música: vale para o arquivo único do `npm run build`, e o `npm run check` mede. |
 | RNF-08 | Acessibilidade | Contraste AA nos textos. Fonte pixel só em maiúsculas, em títulos e botões; textos corridos em fonte legível. Respeita `prefers-reduced-motion`. Raridade identificada por nome além da cor. |
 | RNF-09 | Público infantil | Ícone + texto curto em toda ação da criança. Nenhuma ação destrutiva ao alcance da criança. Nenhuma mensagem negativa ou punitiva. |
 | RNF-10 | Confiabilidade | Estado salvo por inteiro após cada ação. Erro de espaço no armazenamento mostra aviso aos pais e sugere backup. |
 | RNF-11 | Manutenção | Textos centralizados num dicionário (preparado para EN). Conteúdo e balanceamento (pets, itens, caixas, chances, limiares) em constantes no topo do JS. |
-| RNF-12 | Arte | Pixel art em escala inteira com `image-rendering: pixelated`. Sprites embutidos em base64 como classes CSS. |
+| RNF-12 | Arte | Pixel art em escala inteira com `image-rendering: pixelated`, em densidade 2 (1 pixel da arte = meio px lógico). No arquivo único, as folhas de sprites vão embutidas em base64. |
 | RNF-13 | Licenças | Só arte própria ou CC0. Créditos na tela de créditos e na página do itch.io. |
 | RNF-14 | Validação | `node --check` no JS extraído antes de cada upload + checklist da seção 9 no aparelho. |
 
@@ -637,3 +637,4 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 |---|---|---|---|
 | 1.0 | 16/12/2026 | Welington | Primeira versão, a partir do GDD v0.2. |
 | 1.5 | 17/12/2026 | Welington | Figuras nas tarefas (RF-TAR-08), animações (RF-V1-08) e a área Brincar com 6 jogos (RF-JOG-01 a 06). |
+| 1.6 | 22/12/2026 | Welington | Visual refeito: pets animados (RF-V1-04), cenários que mudam com a hora do dia, figuras próprias nas tarefas (RF-TAR-08), telas das crianças e dos pais, e os 6 jogos com cenário próprio e controles novos. O limite de tamanho passa a ser medido no arquivo único (RNF-07). |

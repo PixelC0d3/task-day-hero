@@ -11,29 +11,29 @@ function markedWhen(e) {
 function approveRow(e) {
   const k = esc(entryKey(e));
   const late = Clock.now() >= Dates.approvalDeadline(e.date);
-  const hint = late ? '<span class="tag late">⏰ ' + t('approve.late') + '</span>' :
+  const hint = late ? '<span class="tag late">' + t('approve.late') + '</span>' :
     e.date !== Dates.today() && e.required ? '<span class="tag">' + t('approve.window', { day: formatDate(e.date) }) + '</span>' : '';
-  return '<div class="arow"><span class="ico">' + taskArt(e.icon) + '</span><span class="nm">' + esc(e.title) +
-    '<small>' + markedWhen(e) + ' · +' + Engine.taskStars(S, e.base) + ' ⭐' + (e.required ? '' : ' · ' + t('home.extra')) + '</small>' + hint + '</span>' +
-    '<span class="acts"><button class="btn sm ghost" data-act="apr-retry" data-k="' + k + '">↺ ' + t('approve.retry') + '</button>' +
-    '<button class="btn sm teal" data-act="apr-ok" data-k="' + k + '">✓ ' + t('approve.ok') + '</button></span></div>';
+  return '<div class="arow">' + taskArt(e.icon) + '<span class="nm">' + esc(e.title) +
+    '<small>' + markedWhen(e) + ' · +' + Engine.taskStars(S, e.base) + ' ' + icon('star_s') + (e.required ? '' : ' · ' + t('home.extra')) + '</small>' + hint + '</span>' +
+    '<span class="acts"><button class="btn sm ghost" data-act="apr-retry" data-k="' + k + '">' + t('approve.retry') + '</button>' +
+    '<button class="btn sm teal" data-act="apr-ok" data-k="' + k + '">' + icon('check_s') + t('approve.ok') + '</button></span></div>';
 }
 SCREENS.approve = {
   parent: true,
   render() {
     if (!parentsUnlocked()) return '';
     const groups = Engine.queue(S);
-    const body = groups.length ? groups.map(g => '<section class="agroup"><header>' + faceBadge(g.profile) + '<b class="grow">' + esc(g.profile.name) +
-      ' <span class="sub">(' + g.entries.length + ')</span></b><button class="btn sm navy" data-act="apr-all" data-p="' + g.profile.id + '">✓✓ ' + t('approve.all') + '</button></header>' +
-      g.entries.map(approveRow).join('') + '</section>').join('') :
-      '<div class="empty">' + sprite(pick(['capi', 'caramelo', 'mingau']), 5, 'hop') + '<p class="b">' + t('approve.empty') + '</p></div>';
-    const everyone = groups.length > 1 ? '<button class="btn teal mt" data-act="apr-all">✓✓ ' + t('approve.everyone') + '</button>' : '';
+    const body = groups.length ? groups.map(g => '<section class="card agroup"><header class="row">' + faceBadge(g.profile) + '<b class="grow">' + esc(g.profile.name) +
+      ' <span class="sub">(' + g.entries.length + ')</span></b><button class="btn sm navy" data-act="apr-all" data-p="' + g.profile.id + '">' + t('approve.all') + '</button></header><div class="rows">' +
+      g.entries.map(approveRow).join('') + '</div></section>').join('') :
+      '<div class="empty">' + petFigure('capi', null, 6) + '<p class="mt">' + t('approve.empty') + '</p></div>';
+    const everyone = groups.length > 1 ? '<button class="btn teal mt" data-act="apr-all">' + t('approve.everyone') + '</button>' : '';
     return '<div class="page wide">' + parentHeader(t('approve.title'), 'panel-back') + body + everyone + '</div>';
   },
 };
 function afterApproval(P, before, stars) {
   const day = P.celebrations.find(c => c.type === 'day' && !before.includes(c.id));
-  toast(day ? t('approve.daydone', { name: P.name, n: day.streak }) : t('approve.credited', { n: stars, name: P.name }));
+  toast(day ? t('approve.daydone', { name: P.name, n: day.streak }) : tn('approve.credited', stars, { name: P.name }));
 }
 ACTIONS['apr-ok'] = (d, el) => {
   const e = findEntry(d.k);
@@ -63,11 +63,10 @@ ACTIONS['apr-retry'] = d => {
   const e = findEntry(d.k);
   if (!e) return;
   const P = Engine.profile(S, e.profile);
-  openModal('<h2 class="pf t-m">↺ ' + t('approve.retry') + '</h2><p class="b mt">' + taskArt(e.icon) + ' ' + esc(e.title) + '</p>' +
+  askModal(t('approve.retry'), '<p class="b mt">' + taskArt(e.icon) + ' ' + esc(e.title) + '</p>' +
     '<label class="lbl mt" for="retry-note">' + t('retry.note', { name: esc(P.name) }) + '</label>' +
     '<input class="field" id="retry-note" maxlength="' + RULES.retryNoteMax + '" autocomplete="off" placeholder="' + t('retry.placeholder') + '">' +
-    '<div class="chips mt">' + RETRY_CHIPS.map(k => '<button class="chip" data-act="retry-chip" data-v="' + esc(t(k)) + '">' + t(k) + '</button>').join('') + '</div>' +
-    '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn navy" data-act="retry-send" data-k="' + esc(d.k) + '">' + t('retry.send') + '</button></div>');
+    '<div class="chips mt">' + RETRY_CHIPS.map(k => '<button class="chip" data-act="retry-chip" data-v="' + esc(t(k)) + '">' + t(k) + '</button>').join('') + '</div>', 'retry-send', t('retry.send'), 'navy', { k: d.k });
 };
 ACTIONS['retry-chip'] = d => { const f = $('#retry-note'); f.value = d.v; f.focus(); };
 ACTIONS['retry-send'] = d => {
@@ -88,8 +87,8 @@ PANEL_CARDS.push({
   order: 10,
   render() {
     const n = Engine.pending(S).length;
-    return '<div class="pcardp"><h2>✅ ' + t('approve.title') + '</h2><p class="b">' + (n ? tn('panel.pending', n) : t('approve.empty')) + '</p>' +
-      (n ? '<button class="btn teal mt" data-act="go-approve">' + t('approve.open', { n }) + '</button>' : '') + '</div>';
+    return panelCard('check', t('approve.title'), '<p>' + (n ? tn('panel.pending', n) : t('approve.empty')) + '</p>' +
+      (n ? '<button class="btn teal mt" data-act="go-approve">' + t('approve.open', { n }) + '</button>' : ''));
   },
 });
 /* RN-19 and RNF-10: warnings for the parents. */
@@ -98,9 +97,9 @@ PANEL_CARDS.push({
   render() {
     let html = '';
     const w = S.clockWarning;
-    if (w) html += '<div class="alert' + (w.over ? '' : ' danger') + '">🕒 ' + t(w.over ? 'clock.over' : 'clock.behind', { seen: formatDate(w.seen), found: formatDate(w.found) }) +
-      (w.over ? ' <button class="btn sm" data-act="clock-ok">' + t('common.ok') + '</button>' : '') + '</div>';
-    if (S.storageError) html += '<div class="alert danger">💾 ' + t('storage.error') + '</div>';
+    if (w) html += '<div class="card alert' + (w.over ? '' : ' danger') + '">' + icon('clock') + '<p class="grow">' + t(w.over ? 'clock.over' : 'clock.behind', { seen: formatDate(w.seen), found: formatDate(w.found) }) +
+      '</p>' + (w.over ? '<button class="btn sm" data-act="clock-ok">' + t('common.ok') + '</button>' : '') + '</div>';
+    if (S.storageError) html += '<div class="card alert danger">' + icon('warning') + '<p class="grow">' + t('storage.error') + '</p></div>';
     return html;
   },
 });

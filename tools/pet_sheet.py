@@ -13,14 +13,15 @@ smallest box that holds every frame, so the pet stands on the ground and does no
       --license "itch.io asset license (no redistribution)"
 
   --frame WxH   size of one frame in the strips (required)
-  --density N   pixels per logical pixel; 2 makes a 32 px frame as big as a 16 px one (default: fit the
-                height of the built-in sprite of that pet)
+  --density N   pixels per logical pixel: 2 is the density of the app's art (default: fit the height of the
+                sheet the pet has now)
   --fps N       frames per second for every state (a state can override: idle=file.png:ROW:FPS)
   --no-trim     keep the full frames
   --flip        mirror horizontally (the built-in pets look to the left)
 
-Writes assets/sprites/pets/anim/<pet>.png and <pet>.json (replacing the generated ones) and
-regenerates the CSS and src/js/generated/pet-anims.js. Requires Pillow.
+Writes art/pets/<pet>.png and <pet>.json (replacing the ones there) and runs tools/sprites.py, which makes what
+the app loads. The accessories keep the points of the old sheet, in proportion: fine-tune "anchors" in the JSON
+(or "moves", one point per frame). Requires Pillow.
 """
 import argparse, json, os, sys
 from PIL import Image, ImageOps
@@ -29,14 +30,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sprites  # noqa: E402  (same folder)
 
 
-def builtin_anchors(pet):
-    """Reads the accessory points of a pet from src/js/content.js."""
-    import re
-    text = open(os.path.join(sprites.ROOT, 'src', 'js', 'content.js'), encoding='utf-8').read()
-    m = re.search(r"id: '%s'.*?anchors: \{([^}]*)\}" % re.escape(pet), text)
-    if not m:
-        return None
-    return {k: (int(x), int(y)) for k, x, y in re.findall(r'(\w+): \[(-?\d+), (-?\d+)\]', m.group(1))}
+def current(pet):
+    """Size in logical pixels and accessory points of the sheet the pet has now, if any."""
+    path = os.path.join(sprites.PETS, pet + '.json')
+    if not os.path.exists(path):
+        return None, {}
+    with open(path, encoding='utf-8') as f:
+        meta = json.load(f)
+    return [v / meta.get('density', 1) for v in meta['frame']], meta.get('anchors', {})
 
 
 def main():
@@ -82,27 +83,20 @@ def main():
             sheet.paste(f.crop(box), (c * w, r * h))
         states[name] = {'row': r, 'start': 0, 'frames': len(frames), 'fps': fps}
 
-    density = a.density
-    if not density:  # same height as the built-in still sprite of this pet
-        still = os.path.join(sprites.SPRITES, 'pets', a.pet + '.png')
-        density = max(1, round(h / Image.open(still).size[1])) if os.path.exists(still) else 1  # whole numbers keep pixels crisp
-    meta = {'frame': [w, h], 'density': density, 'offset': [0, 0], 'states': states}
-    anchors = builtin_anchors(a.pet)
-    still = os.path.join(sprites.SPRITES, 'pets', a.pet + '.png')
-    if anchors and os.path.exists(still):  # scale the accessory points to the new size
-        sw, sh = Image.open(still).size
-        lw, lh = w / density, h / density
-        meta['anchors'] = {k: [round(x * lw / sw), round(y * lh / sh)] for k, (x, y) in anchors.items()}
+    old, anchors = current(a.pet)
+    density = a.density or (max(1, round(h / old[1])) if old else 2)  # whole numbers keep the pixels crisp
+    meta = {'frame': [w, h], 'density': density, 'states': states}
+    if old:
+        kx, ky = w / density / old[0], h / density / old[1]
+        meta['anchors'] = {k: [round(x * kx, 1), round(y * ky, 1)] for k, (x, y) in anchors.items()}
     if a.credit:
         meta['credit'] = {k: v for k, v in (('who', a.credit), ('url', a.url), ('license', a.license)) if v}
-    os.makedirs(sprites.ANIM, exist_ok=True)
-    sheet.save(os.path.join(sprites.ANIM, a.pet + '.png'), optimize=True)
-    json.dump(meta, open(os.path.join(sprites.ANIM, a.pet + '.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    n = sprites.write_css()
-    print('sheet %dx%d, frame %dx%d, density %g -> assets/sprites/pets/anim/%s.png (+ .json), css rules: %d'
-          % (sheet.size[0], sheet.size[1], w, h, density, a.pet, n))
-    print('Accessories use the pet anchors scaled from the built-in sprite; fine-tune "anchors" in the JSON if needed,')
-    print('then run: python3 tools/sprites.py')
+    os.makedirs(sprites.PETS, exist_ok=True)
+    sheet.save(os.path.join(sprites.PETS, a.pet + '.png'), optimize=True)
+    with open(os.path.join(sprites.PETS, a.pet + '.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, indent=1, ensure_ascii=False)
+    print('sheet %dx%d, frame %dx%d, density %g -> art/pets/%s.png (+ .json)' % (*sheet.size, w, h, density, a.pet))
+    print(sprites.build())
 
 
 if __name__ == '__main__':

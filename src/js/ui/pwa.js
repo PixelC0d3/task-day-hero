@@ -28,10 +28,9 @@ function registerServiceWorker() {
 const installAway = () => !Pwa.installable() && !!APP.home && !location.href.startsWith(APP.home) && !Pwa.standalone();
 function installButton() {
   const act = Pwa.canInstall() ? 'install' : installAway() ? 'install-away' : null;
-  return act ? '<button class="btn ghost install" data-act="' + act + '">📲 ' + t('pwa.install') + '</button>' : '';
+  return act ? '<button class="btn ghost install" data-act="' + act + '">' + icon('install') + t('pwa.install') + '</button>' : '';
 }
-ACTIONS['install-away'] = () => openModal('<h2 class="pf t-m">📲 ' + t('pwa.install') + '</h2><p class="mt">' + t('pwa.away.text') + '</p>' +
-  '<div class="row gap mt"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn teal" data-act="install-go" autofocus>' + t('pwa.away.go') + '</button></div>');
+ACTIONS['install-away'] = () => askModal(t('pwa.install'), '<p class="mt">' + t('pwa.away.text') + '</p>', 'install-go', t('pwa.away.go'), 'teal');
 ACTIONS['install-go'] = () => {
   const carry = !!(S && S.profiles.length);
   closeModal();
@@ -69,8 +68,7 @@ function offerProgress(text) {
   const r = Backup.parse(text);
   if (!r.ok) return toast(t('data.err.' + r.error));
   ui.pendingImport = r.state;
-  openModal('<h2 class="pf t-m">📲 ' + t('pwa.link.q') + '</h2><p class="mt">' + t('data.import.sum', { n: r.state.profiles.length, names: r.state.profiles.map(p => esc(p.name)).join(', ') || '—', tasks: r.state.tasks.length }) + '</p>' +
-    '<div class="row gap mt2"><button class="btn" data-act="modal-close">' + t('common.cancel') + '</button><button class="btn teal" data-act="import-link-ok" autofocus>' + t('pwa.link.ok') + '</button></div>');
+  askModal(t('pwa.link.q'), '<p class="mt">' + t('data.import.sum', { n: r.state.profiles.length, names: r.state.profiles.map(p => esc(p.name)).join(', ') || '—', tasks: r.state.tasks.length }) + '</p>', 'import-link-ok', t('pwa.link.ok'), 'teal');
 }
 ACTIONS['import-link-ok'] = () => {
   const next = ui.pendingImport;
@@ -100,6 +98,6 @@ ACTIONS.install = async () => {
     refreshInstallSlot();
     return;
   }
-  openModal('<h2 class="pf t-m">📲 ' + t('pwa.ios.title') + '</h2><ol class="howto">' + [1, 2, 3, 4].map(i => '<li>' + t('pwa.ios.' + i) + '</li>').join('') + '</ol>' +
+  openModal('<h2 class="pf t-m">' + t('pwa.ios.title') + '</h2><ol class="howto">' + [1, 2, 3, 4].map(i => '<li>' + t('pwa.ios.' + i) + '</li>').join('') + '</ol>' +
     '<button class="btn teal mt" data-act="modal-close" autofocus>' + t('common.ok') + '</button>');
 };

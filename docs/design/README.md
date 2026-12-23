@@ -1,6 +1,6 @@
 # Task Day Hero · pasta do designer
 
-Material para redesenhar as telas do app (versão 1.5.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
+Material para redesenhar as telas do app (versão 1.6.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
 
 | Arquivo | O que é |
 |---|---|
@@ -12,13 +12,13 @@ Material para redesenhar as telas do app (versão 1.5.0): os prints de cada tela
 
 ## A ideia principal: quem usa este aparelho?
 
-O app é o mesmo para pais e crianças. O que muda é o **modo do aparelho**, escolhido no fim da criação da família (tela 13) e trocado depois no painel dos pais, em "📱 Este aparelho" (tela 20).
+O app é o mesmo para pais e crianças. O que muda é o **modo do aparelho**, escolhido no fim da criação da família (tela 13) e trocado depois no painel dos pais, em "Este aparelho" (tela 20).
 
 | Modo | Para quem | Abre em | Como os pais entram | Como volta para as crianças |
 |---|---|---|---|---|
-| **Pais e crianças** | Um celular ou tablet para todos | Quem vai jogar? (15) | Botão 🔒 Pais + PIN (17) | Botão 👧 Crianças no painel |
-| **Só dos pais** | Celular do pai ou da mãe, família online | PIN dos pais (22) | Já abre no PIN | Não volta: o botão vira 🔒 Trancar |
-| **Da criança** | Celular ou tablet da criança, família online | Casa da criança (26) | Botão 🔒 Pais + PIN | Botão 👧 Crianças |
+| **Pais e crianças** | Um celular ou tablet para todos | Quem vai jogar? (15) | Botão Pais + PIN (17) | Botão Crianças no painel |
+| **Só dos pais** | Celular do pai ou da mãe, família online | PIN dos pais (22) | Já abre no PIN | Não volta: o botão vira Trancar |
+| **Da criança** | Celular ou tablet da criança, família online | Casa da criança (26) | Botão Pais + PIN | Botão Crianças |
 
 O modo é escolhido sozinho quando faz sentido: quem entra com o código como criança fica no modo da criança; quem entra como pai fica no modo dos pais.
 
@@ -30,22 +30,22 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 01 Boas-vindas → *Sou pai ou mãe* → 02 Família nova ou existente → *Criar uma família nova* → 03 Criar família → *Criar o PIN* → 04 PIN (duas vezes) → 05 Pergunta de segurança → 06 Crianças (vazio) → *+ Adicionar uma criança* → 07 Nome → 08 Visual → 09 Pet → 10 Pronta → 11 Lista de crianças → *Próximo* → 12 Modelos de tarefas → *Adicionar as marcadas* → 13 Onde as crianças vão jogar?
 
 **2 · Um aparelho para todos**
-13 → *Aqui, neste aparelho* → 14 Dicas → 15 Quem vai jogar? → *toca no rostinho* → 16 Casa da criança → *🔒 Pais* → 17 PIN → 18 Aprovar (se há tarefas esperando) → 19 Painel → *👧 Crianças* ⇢ 16
+13 → *Aqui, neste aparelho* → 14 Dicas → 15 Quem vai jogar? → *toca no rostinho* → 16 Casa da criança → *Pais* → 17 PIN → 18 Aprovar (se há tarefas esperando) → 19 Painel → *Crianças* ⇢ 16
 
 **3 · Celular dos pais** (família online)
-13 → *Cada criança no próprio aparelho* → 21 Código da família → *abrir o app de novo* → 22 PIN dos pais → 23 Painel → *🔒 Trancar* ⇢ 22
+13 → *Cada criança no próprio aparelho* → 21 Código da família → *abrir o app de novo* → 22 PIN dos pais → 23 Painel → *Trancar* ⇢ 22
 
 **4 · Celular da criança**
 01 → *Sou criança* → 24 Código da família → *Entrar* → 25 Quem joga neste aparelho? → *Pronto* → 26 Casa da criança
 
 **5 · Tarefas no painel dos pais**
-19 Painel → *📝 Tarefas* → 27 Tarefas → *📋 Modelos de tarefas* → 28 Modelos → *Adicionar as marcadas* ⇢ 27
+19 Painel → *Tarefas* → 27 Tarefas → *Modelos de tarefas* → 28 Modelos → *Adicionar as marcadas* ⇢ 27
 
 **6 · Brincar com o pet**
-16 Casa da criança → *🎮 Brincar* → 29 Brincar → *toca num jogo* → 32 Bloquinhos (ou outro jogo) → *fim da partida* → 35 Fim de jogo → *Outros jogos* ⇢ 29
+16 Casa da criança → *Brincar* → 29 Brincar → *toca num jogo* → 32 Bloquinhos (ou outro jogo) → *fim da partida* → 35 Fim de jogo → *Outros jogos* ⇢ 29
 
 **7 · Jogos: o que os pais decidem**
-19 Painel → *🎮 Jogos* → 34 Quando jogar → *Depois das tarefas* → 30 Primeiro as tarefas → *a criança marca as tarefas* → 29 Brincar
+19 Painel → *Jogos* → 34 Quando jogar → *Depois das tarefas* → 30 Primeiro as tarefas → *a criança marca as tarefas* → 29 Brincar
 
 ## As telas
 
@@ -66,15 +66,15 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 | 13 | [print](telas/13-onde-jogam.png) | Onde as crianças vão jogar? | Escolhe o modo do aparelho | `setup.js` |
 | 14 | [print](telas/14-dicas.png) | Dicas para os pais | Ensina a trocar entre a visão das crianças e a dos pais | `setup.js` |
 | 15 | [print](telas/15-quem-vai-jogar.png) | Quem vai jogar? | Visão das crianças num aparelho só | `src/js/ui/screens/players.js` |
-| 16 | [print](telas/16-casa-da-crianca.png) | Casa da criança | A casa, a meta do dia e o botão 🔒 Pais | `src/js/ui/screens/home.js` |
-| 16b | [print](telas/16b-tarefas-do-dia.png) | Tarefas do dia | Cada tarefa com a figura em pixel art; ao marcar, a linha pula e solta confete | `home.js`, figuras em `assets/tasks.png` |
+| 16 | [print](telas/16-casa-da-crianca.png) | Casa da criança | A casa, a meta do dia e o botão Pais | `src/js/ui/screens/home.js` |
+| 16b | [print](telas/16b-tarefas-do-dia.png) | Tarefas do dia | Cada tarefa com a figura em pixel art; ao marcar, a linha pula e solta confete | `home.js`, figuras em `art/tasks.png` |
 | 17 | [print](telas/17-pin-dos-pais.png) | PIN dos pais | Entrada na visão dos pais | `src/js/ui/screens/parents/pin.js` |
 | 18 | [print](telas/18-aprovar.png) | Aprovar tarefas | Abre primeiro quando há tarefas esperando | `parents/approve.js` |
 | 19 | [print](telas/19-painel.png) | Painel dos pais | Tudo dos pais (print da página inteira) | `parents/panel.js` |
 | 20 | [print](telas/20-este-aparelho.png) | Este aparelho | Troca o modo do aparelho e liga ou desliga o PIN ao abrir | `src/js/ui/device.js` |
 | 21 | [print](telas/21-familia-online-codigo.png) | Família online: código | Código e convite para os outros aparelhos | `src/js/ui/family.js` |
 | 22 | [print](telas/22-celular-dos-pais-pin.png) | Celular dos pais: PIN | Celular dos pais sempre abre aqui | `device.js` + `parents/pin.js` |
-| 23 | [print](telas/23-celular-dos-pais-painel.png) | Celular dos pais: painel | Botão 🔒 Trancar no lugar de 👧 Crianças | `parents/panel.js` |
+| 23 | [print](telas/23-celular-dos-pais-painel.png) | Celular dos pais: painel | Botão Trancar no lugar de Crianças | `parents/panel.js` |
 | 24 | [print](telas/24-crianca-codigo.png) | Código da família | No aparelho da criança | `family.js` |
 | 25 | [print](telas/25-quem-joga-aqui.png) | Quem joga neste aparelho? | Escolhe a criança deste aparelho | `family.js` |
 | 26 | [print](telas/26-celular-da-crianca.png) | Celular da criança | Abre direto na casa dela | `home.js` |
@@ -92,43 +92,48 @@ Os estilos ficam em `src/styles/` (`base.css`, `components.css`, `layout.css` e 
 
 ## Regras visuais de hoje
 
-**Cores** (variáveis em `src/styles/base.css`)
+**Cores** (variáveis em `src/styles/base.css`; a área dos pais troca algumas em `.adults`)
 
-| Variável | Cor | Uso |
-|---|---|---|
-| `--bg` | `#FFF8EE` | Fundo creme das telas das crianças |
-| `--ink` | `#2B2420` | Texto, bordas e sombra dura dos botões |
-| `--muted` | `#6E6259` | Texto de apoio |
-| `--line` | `#EADBC8` | Linhas e bordas suaves |
-| `--navy` | `#2F4770` | Cabeçalho e botões da área dos pais |
-| `--pbg` / `--pline` | `#F3F6F8` / `#D5DEE6` | Fundo e linhas da área dos pais |
-| `--teal` / `--teal-btn` | `#1F6F66` / `#23877A` | Ação principal, links, marcados |
-| `--caramel` | `#D98B3A` | Destaque quente, capivara |
-| `--rose` | `#C2456E` | Apagar e alertas |
-| `--sun` / `--gold` | `#F2B632` / `#F7B733` | Estrelas e recompensas |
+| Variável | Crianças | Pais | Uso |
+|---|---|---|---|
+| `--bg` | `#FBE7C4` | `#EDF1F4` | Fundo da tela (nas crianças, quadriculado com `--bg2`) |
+| `--card` | `#FFFDF5` | `#FFFFFF` | Cartões e folhas |
+| `--ink` | `#2E1D29` | `#26303D` | Texto e contorno escuro |
+| `--muted` | `#6B5147` | `#54606E` | Texto de apoio |
+| `--line` / `--rim` | `#EBD2A8` / `#6B3F28` | `#D5DEE6` / `#5C6E84` | Sombra de baixo e contorno dos cartões |
+| `--gold` | `#FFC53D` | | Recompensa e botão principal das crianças |
+| `--teal` / `--teal-soft` | `#1C6660` / `#D9F5EC` | | Links, foco e opção escolhida |
+| `--navy` | `#34507F` | | Cabeçalho e botões da área dos pais, aba aberta |
+| `--rose` | `#C2456E` | | Destaque de evento |
+| `--common` … `--seasonal` | uma cor por raridade | | Borda dos itens e etiquetas |
 
 **Letras**
-- Títulos e botões grandes: fonte pixel "NA" (`assets/fonts/ninja-adventure.ttf`), sempre em maiúsculas.
+- Títulos e botões grandes: fonte pixel "NA" (`assets/fonts/ninja-adventure.woff2`), sempre em maiúsculas e em múltiplos de 9 px (18, 27, 36, 45, 54), para os pixels ficarem retos.
 - Texto corrido: fonte arredondada do sistema (`ui-rounded`, Nunito, Segoe UI, Roboto), 16 px.
 
 **Formas**
-- Botão grande: 56 px de altura, borda de 3 px e sombra dura de 4 px para baixo; ao tocar, ele "afunda".
-- Alvos de toque têm no mínimo 48 px.
-- Cartões têm cantos de 18 px e borda de 2 px (`--line`).
-- Os personagens são pixel art em sprite sheet (`assets/sprites/`), sempre ampliados sem suavizar.
+- Moldura em degraus de 2 px feita de sombras (`.card`, `.btn`, `.ibtn`…): cor (`--c`), luz em cima (`--hi`), sombra embaixo (`--lo`), contorno (`--ln`) e espessura (`--lip`). Ela passa 4 px para fora da caixa, daí a margem.
+- Botão grande: 56 px de altura, e afunda 4 px no toque. Alvos de toque têm no mínimo 48 px.
+- Etiquetas, barras e balões usam uma moldura menor, de um degrau.
+- Nada de emoji na interface: os ícones são pixel art (`art/ui/`, 16 px de arte = 32 px na tela).
+
+**Pixel art**
+- Densidade 2: `--s: 4` mostra 1 pixel da arte em 2 px da tela, `6` em 3 e `8` em 4. Tudo o que aparece junto numa cena usa a mesma escala (`--ps`), sempre par.
+- Os cenários são pintados em canvas (`src/js/ui/scenery.js` e `ui/games/scenes.js`) e mudam com a hora do dia: dia, entardecer e noite.
+- Os pets e a criança seguem um relógio só (`src/js/ui/petplay.js`): cada um respira, pisca e reage no seu ritmo, e o acessório acompanha a cabeça quadro a quadro.
 
 **Duas áreas com cara diferente**
-- **Crianças**: fundo creme, botões grandes, poucas palavras e muitos ícones.
-- **Pais**: fundo cinza-azulado, cabeçalho azul-marinho, telas mais densas (listas, gráficos, formulários).
+- **Crianças**: cada tela abre com uma faixa de cenário, o companheiro e um balão; botões grandes, poucas palavras e muitos ícones.
+- **Pais**: as mesmas peças em cinza-azulado, com cabeçalho azul-marinho e telas mais densas (listas, gráficos, formulários).
 
 ## Pontos para o designer olhar
 
 1. **Tela 01**: as duas escolhas (pai/mãe ou criança) precisam ficar óbvias para quem abre o app pela primeira vez.
 2. **Tela 13**: é a decisão mais importante do começo. O texto de cada opção ainda está longo.
 3. **Telas 12 e 28**: a lista de modelos é comprida (cerca de 15 tarefas por idade). Vale testar grupos que abrem e fecham, ou ícones maiores.
-4. **Botão 🔒 Pais** (16 e 26): tem que ser fácil para o adulto achar e sem graça para a criança.
+4. **Botão Pais** (16 e 26): tem que ser fácil para o adulto achar e sem graça para a criança.
 5. **Painel (19)**: é uma página longa. Ajudaria uma ordem clara ou atalhos para o que os pais mais usam (aprovar, tarefas, relatório).
-6. **Jogos (29 a 35)**: os botões de controle (◀ ▶ ⟳) e as telas dos jogos foram feitos para funcionar; vale um desenho próprio para cada jogo, sem perder os alvos de toque de 48 px ou mais.
+6. **Jogos (29 a 35)**: cada jogo tem cenário próprio na tela toda, com o pet participando. Vale olhar o espaço das cartas da memória nos celulares pequenos.
 7. **Telas largas**: o app também roda no computador e no tablet. Os prints são de celular. A coluna das crianças vai até 540 px (640 px em telas grandes) e as telas largas dos pais vão até 1080 px.
 
 ## Como refazer os prints

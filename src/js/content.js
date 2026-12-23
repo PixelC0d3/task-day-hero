@@ -1,13 +1,13 @@
 'use strict';
 /* Game content: pets, items, boxes, task packs (requirements, section 8).
- * Sprite files live in assets/sprites/<category>/<id>.png and become the CSS class .sp-<id>.
+ * The pictures live in art/ and tools/sprites.py puts them in one sheet; item <id> = art/items/<id>.png = class .sp-<id>.
  * Texts (names, facts...) live in the i18n dictionaries, keyed by these ids. */
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic'];
 
 const AVATARS = { F: ['girl_1', 'girl_2', 'girl_3'], M: ['boy_1', 'boy_2', 'boy_3'] };
 
-/* Character customization: two recolored layers (assets/sprites/characters/parts/).
+/* Character customization: parts in key colors, recolored (art/characters/parts.png).
  * Hair colors are [main, light]; skin tones are [skin, shade, cheeks]. */
 const LOOK_OPTIONS = {
   hair: ['pigtails', 'long', 'puffs', 'short', 'curly', 'cap'],
@@ -53,45 +53,45 @@ function normalizeLook(look, avatar) {
 }
 
 /* Pets (8.1). gender = grammatical gender in Portuguese ('a Capi', 'o Bicudo').
- * anchors = accessory anchor points in sprite pixels: head (hat bottom), neck (collar top), back (center). */
+ * wears = what the pet has on its head when there is no hat. The accessories follow the points of art/pets/<id>.json. */
 const PETS = [
-  { id: 'capi',     gender: 'f', cost: 0,    starter: true, exclusive: 'capi_kerchief', anchors: { head: [3, 3], neck: [6, 8], back: [13, 3] } },
-  { id: 'caramelo', gender: 'm', cost: 0,    starter: true, exclusive: 'plaid_bandana', anchors: { head: [3, 3], neck: [6, 8], back: [13, 5] } },
-  { id: 'mingau',   gender: 'm', cost: 0,    starter: true, exclusive: 'golden_bell',   anchors: { head: [3, 2], neck: [5, 8], back: [12, 5] } },
-  { id: 'bolinha',  gender: 'm', cost: 250,  exclusive: 'wool_beanie',   anchors: { head: [10, 1], neck: [4, 8], back: [12, 3] } },
-  { id: 'bicudo',   gender: 'm', cost: 600,  exclusive: 'sailor_hat',    anchors: { head: [13, 1], neck: [12, 8], back: [17, 7] } },
-  { id: 'soneca',   gender: 'm', cost: 1000, exclusive: 'nightcap',      anchors: { head: [10, 5], neck: [10, 11], back: [10, 7] } },
-  { id: 'dourado',  gender: 'm', cost: 1500, exclusive: 'leaf_crown',    anchors: { head: [8, 1], neck: [8, 9], back: [15, 10] } },
-  { id: 'rosinha',  gender: 'f', cost: 2200, exclusive: 'duck_float',    anchors: { head: [6, 3], neck: [6, 8], back: [13, 4] } },
-  { id: 'guara',    gender: 'm', cost: 3000, exclusive: 'striped_scarf', anchors: { head: [3, 2], neck: [6, 8], back: [12, 6] } },
-  { id: 'pintada',  gender: 'f', cost: 4000, legendary: true, exclusive: 'queen_cape', anchors: { head: [3, 2], neck: [6, 8], back: [12, 5] } },
+  { id: 'capi',     gender: 'f', cost: 0,    starter: true, exclusive: 'capi_kerchief', wears: 'orange' },
+  { id: 'caramelo', gender: 'm', cost: 0,    starter: true, exclusive: 'plaid_bandana' },
+  { id: 'mingau',   gender: 'm', cost: 0,    starter: true, exclusive: 'golden_bell' },
+  { id: 'bolinha',  gender: 'm', cost: 250,  exclusive: 'wool_beanie' },
+  { id: 'bicudo',   gender: 'm', cost: 600,  exclusive: 'sailor_hat' },
+  { id: 'soneca',   gender: 'm', cost: 1000, exclusive: 'nightcap', pace: 0.5 },
+  { id: 'dourado',  gender: 'm', cost: 1500, exclusive: 'leaf_crown' },
+  { id: 'rosinha',  gender: 'f', cost: 2200, exclusive: 'duck_float' },
+  { id: 'guara',    gender: 'm', cost: 3000, exclusive: 'striped_scarf' },
+  { id: 'pintada',  gender: 'f', cost: 4000, legendary: true, exclusive: 'queen_cape' },
 ];
 
 /* Items (8.3). type: avatar = kid accessory, pet = pet accessory, background = house background,
- * treat = consumable for pets, sticker = collectible. pos = top-left of an avatar accessory on the 20x22 character. */
+ * treat = consumable for pets, sticker = collectible. back = it goes behind the character. */
 const ITEMS = [
-  { id: 'bow',             type: 'avatar',     rarity: 'common',   pos: [12, -2] },
-  { id: 'cap',             type: 'avatar',     rarity: 'common',   pos: [4, -3] },
+  { id: 'bow',             type: 'avatar',     rarity: 'common' },
+  { id: 'cap',             type: 'avatar',     rarity: 'common' },
   { id: 'bone_treat',      type: 'treat',      rarity: 'common',   friendship: 5 },
   { id: 'fruit_treat',     type: 'treat',      rarity: 'common',   friendship: 5 },
   { id: 'yellow_kerchief', type: 'pet',        rarity: 'common',   slot: 'neck' },
   { id: 'bg_bedroom',      type: 'background', rarity: 'common',   scene: 'bedroom' },
   { id: 'sticker_capi',    type: 'sticker',    rarity: 'common',   art: 'capi' },
   { id: 'sticker_star',    type: 'sticker',    rarity: 'common',   art: 'star' },
-  { id: 'straw_hat',       type: 'avatar',     rarity: 'uncommon', pos: [4, -3] },
-  { id: 'sunglasses',      type: 'avatar',     rarity: 'uncommon', pos: [4, 6] },
+  { id: 'straw_hat',       type: 'avatar',     rarity: 'uncommon' },
+  { id: 'sunglasses',      type: 'avatar',     rarity: 'uncommon' },
   { id: 'red_collar',      type: 'pet',        rarity: 'uncommon', slot: 'neck' },
   { id: 'bowtie',          type: 'pet',        rarity: 'uncommon', slot: 'neck' },
   { id: 'bg_backyard',     type: 'background', rarity: 'uncommon', scene: 'backyard' },
   { id: 'bg_beach',        type: 'background', rarity: 'uncommon', scene: 'beach' },
   { id: 'special_treat',   type: 'treat',      rarity: 'uncommon', friendship: 15 },
   { id: 'sticker_toucan',  type: 'sticker',    rarity: 'uncommon', art: 'bicudo' },
-  { id: 'flower_crown',    type: 'avatar',     rarity: 'rare',     pos: [4, -2] },
-  { id: 'hero_cape',       type: 'avatar',     rarity: 'rare',     pos: [1, 12], back: true },
+  { id: 'flower_crown',    type: 'avatar',     rarity: 'rare' },
+  { id: 'hero_cape',       type: 'avatar',     rarity: 'rare', back: true },
   { id: 'party_hat',       type: 'pet',        rarity: 'rare',     slot: 'head' },
   { id: 'bg_amazon',       type: 'background', rarity: 'rare',     scene: 'amazon' },
   { id: 'sticker_gold',    type: 'sticker',    rarity: 'rare',     art: 'star', gold: true },
-  { id: 'royal_tiara',     type: 'avatar',     rarity: 'epic',     pos: [5, -2] },
+  { id: 'royal_tiara',     type: 'avatar',     rarity: 'epic' },
   { id: 'butterfly_wings', type: 'pet',        rarity: 'epic',     slot: 'back' },
   { id: 'bg_night',        type: 'background', rarity: 'epic',     scene: 'night' },
   /* exclusive accessories: friendship level 5 (RF-PET-07) */
@@ -106,17 +106,17 @@ const ITEMS = [
   { id: 'striped_scarf', type: 'pet', rarity: 'exclusive', slot: 'neck', pet: 'guara' },
   { id: 'queen_cape',    type: 'pet', rarity: 'exclusive', slot: 'back', pet: 'pintada' },
   /* seasonal accessories: only in boxes earned during their season (RF-V1-07) */
-  { id: 'santa_hat',     type: 'avatar', rarity: 'seasonal', pos: [4, -4], season: 'christmas' },
-  { id: 'country_hat',   type: 'avatar', rarity: 'seasonal', pos: [4, -3], season: 'junina' },
-  { id: 'propeller_cap', type: 'avatar', rarity: 'seasonal', pos: [4, -2], season: 'kids' },
+  { id: 'santa_hat',     type: 'avatar', rarity: 'seasonal', season: 'christmas' },
+  { id: 'country_hat',   type: 'avatar', rarity: 'seasonal', season: 'junina' },
+  { id: 'propeller_cap', type: 'avatar', rarity: 'seasonal', season: 'kids' },
 ];
 
 /* Seasonal events (RF-V1-07). from/to = 'MM-DD', both included. A box earned during a season is a themed box:
- * it has RULES.seasonChance of bringing the season item while the kid does not have it yet. */
+ * it has RULES.seasonChance of bringing the season item while the kid does not have it yet. deco = icons of the season. */
 const SEASONS = [
-  { id: 'christmas', from: '12-01', to: '12-31', item: 'santa_hat',     deco: ['❄️', '🎄', '⭐'] },
-  { id: 'junina',    from: '06-01', to: '06-30', item: 'country_hat',   deco: ['🌽', '🔥', '🎉'] },
-  { id: 'kids',      from: '10-01', to: '10-12', item: 'propeller_cap', deco: ['🎈', '🪁', '🍭'] },
+  { id: 'christmas', from: '12-01', to: '12-31', item: 'santa_hat',     deco: ['snow', 'xmas', 'star'] },
+  { id: 'junina',    from: '06-01', to: '06-30', item: 'country_hat',   deco: ['corn', 'fire', 'party'] },
+  { id: 'kids',      from: '10-01', to: '10-12', item: 'propeller_cap', deco: ['candy', 'balloon', 'party'] },
 ];
 
 /* Duplicate item → stars (RN-13). */
@@ -172,8 +172,6 @@ const DIFFICULTY = { easy: 5, medium: 10, challenge: 20 };
 /* Praise lines drawn at approval (8.5). */
 const PRAISES = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5', 'praise.6', 'praise.7', 'praise.8'];
 
-/* RF-JOG-01: games of the Play area; their pictures come from tools/task_icons.py like the task ones. */
-const GAME_ICONS = { ttt: '⭕', checkers: '🏁', blocks: '🧱', volley: '🏐', bubbles: '🫧', memory: '🃏' };
 
 const TASK_ICONS = ['🛏️', '🧸', '🪥', '👕', '👚', '🍽️', '🪴', '🎒', '🧽', '🧹', '🗑️', '📚', '🚿', '🐶', '🐱', '🧺', '🥗', '🍎', '🥛', '🧦', '👟', '🧼', '🪣', '🌱', '✏️', '🎹', '⚽', '🚲', '📖', '🧩', '🛁', '💧', '🌙', '☀️', '🦷', '🍳', '🥕', '🧃', '🪟', '🚪', '🎨', '🥪', '🐾', '📅'];
 
@@ -187,17 +185,17 @@ const CATALOG = ITEMS.filter(i => RARITIES.includes(i.rarity)); // the 24 box it
 /* Achievements (RF-V1-03): each one is earned once, when value(P) reaches goal. */
 const friendTop = P => Math.max(0, ...Object.values(P.pets).map(p => FRIENDSHIP.levels.filter(x => p.friendship >= x).length));
 const ACHIEVEMENTS = [
-  { id: 'first_task',  icon: '✅', goal: 1,    value: P => P.stats.tasksApproved },
-  { id: 'tasks_25',    icon: '🧹', goal: 25,   value: P => P.stats.tasksApproved },
-  { id: 'tasks_100',   icon: '🏅', goal: 100,  value: P => P.stats.tasksApproved },
-  { id: 'first_day',   icon: '🎯', goal: 1,    value: P => P.stats.daysCompleted },
-  { id: 'streak_3',    icon: '🔥', goal: 3,    value: P => P.bestStreak },
-  { id: 'streak_7',    icon: '📅', goal: 7,    value: P => P.bestStreak },
-  { id: 'streak_30',   icon: '🌟', goal: 30,   value: P => P.bestStreak },
-  { id: 'first_box',   icon: '🎁', goal: 1,    value: P => P.stats.boxesOpened },
-  { id: 'boxes_30',    icon: '🧰', goal: 30,   value: P => P.stats.boxesOpened },
-  { id: 'stars_1000',  icon: '⭐', goal: 1000, value: P => P.starsTotal },
-  { id: 'best_friend', icon: '💛', goal: FRIENDSHIP.levels.length, value: friendTop },
-  { id: 'collector',   icon: '🎒', goal: CATALOG.length, value: P => CATALOG.filter(it => P.collected[it.id]).length },
-  { id: 'all_pets',    icon: '🐾', goal: PETS.length, value: P => PETS.filter(p => P.pets[p.id]).length },
+  { id: 'first_task',  icon: 'check', goal: 1,    value: P => P.stats.tasksApproved },
+  { id: 'tasks_25',    icon: 'list', goal: 25,   value: P => P.stats.tasksApproved },
+  { id: 'tasks_100',   icon: 'medal', goal: 100,  value: P => P.stats.tasksApproved },
+  { id: 'first_day',   icon: 'target', goal: 1,    value: P => P.stats.daysCompleted },
+  { id: 'streak_3',    icon: 'fire', goal: 3,    value: P => P.bestStreak },
+  { id: 'streak_7',    icon: 'calendar', goal: 7,    value: P => P.bestStreak },
+  { id: 'streak_30',   icon: 'crown', goal: 30,   value: P => P.bestStreak },
+  { id: 'first_box',   icon: 'gift', goal: 1,    value: P => P.stats.boxesOpened },
+  { id: 'boxes_30',    icon: 'party', goal: 30,   value: P => P.stats.boxesOpened },
+  { id: 'stars_1000',  icon: 'star', goal: 1000, value: P => P.starsTotal },
+  { id: 'best_friend', icon: 'heart', goal: FRIENDSHIP.levels.length, value: friendTop },
+  { id: 'collector',   icon: 'bag', goal: CATALOG.length, value: P => CATALOG.filter(it => P.collected[it.id]).length },
+  { id: 'all_pets',    icon: 'paw', goal: PETS.length, value: P => PETS.filter(p => P.pets[p.id]).length },
 ];

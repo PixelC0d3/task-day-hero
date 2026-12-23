@@ -1,48 +1,39 @@
 'use strict';
-/* Reusable UI pieces: sprites, avatar and pet figures, house scene, PIN keypad, kid shell. */
+/* Reusable UI pieces: character and pet figures, house scene, PIN keypad, kid shell. Sprites and icons: sprites.js. */
 
-function sprite(name, scale, cls) {
-  return '<i class="sp sp-' + name + (cls ? ' ' + cls : '') + '"' + (scale ? ' style="--s:' + scale + '"' : '') + ' aria-hidden="true"></i>';
-}
-
-/** Character (20x22) with the equipped accessory, positioned in sprite pixels. */
+/** The character with the equipped accessory. opts: bare = without it, state = idle or cheer, still = does not move. */
 function avatarFigure(P, scale, opts) {
   opts = opts || {};
-  const it = !opts.bare && P.equipped && P.equipped.head && ITEM[P.equipped.head];
-  const acc = it && it.pos ? '<i class="sp sp-' + it.id + ' acc' + (it.back ? ' back' : '') + '" style="--x:' + it.pos[0] + ';--y:' + it.pos[1] + '" aria-hidden="true"></i>' : '';
-  return '<span class="fig" style="--s:' + scale + '">' + acc + '<i class="sp ' + avatarClass(P) + ' body" aria-hidden="true"></i></span>';
+  const it = !opts.bare && P.equipped && ITEM[P.equipped.head];
+  const acc = it ? '<i class="sp sp-' + it.id + ' acc' + (it.back ? ' back' : '') + '" aria-hidden="true"></i>' : '';
+  return '<span class="fig' + (opts.still ? '' : ' kidfig') + '" data-st="' + (opts.state || 'idle') + '" data-seed="' + PetPlay.seed(P.name || 'kid') + '" style="--s:' + scale + '">' +
+    acc + '<i class="sp ' + avatarClass(P) + ' body" aria-hidden="true"></i></span>';
 }
-/** Sprite class of the character: the composed custom look, or the ready-made sprite as a fallback. */
-function avatarClass(P) { return Looks.classFor(P.look) || 'sp-' + P.avatar; }
+const avatarClass = P => Looks.classFor(P.look || LOOK_PRESETS[P.avatar]);
 
-/* RF-V1-04: animated sheet when there is one (assets/sprites/pets/anim). A missing state falls back to a close one. */
-const STATE_FALLBACK = { sad: 'idle', sleep: 'idle', party: 'happy', walk: 'idle', happy: 'idle' };
-function petState(petId, want) {
-  const a = typeof PET_ANIMS !== 'undefined' && PET_ANIMS[petId];
-  if (!a) return null;
-  let s = want || 'idle';
-  while (s && !a.states.includes(s)) s = STATE_FALLBACK[s];
-  return s || a.states[0];
-}
-/** Pet with an accessory anchored on its head, neck or back. state: idle, happy, sad, sleep or party. */
+/** Pet with its accessory, always on the right place (RF-V1-04). state: idle, happy, sad, sleep, party, walk, eat. */
 function petFigure(petId, accessoryId, scale, cls, state) {
-  const pet = PET[petId];
-  const it = accessoryId && ITEM[accessoryId];
-  const st = petState(petId, state || (cls === 'sad' ? 'sad' : cls === 'jump' ? 'happy' : 'idle'));
-  const anim = st && PET_ANIMS[petId];
-  if (anim && cls === 'hop') cls = ''; // the sheet already moves
-  if (anim && cls === 'sad' && anim.states.includes('sad')) cls = '';
-  let acc = '';
-  if (pet && it && it.type === 'pet' && (!it.pet || it.pet === petId)) {
-    const off = (anim && anim.offset) || [0, 0];
-    const [ax, ay] = anim && anim.anchors && anim.anchors[it.slot] ? anim.anchors[it.slot] : [pet.anchors[it.slot][0] + off[0], pet.anchors[it.slot][1] + off[1]];
-    acc = '<i class="sp sp-' + it.id + ' acc slot-' + it.slot + (it.slot === 'back' ? ' back' : '') + '" style="--x:' + ax + ';--y:' + ay + '" aria-hidden="true"></i>';
-  }
-  const body = anim ? 'pa-' + petId + ' st-' + st : 'sp-' + petId;
-  return '<span class="fig petfig ' + (cls || '') + '" style="--s:' + scale + '">' + acc + '<i class="sp ' + body + ' body" aria-hidden="true"></i></span>';
+  const it = ITEM[accessoryId];
+  const wear = it && it.type === 'pet' && (!it.pet || it.pet === petId) ? it : null;
+  // what the pet always wears (Capi's orange) comes off when there is a hat
+  const st = PetPlay.states(petId), over = wear && wear.slot === 'neck' && st.over; // asleep, the head goes over what is around the neck
+  const list = [PET[petId].wears && !(wear && wear.slot === 'head') ? { id: PET[petId].wears, slot: 'head' } : null, wear].filter(Boolean);
+  return '<span class="fig petfig' + (cls ? ' ' + cls : '') + '" data-pet="' + petId + '" data-st="' + (state || 'idle') + '" data-seed="' + PetPlay.seed(petId + scale) + '" style="--s:' + scale + '">' +
+    '<i class="sp pet-' + petId + ' body" aria-hidden="true"></i>' + list.map(w => '<i class="sp sp-' + w.id + ' acc" data-i="' + w.id + '" data-slot="' + w.slot + '" aria-hidden="true"></i>').join('') +
+    (over ? '<i class="sp pet-' + petId + ' top" style="--o:' + (over[0] - st.sleep[0]) + '" aria-hidden="true"></i>' : '') + '</span>';
 }
 function faceBadge(P, large) {
-  return '<span class="face ' + P.gender + (large ? ' lg' : '') + '">' + avatarFigure(P, large ? 4 : 3) + '</span>';
+  return '<span class="face ' + P.gender + (large ? ' lg' : '') + '">' + avatarFigure(P, 4, { still: !large, bare: !large }) + '</span>';
+}
+/** The face of a pet, cut around the place of its hat. */
+function petFace(id) {
+  const [x, y] = PetPlay.point(id, 'head', 0);
+  return '<span class="face M"><i style="display:block;margin:' + (4 - y * 2) + 'px 0 0 ' + (36 - x * 2) + 'px">' + petFigure(id, null, 4) + '</i></span>';
+}
+/** Top of a kid's screen: a strip of scenery with the companion, the title and what the pet says. big: 1 = twice the height, 2 = taller, with the pet under the words. */
+function kidHead(P, scene, title, text, state, big) {
+  return '<header class="khead' + (big ? ' big' + (big > 1 ? ' tall' : '') : '') + '">' + Scenery.html(scene) + '<div class="grow"><h1 class="pf ' + (!big && title.length > 18 ? 't-m' : 't-l') + '">' + title + '</h1>' + (text ? '<p class="bubble">' + text + '</p>' : '') + '</div>' +
+    petFigure(P.activePet, P.equipped.pet, 'var(--ps)', '', state) + '</header>';
 }
 /** Pet name with the Portuguese article: "A Capi", "o Bicudo". English has no article. */
 function petWithArticle(id, capital) {
@@ -51,15 +42,22 @@ function petWithArticle(id, capital) {
   const a = PET[id].gender === 'f' ? 'a' : 'o';
   return (capital ? a.toUpperCase() : a) + ' ' + name;
 }
-/** The house: background item, character and companion. --ps scales with the screen size. */
+/** The house: scenery, character and companion (its life is in house.js). --ps scales with the screen size. */
 function houseScene(P, opts) {
   opts = opts || {};
-  const bg = P.equipped && P.equipped.background && ITEM[P.equipped.background];
-  return '<div class="scene bg-' + (bg ? bg.scene : 'house') + ' ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' +
-    '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
-    '<span class="petwrap' + (opts.missing ? ' missing' : '') + '" id="petwrap" data-act="pet-poke" title="' + t('home.petPoke') + '">' + (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble', { Pet: petWithArticle(P.activePet, true), _g: PET[P.activePet].gender === 'f' ? 'f' : 'm' }) + '</span>' : '') +
-    petFigure(P.activePet, P.equipped && P.equipped.pet, 'var(--ps)', opts.missing ? 'sad' : 'hop', opts.missing ? 'sad' : bg && bg.scene === 'night' ? 'sleep' : 'idle') + '</span></div></div>';
+  const bg = P.equipped && ITEM[P.equipped.background], scene = bg ? bg.scene : 'house', pet = P.activePet;
+  const night = scene === 'night' || dayPart() === 'night';
+  return '<div class="scene ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' + Scenery.html(scene) + '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
+    '<span class="petwrap' + (opts.missing ? ' missing' : '') + '"' + (opts.id ? ' data-still="1"' : ' id="petwrap" data-act="pet-poke"') + ' data-night="' + (night ? 1 : 0) + '" title="' + t('home.petPoke') + '">' +
+    petFigure(pet, P.equipped && P.equipped.pet, 'var(--ps)', '', opts.missing ? 'sad' : 'idle') + sprite('zzz', 'var(--ps)', 'zz') +
+    (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble') + '</span>' : '') + '</span></div></div>';
 }
+
+/** A big option: picture (an icon or ready-made HTML), title and a line of text. attrs = its data-act and data-*; on = chosen or not. */
+const choiceCard = (pic, title, text, attrs, on) => '<button class="card choice" ' + attrs + (on == null ? '' : ' aria-pressed="' + on + '"') + '>' + (pic[0] === '<' ? pic : icon(pic)) + '<span class="grow"><b>' + title + '</b>' + text + '</span></button>';
+/** A pet on a plate of its own color: album, first pet. */
+const petHue = id => PETS.findIndex(p => p.id === id) * 108 % 360;
+const petPlate = (id, html) => '<span class="plate" style="--hue:' + petHue(id) + '">' + html + '</span>';
 
 /* ---------- PIN keypad (used by the first-use setup and by T19) ---------- */
 function keypad(buffer, opts) {
@@ -71,7 +69,7 @@ function keypad(buffer, opts) {
   let keys = '';
   for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9']) keys += '<button data-act="pin-key" data-k="' + k + '" aria-label="' + t('pin.digit', { n: k }) + '"' + dis + '>' + k + '</button>';
   keys += (opts.left || '<span></span>') + '<button data-act="pin-key" data-k="0"' + dis + '>0</button>' +
-    '<button class="x" data-act="pin-key" data-k="del" aria-label="' + t('pin.delete') + '">⌫</button>';
+    '<button data-act="pin-key" data-k="del" aria-label="' + t('pin.delete') + '">' + icon('left') + '</button>';
   return dots + '<div class="keypad">' + keys + '</div>';
 }
 /* ui.pad = { buffer, onComplete(pin) } — whoever opens the keypad decides what to do with the 4 digits. */
@@ -101,10 +99,10 @@ function stepsBar(n) {
 }
 
 /* ---------- kid shell: bottom navigation (phone) or side rail (tablet/PC) ---------- */
-const NAV = [['home', '🏠', 'nav.home'], ['play', '🎮', 'nav.play'], ['streak', '🔥', 'nav.streak'], ['bag', '🎒', 'nav.bag'], ['pets', '🐾', 'nav.pets'], ['trophies', '🏆', 'nav.trophies']];
+const NAV = [['home', 'home'], ['play', 'games'], ['streak', 'fire'], ['bag', 'bag'], ['pets', 'paw'], ['trophies', 'trophy']];
 function kidShell(active, inner) {
-  const nav = NAV.filter(n => n[0] !== 'play' || S.settings.games !== 'off').map(([id, icon, key]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
-    '><span class="e">' + icon + '</span>' + t(key) + '</button>').join('');
+  const nav = NAV.filter(n => n[0] !== 'play' || S.settings.games !== 'off').map(([id, pic]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
+    '>' + icon(pic) + t('nav.' + id) + '</button>').join('');
   return '<div class="shell"><nav class="nav" aria-label="' + esc(APP.name) + '">' + nav + '</nav><div class="main">' + inner + '</div></div>';
 }
 ACTIONS.nav = d => go(d.s);
@@ -112,11 +110,11 @@ ACTIONS.nav = d => go(d.s);
 /** Lock button for the parents' area, with the number of pending approvals (RF-APR-05). */
 function lockButton() {
   const n = Engine.pending(S).length;
-  return '<button class="ibtn pbtn" data-act="parents" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
-    sprite('lock', 3) + '<span aria-hidden="true">' + t('device.parentsBtn') + '</span>' + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
+  return '<button class="ibtn tx" data-act="parents" title="' + t('players.parents') + '" aria-label="' + t('players.parents') + (n ? ' · ' + t('players.pending', { n }) : '') + '">' +
+    icon('lock') + t('device.parentsBtn') + (n ? '<span class="badge-n">' + n + '</span>' : '') + '</button>';
 }
 
-/* ---------- task pictures (RF-TAR-08): pixel art from assets/tasks.png; an emoji the sheet lacks stays an emoji ---------- */
+/* ---------- task pictures (RF-TAR-08): pixel art from assets/tasks.webp; an emoji the sheet lacks stays an emoji ---------- */
 function taskArt(icon, z) {
   const A = TASK_ART, i = A.at[String(icon || '').replace(/\uFE0F/g, '')];
   if (i == null) return '<span class="tico emo" style="--z:' + (z || 1) + '" aria-hidden="true">' + esc(icon) + '</span>';
@@ -135,7 +133,7 @@ function burst(target, n) {
   box.className = 'fxburst';
   box.style.left = (r.left + r.width / 2) + 'px';
   box.style.top = (r.top + r.height / 2) + 'px';
-  const colors = ['#F2B632', '#23877A', '#C2456E', '#D98B3A', '#2F74C6'];
+  const colors = ['#FFC53D', '#5AD1C0', '#FF7FA8', '#8BDD62', '#6BC4F5'];
   n = n || 14;
   for (let i = 0; i < n; i++) {
     const a = Math.PI * 2 * i / n + Math.random() * 0.5, d = 36 + Math.random() * 44, p = document.createElement('i');
@@ -157,17 +155,13 @@ function floatText(target, html) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1100);
 }
-/** The companion in the house jumps with a heart. */
-function petCheer() {
+/** The companion in the house jumps with a heart; the one that missed the kid cheers up for a moment. */
+function petCheer(state) {
   const w = $('#petwrap');
-  if (!w || w.classList.contains('missing')) return;
-  w.classList.remove('cheer');
-  void w.offsetWidth; // restart the animation
-  w.classList.add('cheer');
-  const h = document.createElement('i');
-  h.className = 'fxheart';
-  h.innerHTML = sprite('heart', 3);
-  w.appendChild(h);
+  if (!w) return;
+  House.play(state || 'happy', 1500);
+  w.insertAdjacentHTML('beforeend', '<i class="fxheart">' + sprite('heart_s', 'var(--ps)') + '</i>');
+  const h = w.lastElementChild;
   setTimeout(() => h.remove(), 1000);
 }
 ACTIONS['pet-poke'] = () => { petCheer(); Sound.play('pop'); };
@@ -176,8 +170,8 @@ ACTIONS['pet-poke'] = () => { petCheer(); Sound.play('pop'); };
 function itemIcon(id, scale, cls) {
   const it = ITEM[id];
   if (!it) return '';
-  if (it.type === 'background') return '<span class="bgthumb scene bg-' + it.scene + ' ' + (cls || '') + '" style="--ps:' + (scale / 2.6).toFixed(2) + '" aria-hidden="true"></span>';
-  if (it.type === 'sticker') return '<span class="sticker' + (it.gold ? ' gold' : '') + ' ' + (cls || '') + '" aria-hidden="true">' + sprite(it.art, Math.max(2, scale - 1)) + '</span>';
+  if (it.type === 'background') return '<span class="bgthumb ' + (scale > 5 ? 'lg ' : '') + (cls || '') + '" aria-hidden="true">' + Scenery.html(it.scene, scale > 5 ? 2 : 1, 'still') + '</span>';
+  if (it.type === 'sticker') return '<span class="sticker' + (it.gold ? ' gold' : '') + ' ' + (cls || '') + '" aria-hidden="true">' + (PET[it.art] ? '<i class="sp pet-' + it.art + '" style="--s:' + scale + '"></i>' : sprite(it.art, scale)) + '</span>';
   return sprite(id, scale, cls);
 }
 const rarityChip = r => '<span class="rar r-' + r + '">' + t('rarity.' + r) + '</span>';
@@ -185,5 +179,5 @@ const rarityChip = r => '<span class="rar r-' + r + '">' + t('rarity.' + r) + '<
 /** Footer of the main screens: who made the app, its page on itch.io and the version. */
 function appFooter() {
   return '<footer class="appfoot"><span>' + t('footer.by', { name: esc(APP.author) }) + ' · <a href="' + APP.itch + '" target="_blank" rel="noopener">itch.io</a></span>' +
-    '<span>' + t('footer.version', { v: esc(APP.build) }) + ' · <button class="linkbtn" data-act="update-check">🔄 ' + t('update.check') + '</button></span></footer>';
+    '<span>' + t('footer.version', { v: esc(APP.build) }) + ' · <button class="linkbtn" data-act="update-check">' + t('update.check') + '</button></span></footer>';
 }

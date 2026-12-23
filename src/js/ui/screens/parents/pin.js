@@ -22,7 +22,7 @@ async function checkParentPin(pin) {
   }
   ui.pad.shake = true;
   Sound.play('wrong');
-  ui.pinPrompt.msg = r.locked ? '' : t('pin.wrong', { n: r.left });
+  ui.pinPrompt.msg = r.locked ? '' : tn('pin.wrong', r.left);
   render();
 }
 ACTIONS['pin-back'] = () => { const back = (ui.pinPrompt && ui.pinPrompt.back) || startScreen(); ui.pinPrompt = null; ui.pad = null; go(SCREENS[back] && (!SCREENS[back].parent || parentsUnlocked()) ? back : startScreen()); };
@@ -33,13 +33,13 @@ SCREENS.pin = {
     if (!ui.pinPrompt) return '';
     const lock = Engine.pinLockSeconds(S);
     const home = ui.pinPrompt.home;
-    return '<div class="page ctr"><div class="topbar" style="width:100%">' + (home ? '<span style="width:48px"></span>' : '<button class="ibtn" data-act="pin-back" aria-label="' + t('common.back') + '">‹</button>') +
-      '<h1 class="pf t-l">' + t(ui.pinPrompt.title || 'pin.title') + '</h1><span style="width:48px"></span></div>' +
+    const title = t(ui.pinPrompt.title || 'pin.title');
+    return '<div class="page ctr">' + (home ? adultHeader(title) : parentHeader(title, 'pin-back')) +
       '<p class="b">' + t('pin.enter') + '</p>' +
       '<p class="err" id="pin-msg" aria-live="polite">' + (lock ? t('pin.locked', { s: lock }) : ui.pinPrompt.msg) + '</p>' +
       keypad(ui.pad.buffer, { shake: ui.pad.shake, locked: !!lock }) +
       (S.securityAnswerHash ? '<button class="btn ghost mt" data-act="pin-forgot">' + t('pin.forgot') + '</button>' : '') +
-      (home ? '<button class="btn ghost" data-act="view-kids">👧 ' + t('device.viewKids') + '</button>' : '') + '</div>';
+      (home ? '<button class="btn ghost" data-act="view-kids">' + t('device.viewKids') + '</button>' : '') + '</div>';
   },
 };
 /* Countdown while locked out. */
@@ -52,13 +52,13 @@ SCREENS['pin-forgot'] = {
   render() {
     const f = ui.forgot;
     if (!f) return '';
-    const top = '<div class="topbar" style="width:100%"><button class="ibtn" data-act="forgot-back" aria-label="' + t('common.back') + '">‹</button><h1 class="pf t-l">' + t(f.change ? 'pin.change' : 'pin.forgot.title') + '</h1></div>';
+    const top = parentHeader(t(f.change ? 'pin.change' : 'pin.forgot.title'), 'forgot-back');
     if (f.step === 'answer') {
       return '<div class="page">' + top + '<p class="b">' + esc(questionText(S.securityQuestion)) + '</p>' +
         '<input class="field" id="forgot-answer" autocomplete="off" maxlength="60" autofocus><p class="err">' + f.msg + '</p>' +
         '<button class="btn navy" data-act="forgot-check">' + t('common.confirm') + '</button></div>';
     }
-    return '<div class="page ctr">' + top + '<p class="b">' + t(f.first ? 'setup.pin2' : 'setup.pin1') + '</p><p class="err">' + f.msg + '</p>' +
+    return '<div class="page">' + top + '<p class="b center">' + t(f.first ? 'setup.pin2' : 'setup.pin1') + '</p><p class="err">' + f.msg + '</p>' +
       keypad(ui.pad.buffer, { shake: ui.pad.shake }) + '</div>';
   },
 };

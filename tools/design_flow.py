@@ -23,14 +23,14 @@ T = {
  '13': ('13-onde-jogam', 'Onde as crianças vão jogar?', 'Decide o modo do aparelho'),
  '14': ('14-dicas', 'Dicas para os pais', 'Ensina a trocar de visão'),
  '15': ('15-quem-vai-jogar', 'Quem vai jogar?', 'Visão das crianças'),
- '16': ('16-casa-da-crianca', 'Casa da criança', 'Tarefas do dia, botão 🔒 Pais'),
+ '16': ('16-casa-da-crianca', 'Casa da criança', 'Tarefas do dia, botão Pais'),
  '17': ('17-pin-dos-pais', 'PIN dos pais', 'Entrada na visão dos pais'),
  '18': ('18-aprovar', 'Aprovar tarefas', 'Abre aqui se há tarefas esperando'),
  '19': ('19-painel', 'Painel dos pais', 'Visão dos pais (página inteira)'),
  '20': ('20-este-aparelho', 'Este aparelho', 'Muda o modo depois'),
  '21': ('21-familia-online-codigo', 'Família online: código', 'Convite para os aparelhos das crianças'),
  '22': ('22-celular-dos-pais-pin', 'Celular dos pais: PIN', 'Abre sempre aqui'),
- '23': ('23-celular-dos-pais-painel', 'Celular dos pais: painel', 'Botão 🔒 Trancar'),
+ '23': ('23-celular-dos-pais-painel', 'Celular dos pais: painel', 'Botão Trancar'),
  '24': ('24-crianca-codigo', 'Código da família', 'No aparelho da criança'),
  '25': ('25-quem-joga-aqui', 'Quem joga neste aparelho?', 'Escolhe a criança'),
  '26': ('26-celular-da-crianca', 'Celular da criança', 'Abre direto na casa dela'),
@@ -61,18 +61,18 @@ def lane(num, title, who, color, steps, note=''):
 lanes = [
  lane('1', 'Criar a família', 'Celular dos pais, primeiro uso', '#2F4770', ['01', '>Sou pai ou mãe', '02', '>Criar uma família nova', '03', '>Criar o PIN', '04', '>PIN confirmado', '05', '>Próximo', '06', '>+ Adicionar uma criança', '07', '>Próximo', '08', '>Próximo', '09', '>Próximo', '10', '>Vamos lá', '11', '>Próximo', '12', '>Adicionar as marcadas', '13'],
       'Na tela 13 o fluxo se divide: <b>“Aqui, neste aparelho”</b> segue no fluxo 2; <b>“Cada criança no próprio aparelho”</b> segue no fluxo 3. Na tela 11, “Adicionar outra criança” repete as telas 07 a 10. A tela 12 inteira está em <code>telas/12b-modelos-de-tarefas-inteira.png</code>.'),
- lane('2', 'Um aparelho para todos', 'Pais e crianças no mesmo celular ou tablet', '#1F6F66', ['13', '>Aqui, neste aparelho', '14', '>Ir para as crianças', '15', '>Toca no rostinho', '16', '>🔒 Pais', '17', '>PIN certo (há tarefas esperando)', '18', '>Painel', '19', '>👧 Crianças: volta para a casa da criança|back', '16'],
-      'Sem tarefas esperando, o PIN abre direto o painel (19). No painel, “📱 Este aparelho” abre a tela 20, que muda o modo depois. Ao abrir o app de novo, ele começa em “Quem vai jogar?” (15).'),
- lane('3', 'Cada criança no próprio aparelho: o celular dos pais', 'Celular dos pais, família online', '#C2456E', ['13', '>Cada criança no próprio aparelho', '21', '>Abrir o app de novo', '22', '>PIN certo', '23', '>🔒 Trancar|back', '22'],
+ lane('2', 'Um aparelho para todos', 'Pais e crianças no mesmo celular ou tablet', '#1F6F66', ['13', '>Aqui, neste aparelho', '14', '>Ir para as crianças', '15', '>Toca no rostinho', '16', '>Pais', '17', '>PIN certo (há tarefas esperando)', '18', '>Painel', '19', '>Crianças: volta para a casa da criança|back', '16'],
+      'Sem tarefas esperando, o PIN abre direto o painel (19). No painel, “Este aparelho” abre a tela 20, que muda o modo depois. Ao abrir o app de novo, ele começa em “Quem vai jogar?” (15).'),
+ lane('3', 'Cada criança no próprio aparelho: o celular dos pais', 'Celular dos pais, família online', '#C2456E', ['13', '>Cada criança no próprio aparelho', '21', '>Abrir o app de novo', '22', '>PIN certo', '23', '>Trancar|back', '22'],
       'O código e o convite (21) vão para cada criança. O outro responsável entra pela tela 02, em “Entrar na família que já existe”, digita o código (24) e cai direto no PIN dos pais (22). Na tela 22, “Ver as crianças” abre a lista sem o PIN. O PIN ao abrir pode ser desligado em “Este aparelho” (20).'),
  lane('4', 'Celular da criança', 'Aparelho da criança, com o código dos pais', '#C77A26', ['01', '>Sou criança', '24', '>Entrar', '25', '>Escolhe e “Pronto”', '26'],
-      'Das próximas vezes o app abre direto na casa da criança (26). Se o aparelho tiver mais de uma criança, abre em “Quem vai jogar?”. Os pais também podem aprovar ali, pelo 🔒 Pais (17).'),
- lane('5', 'Tarefas no painel dos pais', 'Qualquer modo, depois do PIN', '#6B4E9B', ['19', '>📝 Tarefas', '27', '>📋 Modelos de tarefas', '28', '>Adicionar as marcadas|back', '27'],
+      'Das próximas vezes o app abre direto na casa da criança (26). Se o aparelho tiver mais de uma criança, abre em “Quem vai jogar?”. Os pais também podem aprovar ali, pelo Pais (17).'),
+ lane('5', 'Tarefas no painel dos pais', 'Qualquer modo, depois do PIN', '#6B4E9B', ['19', '>Tarefas', '27', '>Modelos de tarefas', '28', '>Adicionar as marcadas|back', '27'],
       'Os modelos são 60 tarefas prontas, das mais simples (3 a 5 anos) às mais difíceis (13 anos ou mais), em três grupos: cuidar de mim, ajudar em casa e escola. Uma tarefa que a família já tem aparece como “já na lista” e não é repetida.'),
- lane('6', 'Brincar com o pet', 'Visão das crianças, em qualquer modo', '#2F74C6', ['16', '>🎮 Brincar', '29', '>Toca num jogo', '32', '>Fim da partida', '35', '>Outros jogos|back', '29'],
+ lane('6', 'Brincar com o pet', 'Visão das crianças, em qualquer modo', '#2F74C6', ['16', '>Brincar', '29', '>Toca num jogo', '32', '>Fim da partida', '35', '>Outros jogos|back', '29'],
       'Os jogos não dão estrelas. Estoura bolhas, memória, vôlei e damas também terminam na tela 35. O jogo da velha (31) tem rodadas na própria tela, com o botão “Nova rodada”.'),
- lane('7', 'Jogos: o que os pais decidem', 'Painel dos pais', '#3A8F46', ['19', '>🎮 Jogos', '34', '>Depois das tarefas', '30', '>A criança marca as tarefas', '29'],
-      'Com “Desligados”, o botão 🎮 Brincar some do menu das crianças. A escolha vale também nos aparelhos das crianças da família online.'),
+ lane('7', 'Jogos: o que os pais decidem', 'Painel dos pais', '#3A8F46', ['19', '>Jogos', '34', '>Depois das tarefas', '30', '>A criança marca as tarefas', '29'],
+      'Com “Desligados”, o botão Brincar some do menu das crianças. A escolha vale também nos aparelhos das crianças da família online.'),
  lane('+', 'Mais telas', 'Sem seta: variações das telas acima', '#6E6259', ['16b', '20', '31', '33']),
 ]
 overview = '''<svg class="ov" viewBox="0 0 1180 300" role="img" aria-label="Visão geral: boas-vindas, pais ou criança e os três modos do aparelho">
@@ -116,7 +116,7 @@ h1{font-size:28px;margin:0 0 6px}.lead{color:var(--muted);max-width:820px;margin
 .legend i{display:inline-block;width:28px;height:0;border-top:2.5px solid #2B2420;vertical-align:middle;margin-right:6px}.legend i.d{border-top-style:dashed}
 </style></head><body><main>
 <h1>Task Day Hero · fluxo das telas</h1>
-<p class="lead">Versão 1.5.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
+<p class="lead">Versão 1.6.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
 ''' + overview + '''<div class="legend"><span><i></i>próxima tela</span><span><i class="d"></i>volta para uma tela anterior</span></div>
 ''' + ''.join(lanes) + '''</main></body></html>'''
 open(root + '/docs/design/fluxo.html', 'w').write(page)

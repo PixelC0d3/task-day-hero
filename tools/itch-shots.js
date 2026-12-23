@@ -79,7 +79,7 @@ async (page) => {
     Memo.flip(c.findIndex(x => !Memo.st.found.includes(x)));
   }, 900);
   await shot('p16-ttt', () => { Play.stop(); go('game', { id: 'ttt' }); Ttt.play(4, 'x'); }, 1300);
-  await shot('p17-volley', () => { Play.stop(); go('game', { id: 'volley' }); }, 1600);
+  await shot('p17-volley', () => { Play.stop(); go('game', { id: 'volley' }); }, 3800); // past the countdown: the ball in the air and the target on the sand
   await p.evaluate(() => { Play.stop(); go('home'); });
   // box reveal: a new item (only for this shot, Ana keeps just what she is wearing)
   const trimmed = await p.evaluate(s => { const st = JSON.parse(s); const A = st.profiles[0]; const keep = new Set(Object.values(A.equipped)); for (const id of Object.keys(A.inventory)) if (!keep.has(id)) delete A.inventory[id]; return JSON.stringify(st); }, snap);

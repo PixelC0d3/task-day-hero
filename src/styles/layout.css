@@ -1,27 +1,32 @@
 /* Layout: responsive pages and the kid shell.
- * Phone: one column, bottom navigation.  Tablet/PC (>= 760 px): side rail and wider grids. */
-#app{min-height:100vh;min-height:100dvh}
-.page{width:100%;max-width:540px;margin:0 auto;padding:calc(18px + var(--sat)) 16px calc(18px + var(--sab));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+ * Phone: one column, wooden navigation at the bottom. Tablet and PC (>= 760 px): side rail and wider grids. */
+#app,.shell{min-height:100vh;min-height:100dvh}
+.page{width:100%;max-width:540px;margin:0 auto;padding:calc(16px + var(--sat)) 12px calc(18px + var(--sab));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .page.mid{justify-content:center}
-.page.ctr{align-items:center;text-align:center}
+.page.ctr{align-items:center}
 .page.wide{max-width:1080px}
-@media (min-width:700px){.page{max-width:640px;padding-top:calc(32px + var(--sat))}.page.wide{max-width:1080px}}
-.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:48px}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:48px}
 .topbar h1,.topbar h2{flex:1}
 
-.shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-.shell>.main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:calc(12px + var(--sat)) 14px calc(96px + var(--sab))}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:#fff;border-top:2px solid var(--line);padding:4px 4px calc(4px + var(--sab))}
-.nav button{flex:1;max-width:100px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;border-radius:14px;font-weight:800;font-size:12px;color:var(--muted)}
-.nav button[aria-current="page"]{color:var(--teal);background:var(--teal-soft)}
-.nav .e{font-size:23px;line-height:26px;height:26px;display:grid;place-items:center}
-.nav .e .sp{--s:2}
+.shell{display:flex;flex-direction:column}
+.shell>.main{flex:1;width:100%;min-width:0;padding-bottom:calc(84px + var(--sab))}
+.shell .page{min-height:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:6px 2px calc(4px + var(--sab));color:#FFF1D6;
+  background:linear-gradient(var(--ink) 2px,var(--wood-hi) 0 6px,transparent 0),repeating-linear-gradient(var(--wood) 0 22px,var(--wood-lo) 0 24px)}
+.nav button{flex:1;max-width:96px;min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px 0;font-weight:800;font-size:12px}
+@media (max-width:379px){.nav button{letter-spacing:-.4px}}
+.nav .ic{transition:transform .12s}
+.nav button[aria-current="page"]{color:var(--ink);margin:0 4px;background:#FFD35C;box-shadow:0 -4px 0 -2px #FFF0B0,0 4px 0 -2px #DE8A17,-4px 0 0 -2px #DE8A17,4px 0 0 -2px #DE8A17,0 0 0 2px var(--wood-lo)}
+.nav button[aria-current="page"] .ic,.nav button:hover .ic{transform:translateY(-4px)}
 @media (min-width:760px){
   .shell{flex-direction:row}
-  .nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:8px;width:108px;flex:none;border-top:0;border-right:2px solid var(--line);padding:calc(20px + var(--sat)) 10px 20px}
-  .nav button{max-width:none;flex:none;min-height:76px;font-size:13.5px}
-  .shell>.main{max-width:1120px;padding:calc(22px + var(--sat)) 28px 40px}
+  .nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:10px;width:116px;flex:none;padding:calc(18px + var(--sat)) 12px;border-right:4px solid var(--wood-lo);
+    background:repeating-linear-gradient(90deg,var(--wood) 0 26px,var(--wood-lo) 0 28px)}
+  .nav button{max-width:none;flex:none;min-height:78px;font-size:14px;gap:4px;padding:8px 0}
+  .nav button[aria-current="page"]{margin:0}
+  .shell>.main{padding:0}
+  .page{max-width:640px;padding:calc(24px + var(--sat)) 24px 32px}
 }
-.grid-auto{display:grid;gap:12px;grid-template-columns:1fr}
-@media (min-width:640px){.grid-auto{grid-template-columns:1fr 1fr}}
-@media (min-width:1000px){.grid-auto{grid-template-columns:repeat(3,1fr)}}
+.grid-auto{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.grid-auto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.grid-auto{grid-template-columns:repeat(3,minmax(0,1fr))}}

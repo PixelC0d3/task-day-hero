@@ -2,9 +2,9 @@
 // Tiny static server for local testing (PWA install works on http://localhost). No dependencies.
 // Usage: node tools/serve.mjs [port]   — add --host to listen on the local network.
 // Also serves the Pixel Studio (tools/studio/) with three routes for it, answered only to this computer:
-//   GET  /__studio/sprites   every PNG in assets/sprites (and the JSON of the pet animation sheets)
-//   POST /__studio/save      writes a PNG in assets/sprites (and the JSON of a pet sheet)
-//   POST /__studio/rebuild   runs tools/sprites.py and tools/sw.mjs (CSS, pet animations, service worker)
+//   GET  /__studio/sprites   every PNG in art/ (and the JSON of the pet animation sheets)
+//   POST /__studio/save      writes a PNG in art/ (and the JSON of a pet sheet)
+//   POST /__studio/rebuild   runs tools/sprites.py and tools/sw.mjs (what the app loads, service worker)
 // And the online family's sync server (cloud/api.mjs) under /__cloud/v1/…, kept in .cloud-dev.json, also only for
 // this computer: the app on localhost uses it instead of the Cloudflare Worker.
 import { createServer } from 'node:http';
@@ -15,12 +15,12 @@ import { ROOT } from './files.mjs';
 import { handle as cloudApi, memoryStore } from '../cloud/api.mjs';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
 const port = Number(process.argv.find(a => /^\d+$/.test(a))) || 5173;
 const host = process.argv.includes('--host') ? '0.0.0.0' : '127.0.0.1';
 
-const PNG_PATH = /^assets\/sprites\/(?:[\w-]+\/)*[\w@.-]+\.png$/;
-const JSON_PATH = /^assets\/sprites\/pets\/anim\/[\w-]+\.json$/;
+const PNG_PATH = /^art\/(?:[\w-]+\/)*[\w@.-]+\.png$/;
+const JSON_PATH = /^art\/pets\/[\w-]+\.json$/;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const send = (res, code, body) => res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
 const walk = async d => (await Promise.all((await readdir(d, { withFileTypes: true })).map(e => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])))).flat();
@@ -41,7 +41,7 @@ async function studio(req, res, path) {
   if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '')) return send(res, 403, { error: 'abra pelo localhost' });
   if (req.method === 'POST' && (req.headers['x-studio'] !== '1' || req.headers.origin !== 'http://' + req.headers.host)) return send(res, 403, { error: 'origem' });
   if (path === '/__studio/sprites' && req.method === 'GET') {
-    const files = (await walk(join(ROOT, 'assets/sprites'))).map(f => relative(ROOT, f).split('\\').join('/')).filter(f => f.endsWith('.png')).sort();
+    const files = (await walk(join(ROOT, 'art'))).map(f => relative(ROOT, f).split('\\').join('/')).filter(f => f.endsWith('.png')).sort();
     const list = await Promise.all(files.map(async f => {
       const json = f.replace(/\.png$/, '.json');
       let sheet = null;
@@ -54,9 +54,9 @@ async function studio(req, res, path) {
     let data;
     try { data = JSON.parse(await body(req)); } catch { return send(res, 400, { error: 'pedido inválido' }); }
     const png = data.png && Buffer.from(String(data.png.base64 || ''), 'base64');
-    if (!data.png || !PNG_PATH.test(data.png.path || '') || data.png.path.includes('..') || !png.subarray(0, 8).equals(PNG_SIGNATURE)) return send(res, 400, { error: 'PNG ou caminho inválido (só assets/sprites/...png)' });
+    if (!data.png || !PNG_PATH.test(data.png.path || '') || data.png.path.includes('..') || !png.subarray(0, 8).equals(PNG_SIGNATURE)) return send(res, 400, { error: 'PNG ou caminho inválido (só art/...png)' });
     if (data.json) {
-      if (!JSON_PATH.test(data.json.path || '')) return send(res, 400, { error: 'JSON só para folhas de pets (assets/sprites/pets/anim)' });
+      if (!JSON_PATH.test(data.json.path || '')) return send(res, 400, { error: 'JSON só para folhas de pets (art/pets)' });
       try { JSON.parse(data.json.text); } catch { return send(res, 400, { error: 'JSON inválido' }); }
     }
     await mkdir(dirname(join(ROOT, data.png.path)), { recursive: true });
