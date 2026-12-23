@@ -21,6 +21,11 @@ descobre a versão nova (veja [Atualização dentro do app](#atualização-dentr
 página do itch vira um upload novo, com outro número: quem estiver com o app aberto não fica sabendo, e só pega a
 versão nova quando abrir a página de novo.
 
+**A página continuou na versão antiga?** Quando tudo corre bem, ela troca em um ou dois minutos. Se passar de 5, rode
+`npm run itch:push` outra vez: o envio repetido reinicia a publicação. Foi assim na 1.6.0 (22/12/2026): o primeiro
+envio foi aceito e não entrou, o segundo entrou em um minuto e meio. Para ver o que está no ar, abra
+<https://itch.io/embed-upload/21511508>.
+
 Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
 (é o número que aparece em Pais → Créditos).
 
