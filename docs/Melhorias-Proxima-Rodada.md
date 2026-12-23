@@ -1,6 +1,6 @@
 # Melhorias para a próxima rodada
 
-Lista do que ficou para depois da reforma visual do Task Day Hero, feita na versão **1.6.0**. São **9 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
+Lista do que ficou para depois da reforma visual do Task Day Hero, feita na versão **1.6.0**. São **10 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
 As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado em aparelho de verdade, e por isso os dois primeiros itens são de conferência.
 
 ## Antes de começar
@@ -16,19 +16,20 @@ As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado 
 |---|---|---|---|---|
 | 1 | Testar em iPhone, iPad e Android de verdade | Alta | M | context-economy, run |
 | 2 | Testar a Família online com o servidor real | Alta | M | context-economy, run, security-review, auditoria-seguranca |
-| 3 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
-| 4 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
-| 5 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
-| 6 | Abas Cabelo e Roupa do assistente em 360 | Média | P | context-economy, run, frontend-design |
-| 7 | Teste automático que falha de vez em quando | Média | P | context-economy, code-review |
-| 8 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
-| 9 | Detalhes de composição | Baixa | P | context-economy, run |
+| 3 | Atualização tocada logo depois de publicar | Média | P | context-economy, run, code-review |
+| 4 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
+| 5 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
+| 6 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
+| 7 | Abas Cabelo e Roupa do assistente em 360 | Média | P | context-economy, run, frontend-design |
+| 8 | Teste automático que falha de vez em quando | Média | P | context-economy, code-review |
+| 9 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
+| 10 | Detalhes de composição | Baixa | P | context-economy, run |
 
 Tamanho: P = pequeno, M = médio, G = grande.
 
 ## 1. Testar em iPhone, iPad e Android de verdade
 
-- **O que acontece:** nunca foram testados o Safari, o som, a instalação e o teclado do celular. A atualização da 1.5.0 para a 1.6.0 num app instalado foi provada só no Chrome do computador: um toque no OK, e estrelas, pets e tarefas iguais. Em criar e editar tarefa, o teclado pode empurrar a barra do Salvar para cima do campo.
+- **O que acontece:** nunca foram testados o Safari, o som, a instalação e o teclado do celular. A atualização da 1.5.0 para a 1.6.0 num app instalado foi provada no site de verdade, mas só no Chrome do computador: um toque no OK, e estrelas, pets e tarefas iguais. Em criar e editar tarefa, o teclado pode empurrar a barra do Salvar para cima do campo.
 - **Onde:** `.foot` em `src/styles/screens/start.css`, `src/js/ui/screens/parents/tasks.js`, `src/js/ui/sound.js`, `src/js/ui/pwa.js`.
 - **Sugestão:** seguir a lista abaixo em cada aparelho. Se a barra cobrir o campo, soltá-la (`position:static`) enquanto um campo estiver em uso.
 - **Pronto quando:** iPhone, iPad e Android passam em tudo:
@@ -50,7 +51,16 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, security-review, auditoria-seguranca.
 - **Conhecimento:** sincronização de dados, criptografia no navegador, Cloudflare Workers.
 
-## 3. Aceitar nomes mais compridos ("Maria Eduarda")
+## 3. Atualização tocada logo depois de publicar
+
+- **O que acontece:** na publicação da 1.6.0, um app que tocou em OK 4 segundos depois de o site trocar continuou na 1.5.0. Pouco mais de um minuto depois, outro app se atualizou com um toque. O app descobre a versão nova pelo `version.json`, mas a rede do GitHub ainda entregava o `sw.js` antigo. Quem abre o app bem nessa hora acha que a atualização não funciona.
+- **Onde:** `applyUpdate` em `src/js/ui/update.js`; o evento `install` escrito por `swSource` em `tools/sw.mjs`.
+- **Sugestão:** se o `sw.js` novo ainda não chegou, esperar e tentar de novo por até 1 minuto, com a tela de carregando, em vez de recarregar na hora. No `install`, baixar cada arquivo com a versão no endereço (`?v=`) e guardar no endereço limpo, para nunca misturar arquivo velho com novo.
+- **Pronto quando:** num servidor de teste que ainda entrega o `sw.js` antigo por 40 segundos depois de trocar o `version.json`, um toque no OK termina na versão nova, com os mesmos dados.
+- **Skill do Claude Code:** context-economy, run, code-review.
+- **Conhecimento:** PWA e service worker, cache de CDN.
+
+## 4. Aceitar nomes mais compridos ("Maria Eduarda")
 
 - **O que acontece:** o cadastro aceita 12 letras e "Maria Eduarda" tem 13: vira "Maria Eduard". Além disso, na Casa em 360×640, nomes cheios de M e W ainda terminam em reticências (medida informada por quem fez a tela, não repetida na revisão).
 - **Onde:** `nameMax` em `src/js/config.js`; a validação em `src/js/engine/engine.js`; os campos em `src/js/ui/screens/wizard.js` e `src/js/ui/screens/parents/settings.js` (`#pf-name`); `.hud .nm` em `src/styles/screens/home.css`.
@@ -59,7 +69,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** CSS responsivo, regras de negócio do app.
 
-## 4. Equilibrar o vôlei no Fácil
+## 5. Equilibrar o vôlei no Fácil
 
 - **O que acontece**, em simulações de 200 a 300 partidas:
   - Quem só aperta pular ganha 100% (média 5,0 a 0,3), mesmo com um toque a cada 2,5 s. O pet anda sozinho por 2 s depois de qualquer botão.
@@ -71,7 +81,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** equilíbrio de jogo infantil, simulação em Node (carregar `volley.js` sem tela, com funções vazias no lugar de som e desenho).
 
-## 5. Celular deitado (precisa de decisão do dono)
+## 6. Celular deitado (precisa de decisão do dono)
 
 - **O que acontece**, em 844×390:
   - As celebrações abrem com o botão fora da tela; é preciso rolar.
@@ -86,7 +96,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, frontend-design (ligar em `/plugin`).
 - **Conhecimento:** CSS responsivo, manifesto de PWA.
 
-## 6. Abas Cabelo e Roupa do assistente em 360
+## 7. Abas Cabelo e Roupa do assistente em 360
 
 - **O que acontece:** em 360×640, "Monte seu visual" rola 173 px na aba Cabelo e 181 px na aba Roupa (medida informada por quem fez a tela, não repetida na revisão). As opções de baixo ficam atrás do botão Próximo, e a criança pode não perceber que há mais.
 - **Onde:** `lookCards` em `src/js/ui/look-editor.js`; `.opts`, `.opt` e `.foot` em `src/styles/screens/start.css`.
@@ -95,7 +105,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, frontend-design (ligar em `/plugin`).
 - **Conhecimento:** CSS responsivo, usabilidade para crianças.
 
-## 7. Teste automático que falha de vez em quando
+## 8. Teste automático que falha de vez em quando
 
 - **O que acontece:** o teste "the server only sees encrypted text" falha cerca de 4 vezes em 100. Ele procura "Ana" e "Leo" dentro de texto em base64, e letras ao acaso às vezes formam esses nomes. O app está certo; o teste é que precisa mudar.
 - **Onde:** `tests/sync.test.mjs`, a lista de palavras `['Ana', 'Leo', 'Tarefa', …]`.
@@ -104,7 +114,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, code-review.
 - **Conhecimento:** testes em Node, base64.
 
-## 8. Figura da esponja lembra queijo
+## 9. Figura da esponja lembra queijo
 
 - **O que acontece:** a esponja amarela com furos melhorou com a espuma, mas ainda pode ser lida como queijo.
 - **Onde:** folha `art/tasks.png`, usada por `tools/task_icons.py` e `tools/sprites.py`.
@@ -113,7 +123,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run.
 - **Conhecimento:** pixel art.
 
-## 9. Detalhes de composição
+## 10. Detalhes de composição
 
 - **O que acontece:**
   - Prêmio da caixa do tipo fundo, em 360: o "+12" encosta no topo da miniatura.
