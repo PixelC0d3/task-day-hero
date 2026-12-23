@@ -1,11 +1,11 @@
 # Melhorias para a próxima rodada
 
-Lista do que ficou para depois das versões **1.6.0** (reforma visual), **1.7.0** (Loja, menu dos pais e entrada na família) e **1.8.0** (tarefas para cada criança, Voltar do Android e abertura nova). São **8 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
+Lista do que ficou para depois das versões **1.6.0** (reforma visual), **1.7.0** (Loja, menu dos pais e entrada na família), **1.8.0** (tarefas para cada criança, Voltar do Android e abertura nova) e **1.9.0** (parque, casa de cada pet, níveis e quatro jogos novos). São **9 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
 As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado em aparelho de verdade, e por isso os dois primeiros itens são de conferência.
 
 ## Antes de começar
 
-- Abrir o app: `npm start`. Testes: `npm test` (70). Verificação geral: `npm run check`. Montar: `npm run build`.
+- Abrir o app: `npm start`. Testes: `npm test` (78). Verificação geral: `npm run check`. Montar: `npm run build`.
 - `sw.js` é gerado pelo `npm run build`; não edite à mão.
 - Toda mudança vale em português e inglês, nos tamanhos 360×640, 390×844, 820×1180 e 1280×800.
 - Skills: use sempre `context-economy` antes de capturas de tela e arquivos grandes. `frontend-design` é do catálogo oficial de plugins e está desligada: ligue em `/plugin` antes de usar.
@@ -22,6 +22,7 @@ As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado 
 | 6 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
 | 7 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
 | 8 | Detalhes de composição | Baixa | P | context-economy, run |
+| 9 | Espaço para crescer: o arquivo único está em 779 de 800 KB | Média | M | context-economy, run, code-review |
 
 Tamanho: P = pequeno, M = médio, G = grande.
 
@@ -37,7 +38,8 @@ Tamanho: P = pequeno, M = médio, G = grande.
   - receber a versão seguinte pela janela "Versão nova!", com os mesmos dados;
   - ouvir o som depois do primeiro toque;
   - escrever o nome da tarefa vendo o campo;
-  - jogar os 6 jogos até o fim;
+  - jogar os 10 jogos até o fim e brincar nos 8 brinquedos do parque (os toques rápidos da corrida e do balanço são os mais sensíveis);
+  - decorar a casa de um pet;
   - abrir uma caixa.
 - **Skill do Claude Code:** context-economy, run (para reproduzir e corrigir o que aparecer).
 - **Conhecimento:** teste em aparelho real, Safari do iOS, PWA. Um leitor de tela (VoiceOver ou TalkBack) também nunca foi testado.
@@ -88,7 +90,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
   - O PIN mostra 2 das 4 linhas de números.
   - "Mudar visual", na área dos pais, rola de 114 a 194 px até o botão Salvar (o assistente da criança rola no máximo 54).
   - A memória rola, e as cartas do companheiro no assistente ficam cortadas pelo botão fixo.
-  - A Casa e os outros 5 jogos se adaptam bem.
+  - A Casa, o parque, Decorar e os outros 9 jogos se adaptam bem.
 - **Decisão:** ajustar tudo ou manter o celular em pé. `manifest.webmanifest` tem `"orientation": "any"`. Trocar para `portrait` também prenderia o tablet, que funciona bem deitado, e o iPhone pode ignorar esse campo. Um aviso "vire o celular" só em telas baixas seria a saída mais segura.
 - **Onde:** `.celeb`, `.celeb-card` e `.keypad` em `src/styles/components.css`; `.scr-profile-look` em `src/styles/screens/start.css`; `Memo.fit` em `src/js/ui/games/memory.js`. O bloco `@media (orientation:landscape) and (max-height:500px)` de `src/styles/screens/games.css` serve de modelo.
 - **Sugestão, se for ajustar:** celebração em duas colunas (cena de um lado, texto e botão do outro), PIN com teclas mais baixas e "Mudar visual" em duas colunas. O menu lateral já cabe inteiro desde a 1.7.0.
@@ -117,3 +119,12 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Pronto quando:** o "+12" não toca na miniatura, a lua não encosta na Capi, e a parte vazia no tablet fica abaixo de 40% da altura.
 - **Skill do Claude Code:** context-economy, run.
 - **Conhecimento:** pixel art, composição, CSS responsivo.
+
+## 9. Espaço para crescer: o arquivo único está em 779 de 800 KB
+
+- **O que acontece:** `dist/index.html` leva o app inteiro num arquivo só, para abrir com dois cliques e sem internet. A meta RNF-07 já subiu de 600 para 700 e, na 1.9.0, para 800 KB. Sobram 21 KB: não cabe outra rodada com jogos novos. O peso é quase todo código e textos; desenhos e fonte somam 128 KB (16%), os 10 jogos com o parque 127 KB e os textos nos dois idiomas 89 KB. Comprimido, como a rede entrega, o arquivo inteiro tem 300 KB.
+- **Onde:** `tools/build.mjs` (já tira comentários e recuos), `tools/check.mjs` (o limite) e RNF-07 em `docs/Requisitos-Patinhas-do-Lar.md`.
+- **Sugestão, da mais simples para a mais trabalhosa:** (1) trocar a meta pelo tamanho comprimido, que é o que a família baixa, com limite de 350 KB, e medir a abertura num celular simples; (2) tirar textos que nenhuma tela usa mais; (3) juntar num lugar só o código repetido entre os jogos de `src/js/ui/games/`.
+- **Pronto quando:** a meta escolhida tem pelo menos 10% de folga, o app abre em menos de 2 s num celular intermediário (RNF-07) e o `npm run check` mede a meta nova.
+- **Skill do Claude Code:** context-economy, run, code-review.
+- **Conhecimento:** JavaScript sem framework, medição de tempo de abertura.

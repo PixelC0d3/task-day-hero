@@ -49,7 +49,7 @@ O butler só envia os arquivos. Depois do primeiro `npm run itch:push`, em **Edi
 | Release status | Released (ou In development) |
 | Pricing | No payments (ou "Donate", para ter o botão de apoio) |
 | Genre | Educational |
-| Tags (até 10) | kids, family, chores, habits, productivity, pets, pixel-art, cozy, casual, offline |
+| Tags (até 10) | kids, family, chores, habits, minigames, pets, pixel-art, cozy, casual, offline |
 | Languages | English, Portuguese (Brazil) |
 | Inputs | Mouse, Touchscreen |
 | Accessibility | Deixe em branco, a não ser que o app atenda de fato a alguma opção da lista |
@@ -115,8 +115,8 @@ editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arras
    | --- | --- |
    | `[IMAGEM: hero.png]` | `img/hero.png`: nome do app e os pets |
    | `[IMAGEM: 01-kids.png]` | `img/01-kids.png`: quem vai jogar, o dia da criança, a caixa abrindo |
-   | `[IMAGEM: 04-play.png]` | `img/04-play.png`: a área Brincar e os jogos |
-   | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: loja, pets, mochila |
+   | `[IMAGEM: 04-play.png]` | `img/04-play.png`: a área Brincar, o parque e a pescaria |
+   | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: loja, a casa do pet, pets |
    | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: início dos pais, tarefas de cada criança, aprovar |
 
 4. Salve em **Save & view page**.

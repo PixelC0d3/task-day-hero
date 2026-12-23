@@ -1,12 +1,12 @@
 # Task Day Hero · pasta do designer
 
-Material para redesenhar as telas do app (versão 1.8.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
+Material para redesenhar as telas do app (versão 1.9.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
 
 | Arquivo | O que é |
 |---|---|
 | [`fluxo.html`](fluxo.html) | Página com o fluxo das telas e as setas. Abra no navegador; clique numa tela para ver o print grande. |
 | [`fluxo.png`](fluxo.png) | A mesma página como imagem, para colar no Figma ou num quadro. |
-| [`telas/`](telas/) | 49 prints de celular (390 × 844 pt, salvos em 2×). |
+| [`telas/`](telas/) | 56 prints de celular (390 × 844 pt, salvos em 2×). |
 
 ![Fluxo das telas](fluxo.png)
 
@@ -54,6 +54,9 @@ O Voltar do Android e a seta do navegador andam dentro do app: fecham a janela a
 **9 · Jogos: o que os pais decidem**
 42 Ajustes → *Jogos* → 34 Quando jogar → *Depois das tarefas* → 30 Primeiro as tarefas → *a criança marca as tarefas* → 29 Brincar
 
+**10 · A casa e o parque do pet**
+16 Casa da criança → *Decorar* → 45 Decorar → *Pronto* ⇢ 16 → *Brincar* → 29 Brincar → *Parque* → 46 Parque → *3 toques num brinquedo* → 51 Subiu de nível
+
 ## As telas
 
 | # | Print | Tela | Para que serve | Código |
@@ -89,7 +92,7 @@ O Voltar do Android e a seta do navegador andam dentro do app: fecham a janela a
 | 27 | [print](telas/27-tarefas.png) | Aba Tarefas | Lista, modelos e regras do dia (meta e folga) | `parents/tasks.js` |
 | 27b | [print](telas/27b-tarefas-de-uma-crianca.png) | Tarefas de uma criança | Todas as tarefas com caixinhas: um toque dá ou tira só dela; o lápis edita | `parents/tasks.js` |
 | 28 | [print](telas/28-modelos-no-painel.png) | Modelos de tarefas | Os mesmos modelos, a qualquer hora; aqui, a lista de uma criança | `parents/templates.js` |
-| 29 | [print](telas/29-brincar.png) | Brincar | Os 6 jogos, com o pet e o recorde de cada um | `src/js/ui/games/play.js` |
+| 29 | [print](telas/29-brincar.png) | Brincar | O parque e os 10 jogos, em dois grupos, com o recorde de cada um | `src/js/ui/games/play.js` |
 | 30 | [print](telas/30-brincar-depois-das-tarefas.png) | Primeiro as tarefas | A área trancada até a criança marcar as tarefas do dia | `games/play.js` |
 | 31 | [print](telas/31-jogo-da-velha.png) | Jogo da velha | O rosto da criança contra o pet; rodadas na mesma tela | `games/ttt.js` |
 | 31b | [print](telas/31b-pausa.png) | Pausa | Aparece com o Voltar do Android; outro Voltar sai do jogo | `games/play.js`, `src/js/ui/back.js` |
@@ -97,7 +100,7 @@ O Voltar do Android e a seta do navegador andam dentro do app: fecham a janela a
 | 33 | [print](telas/33-damas.png) | Damas | Regras brasileiras; só brilham as peças que podem jogar | `games/checkers.js` |
 | 34 | [print](telas/34-pais-jogos.png) | Pais: quando jogar | Sempre, depois das tarefas ou desligados | `games/play.js` |
 | 35 | [print](telas/35-fim-de-jogo.png) | Fim de jogo | Resultado, moedas ganhas, recorde e “Jogar de novo” | `games/play.js` |
-| 36 | [print](telas/36-loja.png) | Loja | Prateleiras de comidas, roupas dos pets, acessórios da criança e fundos, com o preço em moedas | `src/js/ui/screens/shop.js` |
+| 36 | [print](telas/36-loja.png) | Loja | Prateleiras de comidas, roupas dos pets, acessórios da criança e casa (enfeites e cenários), com o preço em moedas | `src/js/ui/screens/shop.js` |
 | 37 | [print](telas/37-loja-comprar.png) | Loja: comprar | O pet experimenta a roupa; mostra o preço ou quantas moedas faltam | `shop.js` |
 | 38 | [print](telas/38-pet-vestido.png) | Casa com o pet vestido | Cabeça, pescoço e costas ao mesmo tempo | `home.js` |
 | 39 | [print](telas/39-premios.png) | Aba Prêmios | Pote da Família, multiplicador e vales | `parents/rewards.js` |
@@ -106,6 +109,13 @@ O Voltar do Android e a seta do navegador andam dentro do app: fecham a janela a
 | 42 | [print](telas/42-ajustes.png) | Aba Ajustes | Aparelho, jogos, PIN, backup e créditos | `parents/panel.js` |
 | 43 | [print](telas/43-entrar-em-uma-familia.png) | Entrar em uma família | Cartão para quem já joga neste aparelho | `players.js` |
 | 44 | [print](telas/44-quem-entra.png) | Quem entra | O que vai junto e, se preciso, quem é a criança na família | `family.js` |
+| 45 | [print](telas/45-decorar.png) | Decorar a casa | Arrasta, vira e guarda os enfeites; a outra aba troca o cenário. Cada pet tem a própria casa | `src/js/ui/screens/decor.js` |
+| 46 | [print](telas/46-parque.png) | Parque | 8 brinquedos para usar com o pet; os irmãos do aparelho passeiam por lá | `games/park.js` |
+| 47 | [print](telas/47-empurra-caixa.png) | Empurra-caixa | 39 fases vistas de cima; setas, deslizar ou tocar no lugar | `games/boxes.js` |
+| 48 | [print](telas/48-cobrinha.png) | Cobrinha | Come as frutas do menor número para o maior e entra na toca | `games/snake.js` |
+| 49 | [print](telas/49-pescaria.png) | Pescaria | O pedido fica no balão do pet; um toque na água joga o anzol | `games/fishing.js` |
+| 50 | [print](telas/50-corrida.png) | Corrida de pets | Um botão só: pula as barreiras e nada na piscina | `games/race.js` |
+| 51 | [print](telas/51-subiu-de-nivel.png) | Subiu de nível | As moedas do nível e o brinquedo que abriu no parque | `src/js/ui/components.js` |
 
 Os estilos ficam em `src/styles/` (`base.css`, `components.css`, `layout.css` e um arquivo por grupo de telas em `screens/`).
 
@@ -152,7 +162,7 @@ Os estilos ficam em `src/styles/` (`base.css`, `components.css`, `layout.css` e 
 3. **Telas 12 e 28**: a lista de modelos é comprida (cerca de 15 tarefas por idade). Vale testar grupos que abrem e fecham, ou ícones maiores.
 4. **Botão Pais** (16 e 26): tem que ser fácil para o adulto achar e sem graça para a criança.
 5. **Área dos pais (19, 27, 39 a 42)**: era uma página só e virou 6 abas na 1.7.0. Vale olhar se o nome de cada aba diz logo o que tem dentro.
-6. **Jogos (29 a 35)**: cada jogo tem cenário próprio na tela toda, com o pet participando. Vale olhar o espaço das cartas da memória nos celulares pequenos.
+6. **Jogos (29 a 35 e 46 a 50)**: cada jogo tem cenário próprio na tela toda, com o pet participando. Vale olhar o espaço das cartas da memória nos celulares pequenos.
 7. **Telas largas**: o app também roda no computador e no tablet. Os prints são de celular. A coluna das crianças vai até 540 px (640 px em telas grandes) e as telas largas dos pais vão até 1080 px.
 
 ## Como refazer os prints

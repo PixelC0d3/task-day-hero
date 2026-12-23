@@ -4,7 +4,7 @@
 |---|---|
 | Projeto | Patinhas do Lar — tarefas de casa com pets brasileiros |
 | Documento | Levantamento de requisitos |
-| Versão | 1.8 |
+| Versão | 1.9 |
 | Data | 23/12/2026 |
 | Autor | Welington |
 | Base | GDD v0.2 (22 telas, T1–T22) |
@@ -47,9 +47,11 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 - Tarefas configuradas pelos pais, com aprovação por PIN.
 - Estrelas, meta do dia, sequência, escudo e caixa diária com 5 níveis.
 - 10 pets (3 iniciais + 7 desbloqueáveis), álbum e amizade.
+- Uma casa para cada pet, no lugar onde o bicho vive, que a criança decora.
+- Nível dos pets, que sobe com as brincadeiras e as tarefas.
 - Itens cosméticos, mochila e vales da vida real.
 - Moedas do jogo e Loja, sem dinheiro de verdade.
-- Jogos simples com o pet.
+- Parque com 8 brinquedos e 10 jogos simples, sempre com o pet.
 - Família online opcional: cada criança no próprio aparelho, com um código e dados criptografados.
 - Backup por arquivo ou código de texto.
 - Funciona offline, instalado ou num arquivo HTML único.
@@ -67,7 +69,7 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 | Aprovação | Confirmação dos pais de que a tarefa foi feita. Só então as estrelas são creditadas. |
 | Estrelas | Pontos das tarefas: só tarefa aprovada e dia completo dão estrelas. Acumulam e nunca são gastas. O total desbloqueia pets. |
 | Moedas | Dinheiro de brinquedo: jogos, carinho no pet, caixa do dia e item repetido dão moedas. São gastas na Loja. Nunca custam dinheiro de verdade. |
-| Loja | Onde as moedas compram comidas, roupas e acessórios para os pets, acessórios da criança e fundos da casinha. |
+| Loja | Onde as moedas compram comidas, roupas e acessórios para os pets, acessórios da criança, enfeites e cenários para as casas. |
 | Família | Os pais e as crianças que dividem as tarefas. Tem um nome e, se for online, um código para entrar nos outros aparelhos. |
 | Meta do dia | Quantidade de tarefas obrigatórias aprovadas necessária para completar o dia. |
 | Dia completo | Dia em que a meta foi atingida. |
@@ -81,6 +83,11 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 | Vale | Prêmio da vida real cadastrado pelos pais (ex.: escolher o filme da noite). |
 | Companheiro | Pet ativo do perfil, que aparece na casinha. |
 | Amizade | Valor de 0 a 100 por pet. |
+| XP | Pontos de experiência de cada pet. Vêm dos jogos, dos brinquedos do parque e das tarefas aprovadas. Nunca diminuem. |
+| Nível do pet | De 1 a 20, conforme o XP. É diferente dos 5 níveis de amizade: o nível é de brincar, a amizade é de cuidar. |
+| Casa do pet | O lugar de cada pet (Lagoa, Caatinga, Cerrado…), com os enfeites que a criança pôs. |
+| Enfeite | Item que se põe na casa de um pet: no chão, no ar ou como tapete. |
+| Parque | Lugar onde a criança e o companheiro usam 8 brinquedos. |
 | Celebração | Tela de comemoração enfileirada para a criança (tarefa aprovada, novo pet, caixa). |
 
 ### 1.5 Versões e prioridade
@@ -261,17 +268,22 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-V1-08 | Animações curtas: a tarefa marcada pula e solta confete, o pet pula com um coração (também ao tocar nele), a aprovação dos pais solta confete e a barra da meta brilha quando completa. Respeitam “reduzir movimento” do sistema. | v1.5 |
 | RF-V1-09 | O “Voltar” do sistema (botão ou gesto do Android, seta do navegador) anda dentro do app: fecha a janela aberta, pausa o jogo (outro Voltar sai dele) ou faz o mesmo que o Voltar da tela; na Casa, vai para “Quem vai jogar?”. Só fecha o app na primeira tela do aparelho. Não abre a área dos pais, e sair dela por ele pede o PIN de novo. Num passo sem volta (criar o PIN, janela travada), avisa antes de fechar. Dentro da página do itch.io, o Voltar é da página. | v1.8 |
 | RF-V1-10 | Abertura com o ícone, o nome e uma barra enquanto o app carrega, na mesma cor da tela de abertura do sistema. Quando o ícone muda, quem já tinha o app instalado vê uma vez, no Início dos pais, como trocar o ícone antigo no próprio aparelho; o passo a passo também fica em Ajustes → Sobre o app. | v1.8 |
+| RF-V1-11 | Novidade da versão: quem já jogava vê uma vez, na Casa, um cartão que conta o que chegou (parque, casas e jogos novos), com um botão para Brincar e outro para fechar. Perfil novo não vê. | v1.9 |
 
 ### 3.14 Brincar (JOG)
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-JOG-01 | Área “Brincar” no menu das crianças, com 6 jogos simples em que o pet da criança participa. Os jogos dão moedas (RF-MOE-02), nunca estrelas nem itens. | Cada cartão mostra o jogo e o recorde da criança. | v1.5, v1.7 | T23, T24 |
+| RF-JOG-01 | Área “Brincar” no menu das crianças, com o parque (RF-PAR-01) e 10 jogos simples em que o pet da criança participa, em dois grupos: Para pensar e Para mexer. Os jogos dão moedas (RF-MOE-02) e XP (RF-NIV-02), nunca estrelas nem itens. | Cada cartão mostra o jogo e o recorde da criança; jogo novo traz a etiqueta “Novo!” até a primeira partida. | v1.5, v1.7, v1.9 | T23, T24 |
 | RF-JOG-02 | Jogo da velha contra o pet: a criança joga com o rosto dela, o pet com ele mesmo; as rodadas alternam quem começa. Nível fácil (o pet às vezes não bloqueia) e difícil (nunca perde). | Placar da sessão e vitórias guardadas. | v1.5 | T24 |
 | RF-JOG-03 | Damas com regras brasileiras contra o pet: peças comem para trás, comer é obrigatório, vale a jogada que come mais, dama voa. Só brilham as peças que podem jogar. | 40 lances sem captura = empate. | v1.5 | T24 |
 | RF-JOG-04 | Bloquinhos: peças caem e a criança completa linhas. Mostra onde a peça vai cair; fica mais rápido a cada 8 linhas. Botões, gestos ou teclado. | Recorde de pontos. | v1.5 | T24 |
 | RF-JOG-05 | Estoura bolhas (40 s, sem como perder), Memória (6, 8 ou 10 pares de pets) e Vôlei dos bichos (contra outro pet, até 5 pontos; no fácil, um alvo na areia mostra onde a bola vai cair). | Recordes: pontos, menos jogadas e vitórias. | v1.5 | T24 |
 | RF-JOG-06 | Os pais escolhem quando as crianças jogam: sempre, depois das tarefas (a meta do dia marcada, sem esperar a aprovação) ou nunca (o botão some). Vale também nos aparelhos das crianças na família online. | Com “depois das tarefas”, a área mostra quantas faltam e um botão para as tarefas. | v1.5 | T22, T23 |
+| RF-JOG-07 | Empurra-caixa: visto de cima, a criança leva cada caixa até uma patinha. 39 fases, da mais fácil para a mais difícil. Anda com as setas da tela, deslizando o dedo, tocando no lugar ou pelo teclado. Sem tempo e sem como perder: dá para desfazer e recomeçar. | Toda fase tem solução (conferida nos testes). O pet avisa quando uma caixa ficou presa. A fase seguinte abre ao terminar a anterior; as feitas podem ser repetidas. | v1.9 | T24 |
+| RF-JOG-08 | Cobrinha: sai da toca, come as frutas do menor número para o maior e entra na outra toca. Espera a primeira seta para começar. Fácil: 5 rodadas, nada machuca. Difícil: números salteados (3, 8, 12…), pedras e 3 corações. | O pet diz qual é o próximo número. Recorde: frutas comidas. | v1.9 | T24 |
+| RF-JOG-09 | Pescaria: o pet pede peixes e a criança toca na água para jogar o anzol. Fácil: peixes de uma ou duas cores. Difícil: peixes com números que somam o pedido. 90 segundos, até 6 pedidos. O que não foi pedido volta para a água. | O tempo só anda depois do primeiro lance. Todo pedido pode ser feito com os peixes que aparecem. Recorde: pedidos prontos. | v1.9 | T24 |
+| RF-JOG-10 | Corrida de pets: 4 raias, com barreiras para pular e uma piscina para nadar, tudo num botão só. O nível do pet ajuda um pouco. A criança corre ao lado da pista. | Quem pula bem ganha; quem não pula também chega. Todo lugar dá moedas. Vitórias guardadas. | v1.9 | T24 |
 
 ### 3.15 Moedas e Loja (MOE)
 
@@ -279,9 +291,30 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 |---|---|---|---|---|
 | RF-MOE-01 | Duas recompensas com origens diferentes: **estrelas** só das tarefas; **moedas** de brincar, isto é, jogos, carinho e brincadeira com o pet, caixa do dia e item repetido. | Nenhum jogo soma estrela e nenhuma tarefa soma moeda. Quem já jogava antes da v1.7 fica com as estrelas que tinha, ganha 50 moedas de boas-vindas e vê a novidade uma vez. | v1.7 | T8, T11, T18, T24 |
 | RF-MOE-02 | O fim de cada jogo mostra as moedas ganhas, o total e um atalho para a Loja. Os jogos dão até 60 moedas por dia para cada criança (RN-23). | Depois do limite dá para continuar jogando, sem moeda e com um aviso gentil. Toques seguidos no fim do jogo não pulam o resultado. | v1.7 | T24 |
-| RF-MOE-03 | Loja no menu das crianças, com prateleiras de comidas, roupas dos pets, acessórios da criança e fundos. 22 itens só existem na Loja (seção 8.6); os outros também saem na caixa. | O pet da criança experimenta a roupa antes da compra. Exclusivos de amizade, itens de época e figurinhas não são vendidos. | v1.7 | T25 |
+| RF-MOE-03 | Loja no menu das crianças, com prateleiras de comidas, roupas dos pets, acessórios da criança e casa (enfeites e cenários). 54 itens só existem na Loja (seções 8.6 e 8.7); os outros também saem na caixa. | O pet da criança experimenta a roupa antes da compra. Exclusivos de amizade, itens de época e figurinhas não são vendidos. | v1.7 | T25 |
 | RF-MOE-04 | Comprar desconta as moedas e guarda o item na mochila, com opção de usar na hora. | Pede confirmação com o preço. Sem moedas bastantes, mostra quantas faltam. Item que não é comida só se compra uma vez. | v1.7 | T25, T15 |
 | RF-MOE-05 | As moedas são só do jogo: não se compram, não se vendem e não passam de uma criança para outra (RN-22). | Nenhuma tela pede dinheiro nem dados de pagamento. | v1.7 | — |
+
+### 3.16 Nível dos pets (NIV)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-NIV-01 | Cada pet tem um nível de 1 a 20, que sobe com XP e nunca desce. Subir de nível dá 15 moedas e abre brinquedos do parque (RF-PAR-02). | O nível aparece na Casa, no álbum e na página do pet, com a barra do próximo. Subir de nível tem comemoração. | v1.9 | T8, T9, T16, T18 |
+| RF-NIV-02 | O XP vai para o companheiro: cada jogo dá o mesmo tanto de XP e de moedas, cada brinquedo do parque dá 3 e cada tarefa aprovada dá 5. | Os jogos dão até 60 XP por dia. O fim do jogo mostra o XP e a barra do nível. | v1.9 | T24, T27 |
+
+### 3.17 Casa de cada pet (CAS)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-CAS-01 | Cada pet tem a própria casa, no lugar onde o bicho vive (seção 8.1). A criança pode trocar o cenário pela casinha ou por um fundo que tenha. | O cenário da Casa muda junto com o companheiro. Quem já usava um fundo antes da v1.9 continua com ele na casa do companheiro. | v1.9 | T8, T18, T26 |
+| RF-CAS-02 | Tela Decorar: pôr, arrastar, virar e guardar enfeites na casa do pet. Três enfeites são grátis e 26 se compram na Loja. Uma compra serve para todas as casas. | Até 12 enfeites por casa. Funciona com o dedo, o mouse e o teclado. Fica salvo na hora e aparece igual em qualquer tamanho de tela. | v1.9 | T26 |
+
+### 3.18 Parque (PAR)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-PAR-01 | Parque com 8 brinquedos: balanço, escorregador, jogar bola, caixa de areia, gangorra, pula-pula, chafariz e carrossel. A criança e o companheiro brincam juntos, tocando na tela. Os irmãos do aparelho passeiam por lá. | Sem tempo, sem placar e sem como perder. O Voltar sai direto. | v1.9 | T23, T27 |
+| RF-PAR-02 | Cada brinquedo dá 3 XP e 1 moeda na primeira vez do dia. Pula-pula, chafariz e carrossel abrem quando um pet da criança chega ao nível 2, 3 e 5. | Brinquedo fechado mostra o cadeado e o nível. Depois da primeira vez, dá para brincar à vontade. | v1.9 | T27 |
 
 ---
 
@@ -311,9 +344,12 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RN-20 | **PIN:** 4 dígitos, guardado como hash SHA-256 com sal. 3 erros seguidos → bloqueio de 60 s. |
 | RN-21 | **Limites:** até 6 perfis; até 20 tarefas por dia por perfil; nome do perfil até 12 caracteres; nome da tarefa até 60; nome da família até 24. |
 | RN-22 | **Monetização:** nenhuma compra com dinheiro, moeda paga ou anúncio, em nenhuma versão. As moedas da Loja só se ganham brincando. |
-| RN-23 | **Moedas dos jogos** (ganhou / empatou / perdeu): velha 5 / 3 / 2 · vôlei 12 / 8 / 6 · damas 20 / 14 / 10. Memória 5, 8 ou 12 (6, 8 ou 10 pares). Bolhas: 3 + pontos ÷ 6. Bloquinhos: 3 + pontos ÷ 150. Até 20 por partida e 60 por dia. |
-| RN-24 | **Moedas do pet:** carinho +2 (1 vez por dia por pet, junto com a amizade) e tocar no pet em casa +1, até 5 por dia. |
-| RN-25 | **Preços:** itens das caixas pela raridade, Comum 40 · Incomum 80 · Raro 160 · Épico 300; petiscos das caixas 12 e 35; itens só da Loja na seção 8.6. Cada criança começa com 50 moedas. |
+| RN-23 | **Moedas dos jogos** (ganhou / empatou / perdeu): velha 5 / 3 / 2 · vôlei 12 / 8 / 6 · damas 20 / 14 / 10. Memória 5, 8 ou 12 (6, 8 ou 10 pares). Bolhas: 3 + pontos ÷ 6. Bloquinhos: 3 + pontos ÷ 150. Empurra-caixa: 5 + fase ÷ 4, e 2 ao repetir uma fase. Cobrinha: 3 + frutas ÷ 3. Pescaria: 3 + 2 por pedido. Corrida: 15, 12, 9 ou 7, do 1º ao 4º lugar. Até 20 por partida e 60 por dia. |
+| RN-24 | **Moedas do pet:** carinho +2 (1 vez por dia por pet, junto com a amizade), tocar no pet em casa +1, até 5 por dia, e cada brinquedo do parque +1 na primeira vez do dia. |
+| RN-25 | **Preços:** itens das caixas pela raridade, Comum 40 · Incomum 80 · Raro 160 · Épico 300; petiscos das caixas 12 e 35; itens só da Loja nas seções 8.6 e 8.7. Cada criança começa com 50 moedas. |
+| RN-26 | **Níveis dos pets:** do nível n para o seguinte são 20 + 10 × n de XP: 30 do 1 para o 2, 40 do 2 para o 3 e assim por diante, até 210 do 19 para o 20. Cada nível dá 15 moedas. O nível nunca desce. |
+| RN-27 | **XP do dia:** jogos dão o mesmo tanto de XP e de moedas, até 60 XP por dia; cada brinquedo do parque, 3 na primeira vez do dia; cada tarefa aprovada, 5. Vai todo para o companheiro. |
+| RN-28 | **Casas:** até 12 enfeites em cada uma, um de cada tipo. O que a criança tem serve em todas as casas ao mesmo tempo. |
 
 ---
 
@@ -348,8 +384,8 @@ Chave do `localStorage`: `patinhas_v1`.
 |---|---|
 | **App** | `version`, `familyName`, `cloud` (família online), `pinHash`, `pinSalt`, `securityQuestion`, `securityAnswerHash`, `settings`, `rewards`, `lastSeenDate`, `lastBackupAt` |
 | **Settings** | `dayGoal` (`"all"` ou número), `restDays` (0–6), `starMultiplier`, `sound` |
-| **Profile** | `id`, `name`, `gender` (`F`/`M`), `avatar`, `activePet`, `pets`, `starsTotal`, `coins`, `coinDay` (moedas dos jogos e do pet hoje), `streak`, `bestStreak`, `shields`, `equipped`, `inventory`, `vouchers`, `pendingBoxes`, `celebrations`, `lastPetCareDate` |
-| **PetState** | `friendship` (0–100), `unlockedAt`, `exclusiveGiven` |
+| **Profile** | `id`, `name`, `gender` (`F`/`M`), `avatar`, `activePet`, `pets`, `starsTotal`, `coins`, `coinDay` (moedas e XP dos jogos e do pet hoje), `parkDay` (brinquedos usados hoje), `news` (novidade ainda não vista), `streak`, `bestStreak`, `shields`, `equipped`, `inventory`, `vouchers`, `pendingBoxes`, `celebrations`, `lastPetCareDate` |
+| **PetState** | `friendship` (0–100), `xp`, `unlockedAt`, `exclusiveGiven`, `home` (`bg`: `null` = onde o bicho vive, `"house"` ou um fundo; `items`: `[enfeite, x em %, y em pixels da arte, virado]`) |
 | **Task** | `id`, `title`, `icon`, `stars`, `days`, `profiles`, `required`, `trusted`, `order` |
 | **LogEntry** | `date`, `profile`, `task`, `status` (`done`/`approved`/`retry`), `markedAt`, `approvedAt`, `stars` |
 | **Box** | `earnedOn`, `tier`, `streakAt` |
@@ -374,7 +410,8 @@ Chave do `localStorage`: `patinhas_v1`.
     "id": "p1", "name": "Ana", "gender": "F", "avatar": "menina_1",
     "activePet": "capi",
     "pets": {
-      "capi":     { "friendship": 52, "unlockedAt": "2026-12-01", "exclusiveGiven": false },
+      "capi":     { "friendship": 52, "xp": 85, "unlockedAt": "2026-12-01", "exclusiveGiven": false,
+                    "home": { "bg": null, "items": [["pet_bowl", 14, 4, 0], ["paw_rug", 50, 10, 0]] } },
       "caramelo": { "friendship": 0,  "unlockedAt": "2026-12-01", "exclusiveGiven": false },
       "mingau":   { "friendship": 0,  "unlockedAt": "2026-12-01", "exclusiveGiven": false },
       "bolinha":  { "friendship": 8,  "unlockedAt": "2026-12-05", "exclusiveGiven": false },
@@ -455,18 +492,18 @@ Chave do `localStorage`: `patinhas_v1`.
 
 ### 8.1 Pets
 
-| ID | Nome | Espécie | Artigo | Obtenção | Personalidade | Você sabia? | Exclusivo (amizade 5) |
-|---|---|---|---|---|---|---|---|
-| `capi` | Capi | capivara | a | Inicial | Calma e amiga de todo mundo | É o maior roedor do mundo. | Lencinho da Capi |
-| `caramelo` | Caramelo | vira-lata caramelo | o | Inicial | Leal e animado | Não tem raça definida, então cada um é único. | Bandana xadrez |
-| `mingau` | Mingau | gatinho | o | Inicial | Curioso e dorminhoco | Gatos passam boa parte do dia dormindo. | Guizo dourado |
-| `bolinha` | Bolinha | tatu-bola | o | 250 | Tímido | Se enrola numa bola para se proteger e só existe no Brasil. | Gorrinho de lã |
-| `bicudo` | Bicudo | tucano | o | 600 | Falante | O bico é enorme, mas leve: por dentro parece uma esponja. | Chapéu de marinheiro |
-| `soneca` | Soneca | bicho-preguiça | o | 1.000 | Tranquilo | Desce da árvore mais ou menos uma vez por semana. | Touca de dormir |
-| `dourado` | Dourado | mico-leão-dourado | o | 1.500 | Brincalhão | Vive só na Mata Atlântica e é uma espécie protegida. | Coroa de folhas |
-| `rosinha` | Rosinha | boto-cor-de-rosa | a | 2.200 | Sonhadora | É um golfinho de rio que vive na Amazônia. | Boia de patinho |
-| `guara` | Guará | lobo-guará | o | 3.000 | Elegante | Adora comer uma fruta chamada lobeira. | Cachecol listrado |
-| `pintada` | Pintada | onça-pintada | a | 4.000 + recorde ≥ 7 | Corajosa (lendária) | É o maior felino das Américas. | Capa de rainha |
+| ID | Nome | Espécie | Artigo | Obtenção | Personalidade | Você sabia? | Exclusivo (amizade 5) | Casa (desde a v1.9) |
+|---|---|---|---|---|---|---|---|---|
+| `capi` | Capi | capivara | a | Inicial | Calma e amiga de todo mundo | É o maior roedor do mundo. | Lencinho da Capi | Lagoa |
+| `caramelo` | Caramelo | vira-lata caramelo | o | Inicial | Leal e animado | Não tem raça definida, então cada um é único. | Bandana xadrez | Quintal |
+| `mingau` | Mingau | gatinho | o | Inicial | Curioso e dorminhoco | Gatos passam boa parte do dia dormindo. | Guizo dourado | Casinha |
+| `bolinha` | Bolinha | tatu-bola | o | 250 | Tímido | Se enrola numa bola para se proteger e só existe no Brasil. | Gorrinho de lã | Caatinga |
+| `bicudo` | Bicudo | tucano | o | 600 | Falante | O bico é enorme, mas leve: por dentro parece uma esponja. | Chapéu de marinheiro | Amazônia |
+| `soneca` | Soneca | bicho-preguiça | o | 1.000 | Tranquilo | Desce da árvore mais ou menos uma vez por semana. | Touca de dormir | Mata Atlântica |
+| `dourado` | Dourado | mico-leão-dourado | o | 1.500 | Brincalhão | Vive só na Mata Atlântica e é uma espécie protegida. | Coroa de folhas | Mata Atlântica |
+| `rosinha` | Rosinha | boto-cor-de-rosa | a | 2.200 | Sonhadora | É um golfinho de rio que vive na Amazônia. | Boia de patinho | Rio |
+| `guara` | Guará | lobo-guará | o | 3.000 | Elegante | Adora comer uma fruta chamada lobeira. | Cachecol listrado | Cerrado |
+| `pintada` | Pintada | onça-pintada | a | 4.000 + recorde ≥ 7 | Corajosa (lendária) | É o maior felino das Américas. | Capa de rainha | Pantanal |
 
 O **artigo** é usado nas frases do jogo ("A Capi ficou orgulhosa!", "O Bicudo ficou orgulhoso!"). Desde a v1.7 só as tarefas dão estrelas. No ritmo de ~60 por dia (o pacote de 7 tarefas mais o bônus), os limiares caem em ≈ 5, 10, 17, 25, 37, 50 e 67 dias.
 
@@ -569,6 +606,47 @@ Só a Loja vende estes; não saem nas caixas nem contam no "X de 24". O número 
 
 A Loja também vende os itens das caixas que não são figurinhas (RN-25). Uma criança que joga um pouco todo dia junta de 60 a 90 moedas: uma roupa simples por dia, uma das mais caras em 4 ou 5 dias.
 
+### 8.7 Enfeites e cenários das casas (35)
+
+Os três primeiros são de toda criança; os outros só a Loja vende. Cada um se compra uma vez e serve para as casas de todos os pets.
+
+| ID | Nome | Onde fica | Moedas |
+|---|---|---|---|
+| `pet_bowl` | Potinho de ração | Chão | grátis |
+| `play_ball` | Bola | Chão | grátis |
+| `paw_rug` | Tapete de patinha | Tapete | grátis |
+| `mushrooms` | Cogumelos | Chão | 30 |
+| `plant` | Vaso de planta | Chão | 40 |
+| `toys` | Blocos e bola | Chão | 40 |
+| `flags` | Bandeirinhas | No ar | 40 |
+| `balloons` | Balões | No ar | 40 |
+| `pet_bed` | Caminha | Chão | 45 |
+| `picnic_rug` | Toalha de piquenique | Tapete | 45 |
+| `castle` | Castelo de areia | Chão | 50 |
+| `kite` | Pipa | No ar | 50 |
+| `lamp` | Abajur | Chão | 60 |
+| `campfire` | Fogueira | Chão | 70 |
+| `parasol` | Guarda-sol | Chão | 75 |
+| `star_rug` | Tapete de estrela | Tapete | 80 |
+| `scratcher` | Arranhador | Chão | 85 |
+| `light_string` | Varal de luzes | No ar | 90 |
+| `guitar` | Violão | Chão | 95 |
+| `kennel` | Casinha | Chão | 110 |
+| `tent` | Barraca | Chão | 120 |
+| `hammock` | Rede | Chão | 130 |
+| `fish_tank` | Aquário | Chão | 140 |
+| `sofa` | Sofá | Chão | 150 |
+| `mini_pool` | Piscininha | Chão | 160 |
+| `treasure` | Baú do tesouro | Chão | 180 |
+| `rainbow` | Arco-íris | No ar | 220 |
+| `fountain` | Fonte | Chão | 240 |
+| `gold_statue` | Estátua dourada | Chão | 320 |
+| `bg_lagoon` | Lagoa | Cenário | 90 |
+| `bg_forest` | Mata Atlântica | Cenário | 110 |
+| `bg_caatinga` | Caatinga | Cenário | 110 |
+| `bg_cerrado` | Cerrado | Cenário | 130 |
+| `bg_river` | Rio | Cenário | 140 |
+| `bg_pantanal` | Pantanal | Cenário | 160 |
 
 ---
 
@@ -608,6 +686,14 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 - [ ] Equipar acessório e fundo aparece na Casa.
 - [ ] O pet usa chapéu, algo no pescoço e algo nas costas ao mesmo tempo.
 
+**Casas, níveis e parque**
+- [ ] Trocar de companheiro troca o cenário da Casa e os enfeites.
+- [ ] Decorar: pôr, arrastar com o dedo, virar e guardar um enfeite; fechar o app e abrir de novo mantém tudo no lugar.
+- [ ] Enfeite comprado para um pet aparece na lista de todos.
+- [ ] Jogo e brinquedo dão XP; subir de nível mostra a comemoração e soma 15 moedas.
+- [ ] Os 8 brinquedos do parque funcionam; o fechado mostra o nível que o abre.
+- [ ] Empurra-caixa: desfazer, recomeçar e passar de fase. Cobrinha: comer na ordem e entrar na toca. Pescaria: um pedido certo e um errado. Corrida: pular, nadar e chegar.
+
 **Moedas e Loja**
 - [ ] Fim de jogo mostra as moedas e o contador sobe; as estrelas não mudam.
 - [ ] Depois de 60 moedas de jogos no dia, dá para jogar sem ganhar mais.
@@ -643,24 +729,26 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | T5 | Visual | RF-PER-02 | v0.1 |
 | T6 | Pet inicial | RF-PER-02, RF-PET-01 | v0.1 |
 | T7 | Confirmação | RF-PER-02 | v0.1 |
-| T8 | Casa | RF-TAR-03 a 06, RF-PTS-03, RF-CX-02, RF-PET-05, RF-SEQ-04, RF-PER-09, RF-MOE-01 | v0.1, v1.7 |
-| T9 | Tarefa aprovada | RF-APR-03, RF-PTS-04, RF-PET-05 | v0.1 |
+| T8 | Casa | RF-TAR-03 a 06, RF-PTS-03, RF-CX-02, RF-PET-05, RF-SEQ-04, RF-PER-09, RF-MOE-01, RF-NIV-01, RF-CAS-01, RF-V1-11 | v0.1, v1.7, v1.9 |
+| T9 | Tarefa aprovada | RF-APR-03, RF-PTS-04, RF-PET-05, RF-NIV-01 | v0.1, v1.9 |
 | T10 | Caixa liberada | RF-SEQ-02, RF-CX-01, RF-CX-03 | v0.1 |
 | T11 | Item revelado | RF-CX-03, RF-CX-04, RF-CX-06, RF-ITM-04 | v0.1 |
 | T12 | O que pode sair? | RF-CX-05 | v0.1 |
 | T13 | Marco de 7 dias | RF-CX-07, RF-SEQ-05 | v0.2 |
 | T14 | Sequência | RF-SEQ-03, RF-SEQ-05, RF-SEQ-07 | v0.2 |
-| T15 | Mochila | RF-ITM-01 a 06 | v0.1 |
-| T16 | Álbum de pets | RF-PET-01 a 03 | v0.1 |
+| T15 | Mochila | RF-ITM-01 a 06, RF-CAS-02 | v0.1, v1.9 |
+| T16 | Álbum de pets | RF-PET-01 a 03, RF-NIV-01 | v0.1, v1.9 |
 | T17 | Novo pet | RF-PET-04 | v0.1 |
-| T18 | Detalhe do pet | RF-PET-02, RF-PET-06, RF-PET-07 | v0.2 |
+| T18 | Detalhe do pet | RF-PET-02, RF-PET-06, RF-PET-07, RF-NIV-01, RF-CAS-01 | v0.2, v1.9 |
 | T19 | PIN | RF-PAI-01, RF-PER-04 | v0.1 |
 | T20 | Aprovar tarefas | RF-APR-01 a 04 | v0.1 |
 | T21 | Tarefas e editar tarefa | RF-TAR-01, RF-TAR-02, RF-TAR-09 | v0.1, v1.8 |
 | T22 | Área dos pais (6 abas) | RF-PAI-02 a 07, RF-PER-06 a 10, RF-DAD-02 a 05, RF-SEQ-01, RF-V1-10 | v0.1 a v1.8 |
-| T23 | Brincar | RF-JOG-01, RF-JOG-06 | v1.5 |
-| T24 | Jogo | RF-JOG-01 a 05, RF-MOE-02, RF-V1-09 (pausa) | v1.5, v1.7, v1.8 |
-| T25 | Loja | RF-MOE-03, RF-MOE-04 | v1.7 |
+| T23 | Brincar | RF-JOG-01, RF-JOG-06, RF-PAR-01 | v1.5, v1.9 |
+| T24 | Jogo | RF-JOG-01 a 05, RF-JOG-07 a 10, RF-MOE-02, RF-NIV-02, RF-V1-09 (pausa) | v1.5, v1.7 a v1.9 |
+| T25 | Loja | RF-MOE-03, RF-MOE-04, RF-CAS-02 | v1.7, v1.9 |
+| T26 | Decorar a casa | RF-CAS-01, RF-CAS-02 | v1.9 |
+| T27 | Parque | RF-PAR-01, RF-PAR-02, RF-NIV-02 | v1.9 |
 
 ---
 
@@ -711,3 +799,4 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | 1.6 | 22/12/2026 | Welington | Visual refeito: pets animados (RF-V1-04), cenários que mudam com a hora do dia, figuras próprias nas tarefas (RF-TAR-08), telas das crianças e dos pais, e os 6 jogos com cenário próprio e controles novos. O limite de tamanho passa a ser medido no arquivo único (RNF-07). |
 | 1.7 | 22/12/2026 | Welington | Estrelas só das tarefas; moedas de brincar e a Loja, com 22 itens novos e até 3 acessórios no pet (RF-MOE-01 a 05, RN-23 a 25). Menu dos pais em 6 abas (RF-PAI-07). Nome da família (RF-PER-10) e entrada na família de quem já joga (RF-PER-09). Nome da tarefa com até 60 letras (RN-21). Meta de tamanho de 700 KB (RNF-07). Ícone novo. |
 | 1.8 | 23/12/2026 | Welington | Tarefas escolhidas para cada criança, nos modelos e na lista (RF-TAR-02, RF-TAR-09). O Voltar do Android anda dentro do app e pausa os jogos (RF-V1-09). Abertura com o ícone novo e aviso de como trocar o ícone antigo (RF-V1-10). |
+| 1.9 | 23/12/2026 | Welington | Parque com 8 brinquedos (RF-PAR-01, RF-PAR-02), uma casa para cada pet, com 29 enfeites e 6 cenários novos (RF-CAS-01, RF-CAS-02), nível dos pets (RF-NIV-01, RF-NIV-02, RN-26 a 28) e quatro jogos: empurra-caixa, cobrinha, pescaria e corrida (RF-JOG-07 a 10). Cartão de novidade (RF-V1-11). Meta de tamanho de 800 KB (RNF-07). |

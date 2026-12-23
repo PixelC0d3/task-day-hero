@@ -65,12 +65,12 @@ def banner(shots, out, w=1260, pw=340, pad=44):
 for shot, name in (('a01-cover', 'cover'), ('a02-hero', 'hero')):
     Image.open(SHOTS / f'{shot}.png').convert('RGB').save(OUT / f'{name}.png', optimize=True)
 banner(['p02-players.png', 'p03-home.png', 'p05-box-reveal.png'], OUT / '01-kids.png')
-banner(['p18-shop.png', 'p06-pets.png', 'p07-bag.png'], OUT / '02-collect.png')
+banner(['p18-shop.png', 'p22-decor.png', 'p06-pets.png'], OUT / '02-collect.png')
 banner(['p11-panel.png', 'p19-tasks.png', 'p10-approve.png'], OUT / '03-parents.png')
-banner(['p14-play.png', 'p15-memory.png', 'p17-volley.png'], OUT / '04-play.png')
+banner(['p14-play.png', 'p20-park.png', 'p21-fishing.png'], OUT / '04-play.png')
 
 # sidebar screenshots: the real screens, in the order they tell the story
-for i, s in enumerate(['p03-home', 'p04-box-shake', 'p06-pets', 'p02-players', 'p08-streak', 'p10-approve', 'p01-welcome'], 1):
+for i, s in enumerate(['p03-home', 'p20-park', 'p22-decor', 'p21-fishing', 'p23-race', 'p04-box-shake', 'p10-approve'], 1):
     Image.open(SHOTS / f'{s}.png').convert('RGB').save(OUT / 'screenshots' / f'{i:02d}-{s[4:]}.png', optimize=True)
 Image.open(SHOTS / 'd02-home.png').convert('RGB').save(OUT / 'screenshots' / '08-pc-home.png', optimize=True)
 

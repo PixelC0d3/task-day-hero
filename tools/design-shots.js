@@ -149,6 +149,25 @@ async (page) => {
   await A.p.click('[data-act="shop-buy"]'); await A.p.waitForTimeout(500);
   await A.p.evaluate(() => { closeModal(); const P = S.profiles[0]; ['flower_lei', 'flying_cape'].forEach(id => Engine.buy(P, id)); ['pirate_hat', 'flower_lei', 'flying_cape'].forEach(id => Engine.equip(P, id)); save(); go('home'); });
   await shot(A.p, '38-pet-vestido');
+  // the home of the pet, the park, the four games of 1.9 and a new level (RF-CAS, RF-PAR, RF-JOG-07..10, RF-NIV)
+  await A.p.evaluate(() => {
+    const P = S.profiles[0]; P.coins = 900; P.equipped.petHead = P.equipped.petNeck = P.equipped.petBack = null; P.pets[P.activePet].xp = 130;
+    ['kennel', 'light_string', 'fish_tank'].forEach(id => Engine.buy(P, id));
+    [['light_string', 50, 88], ['kennel', 20, 17], ['fish_tank', 84, 14], ['paw_rug', 48, 6], ['pet_bowl', 12, 3], ['play_ball', 88, 3]].forEach(([id, x, y]) => Engine.placeItem(P, P.activePet, id, x, y));
+    P.celebrations = []; save(); go('home');
+  });
+  await A.p.click('#to-decor'); await screen(A.p, 'decor'); await A.p.click('#decor-scene [data-i="kennel"]', { force: true });
+  await shot(A.p, '45-decorar');
+  const game = async (id, name, ms, play, then) => { await A.p.evaluate(g => { closeModal(); Play.stop(); go('game', { id: g }); }, id); await A.p.waitForTimeout(ms); await A.p.evaluate(play); await A.p.waitForTimeout(then); await shot(A.p, name); };
+  await game('park', '46-parque', 1500, () => { Park.visit('swing'); }, 1200);
+  await game('boxes', '47-empurra-caixa', 1200, () => { S.profiles[0].games = Object.assign({}, S.profiles[0].games, { boxes: 13 }); Boxes.stage = 14; Play.restart(); }, 1500);
+  await game('snake', '48-cobrinha', 1200, () => { Snake.round(3); Snake.turn('right'); }, 1700);
+  await game('fishing', '49-pescaria', 1200, () => { Fishing.st.n = 2; Fishing.next(); const f = Fishing.water().find(x => x.x > 60 && x.x < 150 && x.y > Fishing.st.sea + 70) || Fishing.water()[0]; Fishing.cast(f.x, f.y); }, 420);
+  await game('race', '50-corrida', 1500, () => { const g = Race.st.g, f = g.track.fences[1]; [f - 24, f + 26, f - 62, f - 4].forEach((x, i) => Object.assign(g.run[i], { x, v: 90, next: x > f ? 2 : 1 })); Race.tap(); }, 230);
+  await A.p.evaluate(() => { closeModal(); Play.stop(); const P = S.profiles[0]; P.celebrations = []; go('home'); levelUp(P, P.activePet, { up: 5, coins: 15, toys: ['carousel'] }); });
+  await A.p.waitForTimeout(900);
+  await shot(A.p, '51-subiu-de-nivel');
+  await A.p.evaluate(() => { closeModal(); });
   await A.p.evaluate(() => { go('panel'); });
   await A.p.click('.phead .btn[data-act="panel-exit"]');
   await A.p.waitForTimeout(300);

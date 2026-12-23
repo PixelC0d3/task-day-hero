@@ -42,6 +42,13 @@ async (page) => {
       for (const id of Object.keys(P.inventory)) { const slot = Engine.slotOf(id); if (slot && !P.equipped[slot]) Engine.equip(P, id); }
       Engine.takeCelebrations(P); P.celebrations = []; P.tutorialDone = true;
     });
+    // each pet at home, with its things (RF-CAS)
+    const home = (P, list) => list.forEach(([id, x, y, flip]) => { Engine.give(P, id); Engine.placeItem(P, P.activePet, id, x, y, flip); });
+    home(A, [['light_string', 50, 88], ['tent', 20, 17], ['picnic_rug', 50, 5], ['fountain', 84, 16], ['play_ball', 90, 3]]);
+    home(L, [['kennel', 20, 17], ['flags', 50, 86], ['paw_rug', 50, 5], ['mini_pool', 82, 15], ['pet_bowl', 10, 3]]);
+    home(Ps[2], [['sofa', 24, 17], ['lamp', 88, 16], ['star_rug', 50, 5], ['scratcher', 72, 17]]);
+    A.pets.capi.xp = 420;
+    Ps.forEach(P => { P.celebrations = []; });
     Clock.offsetMinutes = 0;
     S.lastBackupAt = Dates.stamp(); // no reminder in the picture of the parents
     Store.save(S);
@@ -88,7 +95,21 @@ async (page) => {
   }, 900);
   await shot('p16-ttt', () => { Play.stop(); go('game', { id: 'ttt' }); Ttt.play(4, 'x'); }, 1300);
   await shot('p17-volley', () => { Play.stop(); go('game', { id: 'volley' }); }, 3800); // past the countdown: the ball in the air and the target on the sand
+  // the park, the home of the pet and the games of 1.9 (RF-PAR, RF-CAS, RF-JOG-07..10)
+  await p.evaluate(() => { Play.stop(); go('game', { id: 'park' }); }); await p.waitForTimeout(1300);
+  await shot('p20-park', () => Park.visit('carousel'), 1900);
+  await p.evaluate(() => { Play.stop(); Fishing.hard = false; go('game', { id: 'fishing' }); }); await p.waitForTimeout(1300);
+  await shot('p21-fishing', () => { Fishing.st.n = 2; Fishing.next(); $('#fs-n').textContent = '2/6'; const f = Fishing.water().find(x => x.x > 60 && x.x < 150 && x.y > Fishing.st.sea + 70) || Fishing.water()[0]; Fishing.cast(f.x, f.y); }, 420);
+  await p.evaluate(() => { Play.stop(); go('game', { id: 'race' }); }); await p.waitForTimeout(1500);
+  await shot('p23-race', () => { const g = Race.st.g, f = g.track.fences[1]; [f - 24, f + 26, f - 62, f - 4].forEach((x, i) => Object.assign(g.run[i], { x, v: 90, next: x > f ? 2 : 1 })); Race.tap(); }, 230);
+  await p.evaluate(() => { Play.stop(); S.profiles[0].games = { ...S.profiles[0].games, boxes: 13 }; Boxes.stage = 14; go('game', { id: 'boxes' }); });
+  await shot('p24-boxes', null, 1500);
+  await p.evaluate(() => { Play.stop(); go('game', { id: 'snake' }); }); await p.waitForTimeout(1300);
+  await shot('p25-snake', () => { Snake.round(3); Snake.turn('right'); }, 1700);
   await p.evaluate(() => { Play.stop(); go('home'); });
+  await p.click('#to-decor'); await p.waitForTimeout(500); await p.click('#decor-scene [data-i="tent"]', { force: true });
+  await shot('p22-decor');
+  await p.evaluate(() => go('home'));
   // the shop, with coins to spend and the pet dressed
   await shot('p18-shop', () => { const P = S.profiles[0]; P.coins = 240; ['pirate_hat', 'flying_cape'].forEach(id => { Engine.give(P, id); Engine.equip(P, id); }); go('shop'); });
   // box reveal: a new item (only for this shot, Ana keeps just what she is wearing)

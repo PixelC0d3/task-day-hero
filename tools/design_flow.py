@@ -39,7 +39,7 @@ T = {
  '27b': ('27b-tarefas-de-uma-crianca', 'Tarefas de uma criança', 'Um toque dá ou tira a tarefa só dela'),
  '28': ('28-modelos-no-painel', 'Modelos de tarefas', 'Cada criança com a própria lista e idade'),
  '16b': ('16b-tarefas-do-dia', 'Tarefas do dia', 'Figuras em pixel art e animação ao marcar'),
- '29': ('29-brincar', 'Brincar', '6 jogos com o pet e o recorde de cada um'),
+ '29': ('29-brincar', 'Brincar', 'O parque e 10 jogos, com o recorde de cada um'),
  '30': ('30-brincar-depois-das-tarefas', 'Brincar: primeiro as tarefas', 'Quando os pais escolhem “depois das tarefas”'),
  '31': ('31-jogo-da-velha', 'Jogo da velha', 'Rosto da criança contra o pet'),
  '31b': ('31b-pausa', 'Pausa', 'O Voltar do Android pausa; outro sai do jogo'),
@@ -56,6 +56,13 @@ T = {
  '42': ('42-ajustes', 'Aba Ajustes', 'Aparelho, jogos, PIN, backup e créditos'),
  '43': ('43-entrar-em-uma-familia', 'Entrar em uma família', 'Para quem já joga neste aparelho'),
  '44': ('44-quem-entra', 'Quem entra', 'O que vai junto e quem é a criança na família'),
+ '45': ('45-decorar', 'Decorar a casa', 'Arrasta, vira e guarda; cada pet tem a sua'),
+ '46': ('46-parque', 'Parque', '8 brinquedos; os irmãos passeiam por lá'),
+ '47': ('47-empurra-caixa', 'Empurra-caixa', '39 fases; dá para desfazer'),
+ '48': ('48-cobrinha', 'Cobrinha', 'Come do menor número para o maior'),
+ '49': ('49-pescaria', 'Pescaria', 'O pedido do pet, por cor ou por soma'),
+ '50': ('50-corrida', 'Corrida de pets', 'Um botão: pular e nadar'),
+ '51': ('51-subiu-de-nivel', 'Subiu de nível', 'Moedas e brinquedo novo no parque'),
 }
 def card(k):
     f, name, note = T[k]
@@ -84,12 +91,14 @@ lanes = [
  lane('6', 'As tarefas de cada criança e os modelos', 'Aba Tarefas', '#6B4E9B', ['27', '>Toca no nome da criança', '27b', '>Modelos', '28', '>Adicionar as marcadas|back', '27b'],
       'Cada criança tem a própria lista e as próprias marcas; “Todos” marca para todas de uma vez. Os modelos são 60 tarefas prontas, das mais simples (3 a 5 anos) às mais difíceis (13 anos ou mais), em três grupos: cuidar de mim, ajudar em casa e escola. Uma tarefa que a família já tem aparece como “já na lista” e não é repetida.'),
  lane('7', 'Brincar, ganhar moedas e vestir o pet', 'Visão das crianças, em qualquer modo', '#2F74C6', ['16', '>Brincar', '29', '>Toca num jogo', '32', '>Fim da partida', '35', '>Loja', '36', '>Toca num item', '37', '>Comprar e vestir', '38'],
-      'Jogos, carinho no pet e a caixa do dia dão <b>moedas</b>; estrelas, só das tarefas. Os jogos dão até 60 moedas por dia. Estoura bolhas, memória, vôlei e damas também terminam na tela 35. O jogo da velha (31) tem rodadas na própria tela, com o botão “Nova rodada”.'),
+      'Jogos, carinho no pet e a caixa do dia dão <b>moedas</b>; estrelas, só das tarefas. Os jogos dão até 60 moedas por dia. Os outros jogos também terminam na tela 35, menos o jogo da velha (31), que tem rodadas na própria tela, com o botão “Nova rodada”.'),
  lane('8', 'Criança que já joga entra na família', 'Aparelho da criança, com o código dos pais', '#B8632B', ['43', '>Entrar em uma família', '17', '>PIN deste aparelho', '24', '>Entrar', '44', '>Entrar na família', '26'],
       'Estrelas, moedas, pets, itens, sequência e tarefas vão junto. Se os pais já tinham cadastrado a criança na família, a tela 44 pergunta se é a mesma, e os dois progressos se juntam.'),
  lane('9', 'Jogos: o que os pais decidem', 'Aba Ajustes', '#3A8F46', ['42', '>Jogos', '34', '>Depois das tarefas', '30', '>A criança marca as tarefas', '29'],
       'Com “Desligados”, o botão Brincar some do menu das crianças. A escolha vale também nos aparelhos das crianças da família online.'),
- lane('+', 'Mais telas', 'Sem seta: variações das telas acima', '#6E6259', ['16b', '20', '31', '31b', '33']),
+ lane('10', 'A casa e o parque do pet', 'Visão das crianças, em qualquer modo', '#1F6F8E', ['16', '>Decorar', '45', '>Pronto|back', '16', '>Brincar', '29', '>Parque', '46', '>3 toques num brinquedo', '51'],
+      'Cada pet mora no lugar onde o bicho vive e tem os próprios enfeites. Jogos, brinquedos e tarefas aprovadas dão <b>XP</b> ao companheiro; cada nível dá 15 moedas, e os níveis 2, 3 e 5 abrem brinquedos do parque. A página do pet também abre a tela 45.'),
+ lane('+', 'Mais telas', 'Sem seta: variações das telas acima', '#6E6259', ['16b', '20', '31', '31b', '33', '47', '48', '49', '50']),
 ]
 overview = '''<svg class="ov" viewBox="0 0 1180 300" role="img" aria-label="Visão geral: boas-vindas, pais ou criança e os três modos do aparelho">
 <defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2B2420"/></marker></defs>
@@ -132,7 +141,7 @@ h1{font-size:28px;margin:0 0 6px}.lead{color:var(--muted);max-width:820px;margin
 .legend i{display:inline-block;width:28px;height:0;border-top:2.5px solid #2B2420;vertical-align:middle;margin-right:6px}.legend i.d{border-top-style:dashed}
 </style></head><body><main>
 <h1>Task Day Hero · fluxo das telas</h1>
-<p class="lead">Versão 1.8.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
+<p class="lead">Versão 1.9.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
 ''' + overview + '''<div class="legend"><span><i></i>próxima tela</span><span><i class="d"></i>volta para uma tela anterior</span></div>
 ''' + ''.join(lanes) + '''</main></body></html>'''
 open(root + '/docs/design/fluxo.html', 'w').write(page)

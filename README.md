@@ -16,20 +16,26 @@ a tarefa marcada pula e solta confete, o pet pula com um coração (também quan
 e a aprovação dos pais solta confete. Os pets são animados: respiram, piscam, comem, dançam e pulam de
 alegria. Na Casa, o companheiro anda de dia e dorme à noite, e o cenário acompanha a hora do dia.
 
-**Para brincar:** a área Brincar tem 6 jogos simples em que o pet da criança joga junto: estoura bolhas,
-memória, jogo da velha, bloquinhos, vôlei dos bichos e damas (regras brasileiras). Tem nível fácil e
-difícil e recorde por jogo. Os pais escolhem em Área dos pais → Ajustes → Jogos se eles ficam sempre liberados,
-só depois das tarefas do dia ou desligados.
+**Para brincar:** o **parque** tem 8 brinquedos para usar com o pet (balanço, escorregador, bola, caixa de areia,
+gangorra, pula-pula, chafariz e carrossel), e os irmãos do aparelho passeiam por lá. E são 10 jogos simples em que o pet
+joga junto. Para pensar: empurra-caixa (39 fases), cobrinha, pescaria, memória, jogo da velha e damas (regras
+brasileiras). Para mexer: corrida de pets, estoura bolhas, vôlei dos bichos e bloquinhos. Quase todos têm nível fácil e
+difícil, e cada um guarda o recorde. Os pais escolhem em Área dos pais → Ajustes → Jogos se eles ficam sempre
+liberados, só depois das tarefas do dia ou desligados.
+
+**A casa e o nível de cada pet:** cada pet mora no lugar onde o bicho vive (lagoa, Caatinga, Cerrado, Pantanal…), e a
+criança decora essa casa arrastando os enfeites. Jogos, brinquedos e tarefas aprovadas dão XP ao companheiro; cada nível
+dá moedas, e alguns abrem brinquedos novos no parque.
 
 **Duas recompensas:** as **estrelas** só vêm das tarefas e desbloqueiam pets. As **moedas** vêm de brincar (jogos,
-carinho no pet, caixa do dia) e compram na **Loja** comidas, roupas e acessórios para os pets, que usam até 3 ao mesmo
-tempo. São moedas do jogo: nada custa dinheiro. Os jogos dão até 60 moedas por dia, para ninguém precisar jogar demais.
+carinho no pet, caixa do dia) e compram na **Loja** comidas, enfeites para as casas, roupas e acessórios para os pets, que
+usam até 3 ao mesmo tempo. São moedas do jogo: nada custa dinheiro. Os jogos dão até 60 moedas por dia, para ninguém precisar jogar demais.
 
-![Brincar: a lista de jogos, a memória e o vôlei dos bichos](docs/itch/img/04-play.png)
+![Brincar: a lista de jogos, o parque e a pescaria](docs/itch/img/04-play.png)
 
-**Para colecionar:** 10 pets brasileiros, roupas e acessórios, fundos e troféus.
+**Para colecionar:** 10 pets brasileiros, roupas e acessórios, enfeites, cenários e troféus.
 
-![Loja, pets e mochila](docs/itch/img/02-collect.png)
+![Loja, a casa do pet e o álbum](docs/itch/img/02-collect.png)
 
 **Para os pais:** uma aba para cada assunto. **Início** mostra o que pede aprovação e o dia de cada criança;
 **Tarefas**, a lista de cada criança, os modelos e as regras do dia; **Prêmios**, o Pote da Família e os vales; **Família**, o nome,
@@ -203,8 +209,9 @@ A arte tem **densidade 2**: 1 pixel do desenho vira 2 px na tela, e tudo o que a
 pixel. As pastas, os pontos de encaixe dos acessórios e as cores da criança estão em [art/README.md](art/README.md).
 
 Quase toda a arte também pode ser refeita por código: `tools/pets.py` (os 10 pets e as animações), `tools/kid.py`
-(a criança) e `tools/art.py` (itens, ícones, caixas e cenário). Rodar um deles sobrescreve os PNGs que ele gera; se
-você mudou uma figura à mão, rode só as outras (`python3 tools/art.py ui/bag boxes/gold`).
+(a criança) e `tools/art.py` (itens, ícones, caixas, cenário e, com os desenhos de `tools/homes.py` e `tools/park.py`, os
+enfeites das casas, o parque e os jogos novos). Rodar um deles sobrescreve os PNGs que ele gera; se você mudou uma figura
+à mão, rode só as outras (`python3 tools/art.py ui/bag boxes/gold`).
 
 As figuras das tarefas são desenhadas em `tools/task_art.py` e ficam numa folha só, `art/tasks.png`. Depois de pôr um
 emoji novo em `TASK_ICONS` ou nos modelos de tarefas (`src/js/content.js`), desenhe a figura dele ali e rode
