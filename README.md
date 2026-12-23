@@ -147,7 +147,7 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 |---|---|
 | `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
 | `npm test` | testes do motor de regras, da família online (vários aparelhos simulados) e do Pixel Studio (`tests/`, node:test) |
-| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 700 KB), PWA em dia |
+| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 800 KB), PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA, sem comentários nem recuo) |
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |

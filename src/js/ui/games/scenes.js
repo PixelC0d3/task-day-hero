@@ -14,6 +14,15 @@ const skyline = (p, y, seed, color, lit, low, high) => {
   }
 };
 const balloon = (p, t, i) => p.s('balloon', chance(11, i) * (p.w - 16) + Math.sin(t / 1300 + i) * 3, p.h - ((t / (70 + i * 16) + chance(12, i) * 300) % (p.h + 60)) + 34);
+/** The far side of a lake, down to the water at y: mountains, hills and pines. */
+const lake = (p, y) => {
+  const { w } = p, peak = (x, high, half, c, snow) => { for (let i = 0; i < high; i++) { const r = half * i / high; p.r(x - r, y - high + i, r * 2, 1, i < high * 0.24 ? '#F4FAFF' : c); p.r(x, y - high + i, r, 1, i < high * 0.24 ? '#D3E4F5' : snow); } };
+  for (let x = -10, i = 0; x < w + 40; x += 58, i++) peak(x, 40 + chance(51, i) * 24, 46, '#8FB2DE', '#7A9ECF');
+  for (let x = 16, i = 0; x < w + 40; x += 66, i++) { const high = 22 + chance(52, i) * 14; for (let k = 0; k < high; k++) { const r = 44 * k / high; p.r(x - r, y - high + k, r * 2, 1, '#6B93C6'); } }
+  for (let x = 0, i = 0; x < w + 30; x += 52, i++) p.o(x, y + 2, 44, 11 + chance(53, i) * 6, i % 2 ? '#74B874' : '#8CCB84');
+  for (let x = 2, i = 0; x < w; x += 19 + chance(54, i) * 26, i++) if (chance(55, i) > 0.3) p.s('pine', x, y + 1 + (i % 3) * 2);
+  p.r(0, y - 2, w, 2, '#5FA06A');
+};
 /** Where the grass of the square starts: behind the pet, that sits over the board or beside it. */
 const lawn = p => Math.round(p.h * (p.w > p.h ? 0.5 : 0.27));
 
@@ -34,6 +43,60 @@ Object.assign(SCENES, {
       for (let i = 0; i < 5; i++) p.s('flower', chance(18, i) * (w - 90), i % 2 ? h - 1 : y + 13);
     },
     live(p, t) { for (let i = 0; i < 3; i++) balloon(p, t, i); },
+  },
+  /* the garden of the boxes */
+  g_boxes: {
+    sky: p => p.b(0, p.h - 40, SKY.day),
+    air(p, t) { fair(p, t, [p.w * 0.72, 16, 8], [[26, 280, 30], [44, 400, 120]]); },
+    still(p) {
+      const { w, h } = p, y = h - 34;
+      p.o(w * 0.2, y, 60, 20, '#A9DBA2'); p.o(w * 0.8, y, 70, 15, '#93CE93');
+      for (let x = -8, i = 0; x < w; x += 19, i++) p.s(i % 4 === 1 ? 'bx_tree' : 'bx_hedge', x, y + 4);
+      grass(p, y + 3, ['#B4E07C', '#83C95C', '#5FA848']);
+      p.r(0, y + 12, w, h, '#D9B07C'); p.r(0, y + 13, w, h, '#F2D5AC');
+      for (let i = 0; i < w / 7; i++) p.r(chance(24, i) * w, y + 16 + chance(25, i) * 16, 3, 1, i % 2 ? '#DDB688' : '#FBE9CC');
+      p.s('bx_box', 4, y + 26); p.s('bx_box', 20, y + 32); p.s('bx_box', 11, y + 9); p.s('bx_done', w - 26, y + 30);
+    },
+  },
+  /* the lawn of the snake, with its hole and the fruits */
+  g_snake: {
+    sky: p => p.b(0, p.h - 46, SKY.day),
+    air(p, t) { fair(p, t, [p.w * 0.6, 16, 8], [[28, 280, 60]]); },
+    still(p) {
+      const { w, h } = p, y = h - 40;
+      p.o(w * 0.3, y, 66, 18, '#A9DBA2'); p.o(w * 0.86, y, 60, 22, '#93CE93');
+      p.row('fence', y + 3); p.s('tree', w - 44, y + 10);
+      grass(p, y + 3, ['#B4E07C', '#83C95C', '#5FA848']);
+      p.o(20, h - 14, 17, 7, '#7A4A2A'); p.o(20, h - 15, 16, 6, '#C48A57'); p.o(20, h - 14, 12, 4, '#3A2218');
+      p.s('sn_red', w - 34, h - 6); p.s('sn_gold', w - 18, h - 12); p.s('sn_red', 36, h - 22); p.s('flower', 2, h - 24);
+    },
+  },
+  /* the lake, seen from the pier */
+  g_fishing: {
+    sky: p => p.b(0, p.h - 40, SKY.day),
+    air(p, t) { fair(p, t, [p.w * 0.6, 14, 7], [[24, 280, 30], [40, 400, 140]]); },
+    still(p) {
+      const { w, h } = p, y = h - 38;
+      lake(p, y); p.s('fs_cabin', w - 68, y + 3);
+      p.r(0, y, w, h, '#4CC0B0'); p.r(0, y + 12, w, h, '#37A79F');
+      p.r(0, h - 15, w, 15, '#5E3A2C'); p.r(0, h - 14, w, 9, '#C48A57'); p.r(0, h - 14, w, 1, '#E3B27E');
+      for (let x = 4; x < w; x += 17) { p.r(x, h - 13, 1, 8, '#8A5630'); p.r(x + 6, h - 5, 4, 5, '#8A5630'); }
+    },
+    live(p, t) { for (let x = -14 + t / 110 % 15; x < p.w; x += 15) { p.r(x, p.h - 36, 9, 1, '#D5FBF0'); p.r(x + 5, p.h - 28, 7, 1, '#8FE0D2'); } },
+  },
+  /* the last steps of the race */
+  g_race: {
+    sky: p => p.b(0, p.h - 44, SKY.day),
+    air(p, t) { fair(p, t, [p.w * 0.6, 14, 7], [[24, 280, 30], [40, 400, 140]]); },
+    still(p) {
+      const { w, h } = p, y = h - 30;
+      p.o(w * 0.2, y - 6, 66, 24, '#A9DBA2'); p.o(w * 0.84, y - 6, 70, 18, '#93CE93'); p.s('tree', w - 48, y - 4); p.s('tree', -14, y - 2);
+      grass(p, y - 6, ['#B4E07C', '#83C95C', '#5FA848']); p.r(0, y, w, h, '#FFF6E4');
+      for (let i = 0; i < 2; i++) p.r(0, y + 2 + i * 14, w, 13, i ? '#F2B27E' : '#DE9365');
+      for (let k = 0; k < 8; k++) for (let i = 0; i < 3; i++) p.r(w * 0.66 + i * 4, y + 2 + k * 4, 4, 4, (i + k) % 2 ? '#2E1D29' : '#FFFFFF');
+      p.s('rc_fence0', 12, y + 12); p.s('rc_fence1', 28, h - 3); p.s('flags', w / 2 - 32, y - 30);
+    },
+    live(p, t) { for (let i = 0; i < 2; i++) balloon(p, t, i); },
   },
   /* the gate of the park, for its card */
   g_park: {

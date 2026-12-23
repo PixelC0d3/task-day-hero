@@ -327,7 +327,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
 | RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |
 | RNF-06 | Toque | Alvos de toque com no mínimo 48 px. Botões principais com no mínimo 56 px de altura. |
-| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 700 KB sem música (600 KB antes da v1.7, que trouxe a Loja) e até 1 MB com música: vale para o arquivo único do `npm run build`, e o `npm run check` mede. |
+| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 800 KB sem música (600 KB até a v1.6; 700 KB na v1.7, que trouxe a Loja; 800 KB desde a v1.9, que trouxe o parque, as casas e quatro jogos) e até 1 MB com música: vale para o arquivo único do `npm run build`, e o `npm run check` mede. |
 | RNF-08 | Acessibilidade | Contraste AA nos textos. Fonte pixel só em maiúsculas, em títulos e botões; textos corridos em fonte legível. Respeita `prefers-reduced-motion`. Raridade identificada por nome além da cor. |
 | RNF-09 | Público infantil | Ícone + texto curto em toda ação da criança. Nenhuma ação destrutiva ao alcance da criança. Nenhuma mensagem negativa ou punitiva. |
 | RNF-10 | Confiabilidade | Estado salvo por inteiro após cada ação. Erro de espaço no armazenamento mostra aviso aos pais e sugere backup. |

@@ -62,8 +62,8 @@ if (external.length) bad('recursos externos: ' + external.join(', ')); else ok('
 try {
   const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
   const loose = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
-  const kb = Math.round(Buffer.byteLength(bundle().html) / 1024), text = `tamanho do arquivo único: ${kb} KB (limite 700 KB, RNF-07); arquivos soltos, com comentários: ${loose} KB`;
-  if (kb > 700) bad(text); else ok(text);
+  const kb = Math.round(Buffer.byteLength(bundle().html) / 1024), text = `tamanho do arquivo único: ${kb} KB (limite 800 KB, RNF-07); arquivos soltos, com comentários: ${loose} KB`;
+  if (kb > 800) bad(text); else ok(text);
 } catch (e) { bad('não deu para montar o arquivo único: ' + e.message); }
 // PWA: manifest icons exist, the service worker caches every file and is up to date
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));

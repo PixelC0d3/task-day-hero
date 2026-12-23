@@ -73,6 +73,15 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
 .gpad{position:relative;touch-action:none;display:flex;gap:4px;width:100%;max-width:520px;margin-top:auto}
 .padbtn{flex:1;width:auto;min-height:64px;margin:4px!important;padding:0 0 6px;touch-action:none;-webkit-touch-callout:none}
 .padbtn .ic{--s:var(--ps)}
+.arrows{align-items:flex-end;justify-content:center;gap:10px;margin-top:4px}
+.cross{display:grid;grid-template-columns:repeat(3,68px)}
+.cross .padbtn{width:calc(100% - 8px);min-height:52px}
+.cross .padbtn:first-child{grid-column:2}
+.cross .padbtn:nth-child(2){grid-column:1}
+.arrows .ibtn.tx{width:88px;min-height:52px;margin:4px}
+.arrows .col{gap:0}
+.glow{flex:1;pointer-events:none}
+.padbtn[data-k=up] .ic{transform:rotate(-90deg)}
 .padbtn[data-k=left] .ic{transform:scaleX(-1)}.padbtn[data-k=down] .ic{transform:rotate(90deg)}.g-volley [data-k=jump] .ic{transform:rotate(-90deg)}
 .padbtn.dn{--lip:0px;transform:translateY(4px)}
 /* the end */
@@ -141,6 +150,50 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
 .g-volley .padbtn{flex:0 0 84px;min-height:84px}
 .g-volley .padbtn:last-child{flex-basis:124px;margin-left:auto!important}
 
+/* the snake: the pet and the arrows side by side */
+.snlow{display:flex;align-items:flex-end;justify-content:space-between;width:100%;max-width:560px}
+.snlow .gpad{width:auto;margin:0}
+.snlow .gp{flex-direction:column;align-items:flex-start;gap:4px}
+#sn-h{flex-direction:row;gap:3px}
+.g-snake .cnts,.g-fishing .cnts,.g-race .cnts{position:relative;pointer-events:none}
+.g-race .cnts{align-self:stretch;justify-content:center}
+.g-fishing .cnt.time{flex:none;width:150px}
+/* fishing: the order in the bubble of the pet */
+.fssay{position:absolute;display:flex;align-items:center;gap:6px 14px;max-width:calc(100% - 20px);min-height:40px;padding:4px 12px;font-size:16px;pointer-events:none}
+.fssay::after{left:var(--tail)}
+.fssay.side{flex-direction:column;max-width:200px;text-align:center}
+.fssay.side::after{left:auto;right:-12px;bottom:auto;top:28px;box-shadow:0 -2px 0 var(--ink),0 2px 0 var(--ink),4px 0 0 -2px #fff,6px 0 0 -2px var(--ink),2px 0 0 var(--ink)}
+.fswant{display:flex;align-items:center;gap:6px}
+.fswant b.pf{min-width:18px;font-size:27px;line-height:32px;text-align:center}
+.fswant.ok .sp:last-child{opacity:.4}
+.fssum{font-size:20px;white-space:nowrap}
+.fssum i{display:inline-block;min-width:24px;font-style:normal;text-align:center;color:#A8480C;box-shadow:inset 0 -3px #A8480C}
+.fstip{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;pointer-events:none}
+.fstip::after{content:none}
+/* the race: one big button */
+.rcsay{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:170px;text-align:center;pointer-events:none}
+.g-race .cnt b.t-m{padding:0 6px;white-space:nowrap}
+.g-race .gpad{max-width:360px;margin:0}
+.rcsay.side{transform:none}
+.rcsay.side::after{left:-12px;bottom:auto;top:12px;box-shadow:0 -2px 0 var(--ink),0 2px 0 var(--ink),-4px 0 0 -2px #fff,-6px 0 0 -2px var(--ink),-2px 0 0 var(--ink)}
+.rcmap{position:relative;flex:1;max-width:260px;margin-left:10px;padding:0}
+.rcmap::before{content:"";position:absolute;left:14px;right:14px;top:18px;height:4px;background:var(--rim);box-shadow:4px 0 0 var(--ink)}
+.rcmap::after{content:"";position:absolute;right:4px;top:8px;width:8px;height:24px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/8px 8px}
+.rcmap u{position:absolute;top:17px;height:6px;background:#4FB0E4}
+.rcmap i{position:absolute;top:14px;width:8px;height:12px;margin-left:-4px;background:#E5484D;box-shadow:0 0 0 2px var(--ink)}
+.rcmap i:nth-of-type(3){background:#3F86DC}.rcmap i:nth-of-type(4){background:#9A5BD0}
+.rcmap i:first-of-type{z-index:1;top:10px;width:12px;height:20px;margin-left:-6px;background:#FFD84F}
+.rcgo{display:flex;align-items:center;justify-content:center;gap:12px;min-height:84px;font-size:27px}
+.rcgo .ic{transform:rotate(-90deg)}
+.rcgo.sky .ic{transform:none}
+/* the boxes and the snake: the pet beside the buttons */
+.g-boxes .gp,.g-snake .gp{align-self:flex-start;pointer-events:none}
+.g-boxes .gp .bubble{order:1;margin-bottom:26px;max-width:220px}
+.g-snake .gp .bubble{margin:0 0 calc(var(--ps)*3px) 6px;max-width:168px}
+.g-boxes .gp .bubble::after,.g-snake .gp .bubble::after{content:none}
+.gbar .cnt b.t-m{padding:0 6px;font-size:18px;white-space:nowrap}
+.gbar .ibtn:disabled{opacity:.4}
+
 /* checkers */
 .ckboard{display:grid;grid-template-columns:repeat(8,var(--sq));margin:12px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 7px var(--wood-hi),0 0 0 9px var(--ink),0 8px 0 9px rgba(46,29,41,.25)}
 .sq{position:relative;width:var(--sq);height:var(--sq);display:grid;place-items:center;line-height:0;background:#FBE9C6}
@@ -179,6 +232,16 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
   .g-blocks .padbtn{grid-column:span 2;min-height:72px}
   .g-blocks .padbtn:nth-child(n+4){grid-column:span 3}
   .g-volley .gpad{padding:0 12px 6px}
+  .g-boxes .gp,.g-snake .gp{position:absolute;left:10px;bottom:8px;flex-direction:column;align-items:flex-start}
+  .g-boxes .gp .bubble,.g-snake .gp .bubble{order:0;margin-bottom:8px;max-width:calc(var(--ps)*32px)}
+  .g-boxes .arrows,.g-snake .arrows{position:absolute;right:8px;bottom:8px;width:auto;flex-direction:column-reverse;align-items:center;gap:4px}
+  .g-boxes .arrows .col{flex-direction:row}
+  .g-snake .snlow{position:static}
+  .g-snake .cnts,.g-fishing .cnts,.g-race .cnts{position:absolute;left:8px;top:62px;align-items:flex-start;margin:0}
+  .g-race .gpad{position:absolute;right:8px;bottom:8px;width:190px}
+  .rcmap{flex:none;width:160px;margin-left:4px}
+  .g-fishing .cnts{left:auto;right:8px;align-items:flex-end}
+  .g-fishing .cnt.time{flex:none;width:120px}
 }
 /* a lying phone: the words beside the blackboard, and buttons that leave room for the court */
 @media (orientation:landscape) and (max-height:500px){

@@ -182,7 +182,7 @@ function repaint(root, html) {
 }
 /** Hold-to-repeat buttons ([data-k] in .gpad) and the keyboard, for the action games. */
 function gameKeys(root, token, onKey, repeat) {
-  const timers = {}, at = {}, pad = $('.gpad', root); // at: the button under each finger
+  const timers = {}, at = {}, pad = $('.gpad', root) || root; // at: the button under each finger
   const lift = b => { b.classList.remove('dn'); clearTimeout(timers[b.dataset.k]); onKey(b.dataset.k, false); };
   const press = (id, b) => {
     const k = b.dataset.k, again = ms => { timers[k] = setTimeout(() => { if (!Play.alive(token)) return lift(b); onKey(k, true, true); again(repeat[k]); }, ms); };
@@ -222,7 +222,30 @@ function gameKeys(root, token, onKey, repeat) {
   document.addEventListener('keydown', down);
   document.addEventListener('keyup', up);
 }
+/** The four arrows, as on a keyboard. */
+const arrowPad = () => '<div class="cross">' + padBtn('up', 'go', 'game.key.up', 'sky') + padBtn('left', 'go', 'game.key.left', 'sky') + padBtn('down', 'go', 'game.key.south', 'sky') + padBtn('right', 'go', 'game.key.right', 'sky') + '</div>';
+/** Sliding the finger over a canvas: onWay(side) every `step` pixels of the screen; a touch that does not slide is onTap(x, y). */
+function gameSwipe(cv, token, step, onWay, onTap) {
+  let from = null, slid = false;
+  cv.addEventListener('pointerdown', e => { if (Play.alive(token)) { from = [e.clientX, e.clientY]; slid = false; if (e.isTrusted) cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', e => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < step) return;
+    slid = true;
+    from = [e.clientX, e.clientY];
+    onWay(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down');
+  });
+  cv.addEventListener('pointerup', e => { const r = cv.getBoundingClientRect(); if (from && !slid && onTap && Play.alive(token)) onTap(e.clientX - r.left, e.clientY - r.top); from = null; });
+  cv.addEventListener('pointercancel', () => { from = null; });
+}
 const padBtn = (k, pic, label, cls) => '<button class="btn padbtn ' + (cls || '') + '" data-k="' + k + '" aria-label="' + t(label) + '">' + icon(pic) + '</button>';
+/** A small number in a canvas, white with a dark line around it; (x, y) = its middle and its base. */
+function pixelText(g, text, x, y) {
+  g.font = '9px NA';
+  g.textAlign = 'center';
+  for (const [dx, dy, c] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 0, '#FFFFFF']]) { g.fillStyle = c || '#3B1626'; g.fillText(text, x + dx, y + dy); }
+}
 /** Little squares that fly and fall, in pixels of the art. */
 const Sparks = {
   add(list, x, y, n, colors, force) {
