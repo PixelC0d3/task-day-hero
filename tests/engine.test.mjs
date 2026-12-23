@@ -1008,12 +1008,16 @@ test('RF-CAS-01 / RF-DAD-06: data from 1.8.0 keeps the house of the companion; w
   // this kid played for a while on a device with 1.8.0: it drops the items it does not know, and changes the background its way
   B.coins = 500;
   T.Engine.buy(B, 'kite');
+  T.Engine.buy(B, 'bg_lagoon');
   T.Engine.placeItem(B, 'bicudo', 'kite');
+  T.Engine.setHome(B, 'capi', 'bg_lagoon');
   const back = plain(B);
   delete back.inventory.kite;
+  delete back.inventory.bg_lagoon;
   back.equipped.background = null;
   const C = T.normalizeProfile(back);
-  assert.equal(C.inventory.kite, 1);
+  assert.deepEqual([C.inventory.kite, C.inventory.bg_lagoon, C.coins], [1, 1, B.coins]);
+  assert.equal(C.pets.capi.home.bg, 'bg_lagoon');
   assert.equal(C.pets.bicudo.home.items.length, 1);
   assert.equal(C.pets.bicudo.home.bg, 'house');
 });

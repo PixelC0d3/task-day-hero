@@ -53,8 +53,8 @@ function normalizeProfile(p) {
   o.inventory = inv;
   o.collected = Object.assign({}, o.collected && typeof o.collected === 'object' ? o.collected : {});
   for (const k of Object.keys(inv)) o.collected[k] = true; // "X of 24" counts what was ever found
-  // a version from before the homes drops their things from the backpack, but not from here: they come back
-  for (const k of Object.keys(o.collected)) if (ITEM[k] && ITEM[k].type === 'decor') inv[k] = inv[k] || 1;
+  // a version from before the homes drops their things from the backpack, but not from here: they come back (they are never spent)
+  for (const k of Object.keys(o.collected)) if (ITEM[k] && ['decor', 'background'].includes(ITEM[k].type)) inv[k] = inv[k] || 1;
   for (const slot of EQUIP_SLOTS) if (!inv[o.equipped[slot]]) o.equipped[slot] = null;
   // RF-CAS-01: until 1.8.0 there was one house for all the pets. The companion keeps it, and the others go to the place where they
   // live. The two only differ when a version from before the homes changed the background of this kid: what was chosen there stays
