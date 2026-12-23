@@ -53,7 +53,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 
 ## 3. Atualização tocada logo depois de publicar
 
-- **O que acontece:** na publicação da 1.6.0, um app que tocou em OK 4 segundos depois de o site trocar continuou na 1.5.0. Pouco mais de um minuto depois, outro app se atualizou com um toque. O app descobre a versão nova pelo `version.json`, mas a rede do GitHub ainda entregava o `sw.js` antigo. Quem abre o app bem nessa hora acha que a atualização não funciona.
+- **O que acontece:** na publicação da 1.6.0, um app que tocou em OK 4 segundos depois de o site trocar continuou na 1.5.0. Pouco mais de um minuto depois, outro app se atualizou com um toque. Causa provável, ainda não provada: o app descobre a versão nova pelo `version.json`, mas a rede do GitHub ainda entregava o `sw.js` antigo. Quem abre o app bem nessa hora acha que a atualização não funciona. Pelo código, a janela volta a aparecer quando o app é fechado e aberto de novo.
 - **Onde:** `applyUpdate` em `src/js/ui/update.js`; o evento `install` escrito por `swSource` em `tools/sw.mjs`.
 - **Sugestão:** se o `sw.js` novo ainda não chegou, esperar e tentar de novo por até 1 minuto, com a tela de carregando, em vez de recarregar na hora. No `install`, baixar cada arquivo com a versão no endereço (`?v=`) e guardar no endereço limpo, para nunca misturar arquivo velho com novo.
 - **Pronto quando:** num servidor de teste que ainda entrega o `sw.js` antigo por 40 segundos depois de trocar o `version.json`, um toque no OK termina na versão nova, com os mesmos dados.
