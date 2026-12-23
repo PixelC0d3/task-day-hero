@@ -1,13 +1,14 @@
 'use strict';
 /* Data: export backup as a file or a code, import (validated, PIN + confirmation), erase everything (PIN + typing the word). RF-DAD-02/03/05 */
 
-PANEL_ROWS.push({ order: 60, icon: 'save', label: () => t('data.title'), value: () => (S.lastBackupAt ? formatDate(S.lastBackupAt.slice(0, 10)) : t('data.never')), act: 'go-data' });
+PANEL_ROWS.push({ group: 'safety', order: 20, icon: 'save', label: () => t('data.title'), value: () => (S.lastBackupAt ? formatDate(S.lastBackupAt.slice(0, 10)) : t('data.never')), act: 'go-data' });
 ACTIONS['go-data'] = () => go('data');
 SCREENS.data = {
   parent: true,
+  tab: 'settings',
   render() {
     if (!parentsUnlocked()) return '';
-    return '<div class="page">' + parentHeader(t('data.title'), 'panel-back') +
+    return '<div class="page">' + parentHeader(t('data.title'), 'tab-back') +
       panelCard('save', t('data.export'), '<p class="sub">' + t('data.export.text') + '</p><p class="b">' + t('data.last', { day: S.lastBackupAt ? formatDate(S.lastBackupAt.slice(0, 10)) : t('data.never') }) + '</p>' +
       '<div class="row gap mt"><button class="btn navy" data-act="data-file">' + t('data.file') + '</button><button class="btn" data-act="data-code">' + t('data.code') + '</button></div>') +
       panelCard('folder', t('data.import'), '<p class="sub">' + t('data.import.text') + '</p>' +

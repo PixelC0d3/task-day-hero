@@ -1,8 +1,12 @@
 'use strict';
 /* Boxes and items: opening (RF-CX-03..06, RN-10..RN-13, RN-18), vouchers (RF-CX-07, RN-14) and equipping (RF-ITM-03, RF-ITM-04). */
 
-const EQUIP_SLOT = { avatar: 'head', pet: 'pet', background: 'background' };
+/* What the kid wears, the scenery of the house, and the companion's three places (in drawing order). */
+const PET_SLOTS = { back: 'petBack', neck: 'petNeck', head: 'petHead' };
+const EQUIP_SLOTS = ['head', 'background', ...Object.values(PET_SLOTS)];
 Engine.owns = (P, id) => (P.inventory[id] || 0) > 0;
+/** Puts one in the backpack; `collected` remembers what was ever had. */
+Engine.give = (P, id) => { P.inventory[id] = (P.inventory[id] || 0) + 1; P.collected[id] = true; };
 /** RN-12: within the rarity drawn, the unique items not owned yet plus the treats (consumables). */
 Engine.boxPool = (P, rarity) => CATALOG.filter(it => it.rarity === rarity && (it.type === 'treat' || !Engine.owns(P, it.id)));
 Engine.tier = id => TIERS.find(x => x.id === id) || TIERS[0];
@@ -16,7 +20,7 @@ Engine.season = (ymd = Dates.today()) => {
 /** The season of a saved box: the one on the day it was earned (it keeps its theme when opened later). */
 Engine.boxSeason = box => (box ? Engine.season(box.earnedOn) : null);
 
-/** Opens the oldest saved box: stars in the tier range + 1 item by the tier odds; a repeated item becomes stars. */
+/** Opens the oldest saved box: coins in the tier range + 1 item by the tier odds; a repeated item becomes coins. */
 Engine.openBox = (S, P) => {
   if (!P.pendingBoxes.length) return null;
   P.pendingBoxes.sort((a, b) => (a.earnedOn < b.earnedOn ? -1 : a.earnedOn > b.earnedOn ? 1 : 0)); // RN-18
@@ -28,19 +32,17 @@ Engine.openBox = (S, P) => {
   // RF-V1-07: a themed box may bring the season item, once per kid
   const season = Engine.boxSeason(box);
   const seasonal = season && !Engine.owns(P, season.item) && (forced === 'seasonal' || (!forced && RNG.random() < RULES.seasonChance)) ? season.item : null;
-  const rarity = seasonal ? 'seasonal' : forced && DUPLICATE_STARS[forced] ? forced : weightedPick(tier.odds);
-  const res = { box, tier: tier.id, season: season ? season.id : null, stars: 0, item: null, rarity, duplicate: false, dupStars: 0, voucher: null };
-  // RN-03: the multiplier does not change boxes nor duplicates
-  res.stars = Engine.credit(S, P, randInt(tier.stars[0], tier.stars[1]), 'box', box.id);
+  const rarity = seasonal ? 'seasonal' : forced && DUPLICATE_COINS[forced] ? forced : weightedPick(tier.odds);
+  const res = { box, tier: tier.id, season: season ? season.id : null, coins: 0, item: null, rarity, duplicate: false, dupCoins: 0, voucher: null };
+  res.coins = Engine.earnCoins(P, randInt(tier.coins[0], tier.coins[1])); // RF-MOE-01: stars come only from tasks
   const pool = seasonal ? [ITEM[seasonal]] : Engine.boxPool(P, res.rarity);
   if (pool.length) {
     res.item = pick(pool).id;
-    P.inventory[res.item] = (P.inventory[res.item] || 0) + 1;
-    P.collected[res.item] = true;
+    Engine.give(P, res.item);
   } else {
     res.duplicate = true;
     res.item = pick(CATALOG.filter(it => it.rarity === res.rarity)).id;
-    res.dupStars = Engine.credit(S, P, DUPLICATE_STARS[res.rarity], 'duplicate', res.item);
+    res.dupCoins = Engine.earnCoins(P, DUPLICATE_COINS[res.rarity]);
   }
   if (box.voucher) res.voucher = Engine.grantVoucher(S, P, box);
   P.stats.boxesOpened++;
@@ -60,8 +62,11 @@ Engine.grantVoucher = (S, P, box) => {
 };
 
 /* ---------- equipping (RF-ITM-03, RF-ITM-04) ---------- */
-Engine.slotOf = id => (ITEM[id] ? EQUIP_SLOT[ITEM[id].type] || null : null);
-/** 1 accessory on the character, 1 on the companion and 1 background. Replaces what was in the slot. */
+Engine.slotOf = id => {
+  const it = ITEM[id];
+  return (it && { avatar: 'head', background: 'background', pet: PET_SLOTS[it.slot] }[it.type]) || null;
+};
+/** 1 accessory on the character, 1 background and, on the companion, 1 in each place: back, neck and head. Replaces what was there. */
 Engine.equip = (P, id) => {
   const slot = Engine.slotOf(id);
   if (!slot || !Engine.owns(P, id)) return false;
@@ -70,6 +75,8 @@ Engine.equip = (P, id) => {
 };
 Engine.unequip = (P, slot) => { if (slot in P.equipped) P.equipped[slot] = null; };
 Engine.isEquipped = (P, id) => Object.values(P.equipped).includes(id);
+/** What the companion wears now, in drawing order, without what belongs to another pet. */
+Engine.petWear = P => Object.values(PET_SLOTS).map(slot => (P.equipped || {})[slot]).filter(id => ITEM[id] && (!ITEM[id].pet || ITEM[id].pet === P.activePet));
 
 /* ---------- rewards list, vouchers and multiplier (RF-PAI-03, RF-ITM-06) ---------- */
 Engine.addReward = (S, text) => {
@@ -91,7 +98,7 @@ Engine.useVoucher = (S, profileId, voucherId) => {
   v.usedAt = Dates.stamp();
   return true;
 };
-/** The multiplier changes only future credits (tasks and day bonus; never boxes nor duplicates, RN-03). */
+/** The multiplier changes only future stars (tasks and day bonus); coins do not change (RN-03). */
 Engine.setMultiplier = (S, m) => {
   if (!RULES.multipliers.includes(Number(m))) return false;
   S.settings.starMultiplier = Number(m);

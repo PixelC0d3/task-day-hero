@@ -53,13 +53,14 @@ test('joining: the other device gets the plan and the kids; taking a kid moves t
 
 test('the server only sees encrypted text', async () => {
   const { store, SP } = await family();
-  let dump = null;
-  const copy = memoryStore(null);
   // read everything that is stored
   const docs = await store.getDocs(SP.cloud.family, (await store.docs(SP.cloud.family)).map(d => d.name));
-  dump = JSON.stringify(docs) + JSON.stringify(await store.family(SP.cloud.family));
-  for (const word of ['Ana', 'Leo', 'Tarefa', SP.cloud.secret, SP.pinHash]) assert.ok(!dump.includes(word), word + ' is not on the server');
-  assert.ok(copy, 'store helper');
+  const dump = JSON.stringify(docs) + JSON.stringify(await store.family(SP.cloud.family));
+  // the names are looked for between quotes, as they would be in open data: encrypted text has no quotes, but 3 letters in a row come up in it by chance
+  const names = /"(Ana|Leo)\\*"/;
+  assert.match(JSON.stringify({ data: JSON.stringify({ name: 'Ana' }) }), names, 'open data would be caught');
+  assert.doesNotMatch(dump, names, 'no names on the server');
+  for (const word of ['Tarefa', SP.cloud.secret, SP.pinHash]) assert.ok(!dump.includes(word), word + ' is not on the server');
 });
 
 test('kid marks done on the tablet → parents approve on the phone → stars arrive on the tablet', async () => {
@@ -184,4 +185,177 @@ test('leaving and erasing; wrong codes; backups do not carry the code', async ()
   assert.equal(SP.cloud, null);
   assert.equal(await store.family(SP.cloud ? 'x' : 'none'), null);
   assert.equal((await store.countCreatedSince(0)), 0, 'nothing left on the server');
+});
+
+/* ---------- a device that already has kids enters the family (core/bring.js) ---------- */
+/** Bia's tablet: her account was created there first, with its own PIN, tasks, stars, coins, pets and items. */
+async function alone(store, name = 'Bia') {
+  const K = device(store);
+  const S = K.newState();
+  const kid = K.Engine.createProfile(S, { name, gender: 'F', avatar: 'girl_2', pet: 'mingau' });
+  await K.Engine.setPin(S, '9999');
+  S.tasks.push(task('own1', [kid.id], { title: 'Regar as plantas', trusted: true }), task('own2', [kid.id], { title: ' tarefa T1 ', order: 1 }));
+  S.rewards.push({ id: 'r9', text: 'Cinema', active: true });
+  S.settings.sound = false;
+  K.Engine.tick(S);
+  K.Engine.markDone(S, kid, 'own1');
+  Object.assign(kid, { coins: 90, streak: 4, bestStreak: 6, base: { date: '2026-12-15', streak: 4, shields: 1 } });
+  kid.inventory = { bowtie: 1, carrot_treat: 2 }; kid.collected = { bowtie: true, carrot_treat: true };
+  kid.pets.capi.friendship = 30;
+  K.Engine.equip(kid, 'bowtie');
+  K.Engine.recompute(kid);
+  return { K, S, kid };
+}
+
+test('RF-PER-09: a kid created first enters the family as a new kid, with everything and with their tasks', async () => {
+  const { store, P, SP, code } = await family();
+  assert.equal(P.Engine.setFamilyName(SP, 'Família Silva'), 'Família Silva');
+  await P.Sync.run(SP);
+  const { K, S, kid } = await alone(store);
+  const before = plain(S);
+  const joined = await K.Sync.join(code, 'kid');
+  assert.equal(joined.S.familyName, 'Família Silva');
+  const as = K.Sync.guess(S, joined.S);
+  assert.deepEqual(plain(as), { [kid.id]: 'new' });
+  const r = await K.Sync.enter(S, code, 'kid', as);
+  assert.equal(r.ok, true);
+  assert.deepEqual(plain(S), before, 'the old state is not touched');
+  const F = r.S, B = K.Engine.profile(F, kid.id);
+  assert.deepEqual([B.name, B.starsTotal, B.coins, B.streak, B.shields, B.pets.capi.friendship, B.equipped.petNeck], ['Bia', kid.starsTotal, 90, 4, 1, 30, 'bowtie']);
+  assert.deepEqual([F.familyName, F.settings.sound, F.pinHash === SP.pinHash, F.cloud.bringing], ['Família Silva', false, true, undefined]);
+  assert.deepEqual(plain(F.profiles.map(p => [p.name, K.Engine.hosts(F, p)]).sort()), [['Ana', false], ['Bia', true], ['Leo', false]]);
+  // the parents see her at once, with her tasks: the one with the same name is shared, the other was added
+  await P.Sync.run(SP);
+  const onPhone = P.Engine.profile(SP, kid.id);
+  assert.deepEqual([onPhone.starsTotal, onPhone.coins, P.Engine.hosts(SP, onPhone)], [kid.starsTotal, 90, false]);
+  assert.deepEqual(plain(SP.tasks.filter(t => t.profiles.includes(kid.id)).map(t => t.title)).sort(), ['Regar as plantas', 'Tarefa t1']);
+  assert.deepEqual(plain(SP.rewards.map(x => x.text)), ['Cinema']);
+  assert.equal(K.Engine.taskState(F, B, F.tasks.find(t => t.id === 'own1'), '2026-12-16').state, 'approved', 'what was done today is still done');
+  // and she keeps playing: marks on the tablet, approved on the phone
+  assert.ok(K.Engine.markDone(F, B, 't1'));
+  await K.Sync.run(F);
+  await P.Sync.run(SP);
+  assert.deepEqual(queueOf(P, SP), ['Bia:t1']);
+});
+
+test('RF-PER-09: a kid the parents had already added becomes one with the kid of the tablet; trying again adds nothing twice', async () => {
+  const { store, P, SP, leo, code } = await family();
+  const old = P.Engine.profile(SP, leo);
+  P.Engine.credit(SP, old, 40, 'task', 'x');
+  Object.assign(old, { coins: 10, bestStreak: 9 });
+  old.inventory.carrot_treat = 1; old.inventory.cap = 1;
+  await P.Sync.run(SP);
+  const { K, S, kid } = await alone(store, 'léo'); // the accent and the capitals are other: they are asked on the screen
+  kid.name = 'leo';
+  const as = K.Sync.guess(S, (await K.Sync.join(code, 'kid')).S);
+  assert.deepEqual(plain(as), { [kid.id]: leo });
+  // the internet falls after the kid was written and before the rest: nothing changes here
+  const real = K.fetch;
+  let puts = 0;
+  K.setGlobal('fetch', (url, opt) => (/push$/.test(url) && ++puts > 1 ? Promise.reject(new Error('down')) : real(url, opt)));
+  const run = K.Sync.run;
+  K.Sync.run = async X => { const out = await run(X); return X.cloud.bringing ? { changed: true, offline: true } : out; };
+  assert.deepEqual(plain(await K.Sync.enter(S, code, 'kid', as)), { error: 'offline' });
+  K.Sync.run = run;
+  K.setGlobal('fetch', real);
+  const r = await K.Sync.enter(S, code, 'kid', as);
+  assert.equal(r.ok, true);
+  const L = K.Engine.profile(r.S, leo);
+  assert.equal(K.Engine.profile(r.S, kid.id), null, 'one kid, with the id of the family');
+  assert.deepEqual([L.starsTotal, L.coins, L.inventory.carrot_treat, L.inventory.cap, L.inventory.bowtie], [40 + kid.starsTotal, 100, 3, 1, 1]);
+  assert.deepEqual([L.name, L.streak, L.bestStreak, L.avatar, L.activePet], ['Leo', 4, 9, 'girl_2', 'mingau']);
+  assert.equal(r.S.credits.filter(c => c.profile === leo).length, 2, 'the history of both, once');
+  await P.Sync.run(SP);
+  assert.deepEqual([P.Engine.profile(SP, leo).starsTotal, P.Engine.hosts(SP, P.Engine.profile(SP, leo)), SP.profiles.length], [40 + kid.starsTotal, false, 2]);
+});
+
+test('RF-PER-09: someone writes the same kid at the same time: it starts again and loses nothing', async () => {
+  const { store, P, SP, leo, code } = await family();
+  const { K, S, kid } = await alone(store);
+  const run = K.Sync.run;
+  let once = true;
+  K.Sync.run = async X => {
+    if (X.cloud.bringing && once) { once = false; P.Engine.credit(SP, P.Engine.profile(SP, leo), 70, 'task', 'late'); await P.Sync.run(SP); }
+    return run(X);
+  };
+  const r = await K.Sync.enter(S, code, 'kid', { [kid.id]: leo });
+  assert.equal(r.ok, true);
+  assert.equal(K.Engine.profile(r.S, leo).starsTotal, 70 + kid.starsTotal);
+  await P.Sync.run(SP);
+  assert.equal(P.Engine.profile(SP, leo).starsTotal, 70 + kid.starsTotal);
+});
+
+test('RF-PER-09: leaving and coming back is the same kid; the limits of the family are respected', async () => {
+  const { store, P, SP, K, SK, ana, code } = await family();
+  K.Sync.leave(SK);
+  const A = K.Engine.profile(SK, ana);
+  K.Engine.credit(SK, A, 30, 'task', 'z');
+  A.coins += 5;
+  const as = K.Sync.guess(SK, (await K.Sync.join(code, 'kid')).S);
+  assert.deepEqual(plain(as), { [ana]: ana });
+  const r = await K.Sync.enter(SK, code, 'kid', as);
+  assert.equal(r.ok, true);
+  assert.deepEqual([K.Engine.profile(r.S, ana).starsTotal, K.Engine.profile(r.S, ana).coins, r.S.profiles.length], [30, 55, 2], 'nothing is added twice');
+  // 6 kids at most, and two kids cannot be the same one
+  for (const name of ['Um', 'Dois', 'Tres', 'Quatro']) P.Engine.createProfile(SP, { name, gender: 'F', avatar: 'girl_1', pet: 'capi' });
+  await P.Sync.run(SP);
+  const other = await alone(store);
+  assert.deepEqual(plain(await other.K.Sync.enter(other.S, code, 'kid', { [other.kid.id]: 'new' })), { error: 'full' });
+  const twin = other.K.Engine.createProfile(other.S, { name: 'Lia', gender: 'F', avatar: 'girl_1', pet: 'capi' });
+  assert.deepEqual(plain(await other.K.Sync.enter(other.S, code, 'kid', { [other.kid.id]: ana, [twin.id]: ana })), { error: 'twice' });
+  assert.equal(other.S.cloud, null);
+});
+
+test('RF-PER-10: the name of the family reaches every device, and a device still on 1.6.0 neither erases it nor starts a loop', async () => {
+  const { P, SP, K, SK } = await family();
+  P.Engine.setFamilyName(SP, 'Família Silva');
+  await P.Sync.run(SP);
+  await K.Sync.run(SK);
+  assert.equal(SK.familyName, 'Família Silva');
+  // the tablet as it was in 1.6.0: its plan has no name
+  const plan = K.Sync.plan, old = S => { const p = plan(S); delete p.familyName; return p; };
+  K.Sync.plan = old;
+  K.Engine.saveTask(SK, { title: 'Nova', stars: 5, days: [1], profiles: SK.profiles.map(p => p.id) });
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  assert.deepEqual([SP.familyName, SP.tasks.length], ['Família Silva', 3], 'the change arrived and the name stayed');
+  const version = SP.cloud.versions.plan;
+  for (let i = 0; i < 3; i++) { await P.Sync.run(SP); await K.Sync.run(SK); }
+  assert.equal(SP.cloud.versions.plan, version, 'nobody keeps writing');
+  // the tablet updates: 1.6.0 kept no name, so it writes '' once; the phone answers with the name and they agree
+  K.Sync.plan = plan;
+  SK.familyName = '';
+  for (let i = 0; i < 2; i++) { await K.Sync.run(SK); await P.Sync.run(SP); }
+  await K.Sync.run(SK);
+  assert.deepEqual([SP.familyName, SK.familyName], ['Família Silva', 'Família Silva']);
+  const settled = SP.cloud.versions.plan;
+  for (let i = 0; i < 3; i++) { await P.Sync.run(SP); await K.Sync.run(SK); }
+  assert.equal(SP.cloud.versions.plan, settled);
+  K.Engine.setFamilyName(SK, 'Os Silva');
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  assert.equal(SP.familyName, 'Os Silva', 'any device can change it');
+});
+
+test('after an update of the app, the kids of other devices are read again: the older version left out the items it did not know', async () => {
+  const { P, SP, K, SK, ana } = await family();
+  const kid = K.Engine.profile(SK, ana);
+  K.Engine.earnCoins(kid, 100);
+  assert.equal(K.Engine.buy(kid, 'cowboy_hat').ok, true);
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  // the phone as 1.6.0 kept it: nothing new to read, and no hat
+  delete P.Engine.profile(SP, ana).inventory.cowboy_hat;
+  delete SP.cloud.build;
+  await P.Sync.run(SP);
+  assert.equal(P.Engine.profile(SP, ana).inventory.cowboy_hat, undefined);
+  // it updates, and Ana comes to play on it before anything else
+  const S = P.normalizeState(P.clone(SP));
+  P.Sync.claim(S, ana);
+  await P.Sync.run(S);
+  assert.deepEqual([P.Engine.profile(S, ana).inventory.cowboy_hat, P.Engine.profile(S, ana).coins], [1, kid.coins]);
+  await K.Sync.run(SK);
+  assert.equal(K.Engine.profile(SK, ana).inventory.cowboy_hat, 1, 'nothing is lost on the way back');
+  const versions = plain(S.cloud.versions);
+  assert.deepEqual(plain(P.normalizeState(S).cloud.versions), versions, 'only once for each version of the app');
 });

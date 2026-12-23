@@ -1,6 +1,7 @@
 'use strict';
 /* UI core: router, rendering, event delegation, modal sheet and toast.
- * Screens register in SCREENS[name] = { render(params) → html, after?(params) }.
+ * Screens register in SCREENS[name] = { render(params) → html, after?(params), parent?, tab? }: parent = only with the PIN,
+ * tab = the button of the parents' menu it belongs to (panel.js).
  * Clickable elements carry data-act="name" and call ACTIONS[name](dataset, element, event). */
 
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -29,7 +30,8 @@ function render() {
   const app = $('#app');
   document.body.classList.toggle('adults', !!(screen && (screen.parent || screen.adults)));
   app.className = 'scr-' + ui.screen + (screen && screen.parent ? ' parent' : '');
-  app.innerHTML = screen ? screen.render(ui.params) : '';
+  const html = screen ? screen.render(ui.params) : '';
+  app.innerHTML = html && screen.tab && parentsUnlocked() ? parentShell(screen.tab, html) : html;
   bringToLife(app);
   if (screen && screen.after) screen.after(ui.params);
   renderLayer();
@@ -58,6 +60,12 @@ function openModal(html, { locked = false, bare = false } = {}) {
 }
 function closeModal() { ui.modal = null; ui.modalLocked = false; renderLayer(); }
 ACTIONS['modal-close'] = () => closeModal();
+/** What just opened ignores taps for a moment: a quick one was meant for what was there before. */
+function holdTaps(ms) {
+  const els = document.querySelectorAll('#layer [data-act]');
+  els.forEach(el => el.setAttribute('aria-disabled', 'true'));
+  setTimeout(() => els.forEach(el => el.removeAttribute('aria-disabled')), ms);
+}
 /** Title, content and two buttons: cancel (or `no`) and one action (cls = its color, data = its data-*). */
 function askModal(title, body, act, label, cls, data, no) {
   const attrs = Object.entries(data || {}).map(([k, v]) => ' data-' + k + '="' + esc(v) + '"').join('');

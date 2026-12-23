@@ -1,10 +1,27 @@
 /* T19–T22 · Parents' area: the same pieces, calmer and denser (its colors are in .adults, base.css) */
+.phead h1{min-width:0;overflow-wrap:anywhere}
+.phead h1.tight{font-size:14px;line-height:1.3}
 .phead{align-self:stretch;--c:var(--navy);--hi:#6E8FC2;--lo:#22375C;--ln:var(--ink);display:flex;align-items:center;gap:10px;color:#fff;min-height:56px;padding:4px 8px 6px;margin-bottom:16px}
 .pgrid,.rgrid{display:grid;gap:8px}
 .pgrid>*,.rgrid>*{min-width:0}
 @media (min-width:900px){.pgrid{grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}.rgrid{grid-template-columns:1fr 1fr;align-items:start}.rgrid .full{grid-column:1/-1}}
 .page>section.card+section.card{margin-top:16px}
 .ct{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:8px}
+/* the menu (RF-PAI-07): the kids' one, in the parents' blue */
+.adults .nav{--wood:#3D5D92;--wood-hi:#7393C6;--wood-lo:#2C4672;color:#fff}
+.nav button{position:relative}
+.nav .badge-n{top:-2px;right:calc(50% - 32px)}
+/* the numbers of a kid: stars, coins and streak */
+.nums,.nums span{display:flex;align-items:center;gap:4px}
+.nums{flex-wrap:wrap;gap:2px 12px;font-weight:900;font-size:15px}
+.kidday .nums{flex-direction:column;align-items:flex-end;gap:0;font-size:14px}
+.kidday em{font-style:normal;color:#8A4B00}
+.famname{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.famname .ct{flex:1 1 140px;margin:0;overflow-wrap:anywhere}
+.bring{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.bring .seg{flex:1 0 100%}
+.bring .seg button{flex:1 0 100%}
+.adults ul.sub:not(.card)>li{margin:6px 0 6px 18px;list-style:disc outside}
 /* a list inside a card */
 .rows>*{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 0;border-top:2px solid var(--line);text-align:left;font-weight:700}
 .rows>:first-child{border-top:0}
@@ -17,6 +34,7 @@
 .kidfam .grow{flex:1 0 160px}
 .kidfam .btn{margin-left:auto}
 .prow .val{color:var(--muted);font-size:14px;text-align:right;max-width:46%}
+.prow>.go,.trow>.go{--s:2;margin:0;opacity:.6}
 .alert{--c:#FFF3D8;--hi:#FFF3D8;--lo:#EBC98C;--ln:#A8792A;display:flex;align-items:center;gap:10px;font-weight:700}
 .alert.danger{--c:#FDE2E0;--hi:#FDE2E0;--lo:#E9A09A;--ln:#B3261E}
 .agroup{margin-bottom:16px}
@@ -27,6 +45,8 @@
 .tag.late{--c:#FFE7CC;color:#8A4B00}
 .tips li{margin:8px 0;font-weight:700}
 /* T21 tasks */
+#tk-title{min-height:64px;resize:none}
+.count{margin:0 6px;text-align:right}
 .trow .nm{min-height:48px;text-align:left;font-weight:700}
 .trow b{display:block}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;font-size:13px;color:var(--muted)}
@@ -83,7 +103,7 @@
 .vc-x span{flex:1;min-width:0;display:flex;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
 .vc-x .now{color:var(--ink);font-weight:900}
 .rlegend .sw{width:12px;height:12px}
-.rtable summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:48px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:48px;display:flex;align-items:center}
 .dcals{display:flex;flex-wrap:wrap;gap:16px 24px}
 .dname{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .dgrid{display:grid;grid-template-columns:repeat(7,28px);gap:3px}
@@ -108,7 +128,7 @@
 @media (max-width:560px){.mrow{grid-template-columns:minmax(0,1fr) 50px;padding:4px 0}.m-b{grid-column:1/-1;grid-row:2}}
 .kidrow,.prof{flex-wrap:wrap}
 .prof .grow{flex:1 1 180px}
-.prof .row{margin-left:auto}
+.prof .row{margin-left:auto;justify-content:flex-end}
 .kidrow b{white-space:nowrap;min-width:max-content}
 /* task templates (RF-TAR-02) */
 .tplages button{display:flex;align-items:center;justify-content:center;gap:4px}

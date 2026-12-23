@@ -9,9 +9,8 @@
 <title>Task Day Hero</title>
 <!-- PWA: install on phone, tablet and PC (manifest + service worker sw.js, see tools/sw.mjs) -->
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/hero-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/hero-touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Day Hero">
@@ -42,8 +41,7 @@
 <script src="src/js/generated/pet-anims.js"></script>
 <script src="src/js/generated/look-parts.js"></script>
 <script src="src/js/i18n/i18n.js"></script>
-<script src="src/js/i18n/pt-BR.js"></script>
-<script src="src/js/i18n/en.js"></script>
+<script src="src/js/i18n/texts.js"></script>
 <script src="src/js/core/util.js"></script>
 <script src="src/js/core/dates.js"></script>
 <script src="src/js/core/crypto.js"></script>
@@ -54,11 +52,13 @@
 <script src="src/js/engine/tasks.js"></script>
 <script src="src/js/engine/progress.js"></script>
 <script src="src/js/engine/items.js"></script>
+<script src="src/js/engine/shop.js"></script>
 <script src="src/js/engine/pot.js"></script>
 <script src="src/js/engine/report.js"></script>
 <script src="src/js/engine/games.js"></script>
 <script src="src/js/core/cloud.js"></script>
 <script src="src/js/core/sync.js"></script>
+<script src="src/js/core/bring.js"></script>
 <script src="src/js/ui/core.js"></script>
 <script src="src/js/ui/sprites.js"></script>
 <script src="src/js/ui/looks.js"></script>
@@ -77,6 +77,7 @@
 <script src="src/js/ui/screens/home.js"></script>
 <script src="src/js/ui/screens/box.js"></script>
 <script src="src/js/ui/screens/bag.js"></script>
+<script src="src/js/ui/screens/shop.js"></script>
 <script src="src/js/ui/screens/pets.js"></script>
 <script src="src/js/ui/screens/streak.js"></script>
 <script src="src/js/ui/screens/trophies.js"></script>

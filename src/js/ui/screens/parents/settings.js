@@ -1,8 +1,8 @@
 'use strict';
-/* T22 settings: day goal (RF-SEQ-01), rest days (RN-05), profiles: rename and remove (RF-PER-06). */
+/* Rules of the day, in the Tasks tab: day goal (RF-SEQ-01) and rest days (RN-05). Kids: edit, change the look and remove (RF-PER-06, RF-PER-07). */
 
 const goalLabel = g => (g === 'all' ? t('goal.all') : t('goal.min', { n: g }));
-PANEL_ROWS.push({ order: 20, icon: 'target', label: () => t('goal.title'), value: () => goalLabel(S.settings.dayGoal), act: 'set-goal' });
+PANEL_ROWS.push({ tab: 'tasks', order: 20, icon: 'target', label: () => t('goal.title'), value: () => goalLabel(S.settings.dayGoal), act: 'set-goal' });
 ACTIONS['set-goal'] = () => {
   const g = S.settings.dayGoal;
   const opts = ['all', 1, 2, 3, 4, 5, 6, 7, 8].map(v => '<button data-act="goal-pick" data-v="' + v + '" aria-pressed="' + (String(g) === String(v)) + '">' + (v === 'all' ? t('goal.all') : v) + '</button>').join('');
@@ -15,7 +15,7 @@ ACTIONS['goal-pick'] = d => {
   if (changed) toast(t('goal.saved', { goal: goalLabel(S.settings.dayGoal) }));
 };
 
-PANEL_ROWS.push({ order: 30, icon: 'zzz', label: () => t('rest.title'), value: () => (S.settings.restDays.map(d => t('weekday.letter.' + d)).join(' ') || '—') + (S.profiles.some(P => P.restDays) ? ' *' : ''), act: 'set-rest' });
+PANEL_ROWS.push({ tab: 'tasks', order: 30, icon: 'zzz', label: () => t('rest.title'), value: () => (S.settings.restDays.map(d => t('weekday.letter.' + d)).join(' ') || '—') + (S.profiles.some(P => P.restDays) ? ' *' : ''), act: 'set-rest' });
 const dayToggles = (days, act, extra) => '<div class="seg days">' + [1, 2, 3, 4, 5, 6, 0].map(n => '<button data-act="' + act + '" data-v="' + n + '"' + (extra || '') +
   ' aria-pressed="' + days.includes(n) + '" aria-label="' + t('weekday.full.' + n) + '">' + t('weekday.letter.' + n) + '</button>').join('') + '</div>';
 ACTIONS['set-rest'] = () => {
@@ -41,34 +41,13 @@ ACTIONS['rest-day'] = d => {
   render();
 };
 
-/* Profiles */
-PANEL_ROWS.push({ order: 40, icon: 'users', label: () => t('profiles.title'), value: () => String(S.profiles.length), act: 'go-profiles' });
-ACTIONS['go-profiles'] = () => go('profiles');
-SCREENS.profiles = {
-  parent: true,
-  render() {
-    if (!parentsUnlocked()) return '';
-    const rows = S.profiles.map(P => '<div class="prof">' + faceBadge(P, true) + '<span class="grow"><b>' + esc(P.name) + '</b><small>' + formatNumber(P.starsTotal) + ' ' + icon('star_s') + ' · ' + P.streak + ' ' + icon('fire_s') +
-      ' · ' + t('profiles.best', { n: P.bestStreak }) + (Engine.hosts(S, P) ? '' : ' · ' + t('profiles.away')) + '</small></span>' + profileButtons(P) + '</div>').join('');
-    return '<div class="page wide">' + parentHeader(t('profiles.title'), 'panel-back') + '<div class="card rows">' + rows + '</div>' +
-      (Engine.canAddProfile(S) ? '<button class="btn teal mt" data-act="prof-new">' + icon('plus') + t('players.new') + '</button>' : '<p class="sub mt">' + t('profiles.max', { n: RULES.maxProfiles }) + '</p>') +
-      '<div id="prof-extra"></div></div>';
-  },
-};
-/** Edit and Delete of one kid (players list and the parents' panel). */
-function profileButtons(P) {
-  return '<span class="row"><button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">' + t('common.edit') + '</button>' +
+/* The list of kids is in the Family tab (family.js). */
+ACTIONS['go-profiles'] = () => go('family');
+/** Edit and Delete of one kid, after `more` buttons. */
+function profileButtons(P, more) {
+  return '<span class="row gap">' + more + '<button class="btn sm" data-act="prof-edit" data-p="' + P.id + '">' + t('common.edit') + '</button>' +
     '<button class="btn sm rose" data-act="prof-del" data-p="' + P.id + '">' + t('profiles.delete') + '</button></span>';
 }
-/* Panel card: the kids, with Edit and Delete at hand. */
-PANEL_CARDS.push({
-  order: 35,
-  render() {
-    if (!S.profiles.length) return '';
-    return panelCard('users', t('profiles.title'), '<div class="rows">' + S.profiles.map(P => '<div class="kidrow">' + faceBadge(P) + '<b class="grow">' + esc(P.name) + '</b>' + profileButtons(P) + '</div>').join('') + '</div>' +
-      (Engine.canAddProfile(S) ? '<button class="btn sm mt" data-act="prof-new">' + t('players.new') + '</button>' : ''));
-  },
-});
 ACTIONS['prof-new'] = () => { ui.parentSession = null; ACTIONS['wizard-start'](); };
 ACTIONS['prof-edit'] = d => {
   const P = Engine.profile(S, d.p);
@@ -120,12 +99,12 @@ SCREENS['profile-look'] = {
     if (!parentsUnlocked() || !d) return '';
     const P = Engine.profile(S, d.id);
     const seg = ['F', 'M'].map(g => '<button data-act="look-gender" data-g="' + g + '" aria-pressed="' + (d.gender === g) + '">' + t('wizard.gender.' + g) + '</button>').join('');
-    return '<div class="page wide">' + parentHeader(t('profiles.look', { name: esc(P.name) }), 'go-profiles') + '<p class="lbl">' + t('wizard.gender.title') + '</p><div class="seg">' + seg + '</div>' +
+    return '<div class="page wide">' + parentHeader(t('profiles.look', { name: esc(P.name) }), 'go-profiles') + '<p class="lbl">' + t('look.character') + '</p><div class="seg">' + seg + '</div>' +
       '<p class="sub mt">' + t('profiles.look.note') + '</p><div class="mt">' + lookEditor(ui.lookEdit) + '</div><button class="btn navy mt2" data-act="look-save">' + t('common.save') + '</button></div>';
   },
 };
 ACTIONS['look-gender'] = d => { ui.lookDraft.gender = d.g; ui.lookEdit.gender = d.g; render(); };
 ACTIONS['look-save'] = () => {
   const d = ui.lookDraft;
-  if (Sync.setLook(S, d.id, d)) { ui.lookDraft = null; ui.lookEdit = null; commit(); toast(t('common.saved')); go('profiles'); }
+  if (Sync.setLook(S, d.id, d)) { ui.lookDraft = null; ui.lookEdit = null; commit(); toast(t('common.saved')); go('family'); }
 };

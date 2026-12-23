@@ -1,4 +1,4 @@
-/* T14–T18 · Streak, backpack, album, pet page and trophies */
+/* T14–T18, T25 · Streak, backpack, album, pet page, trophies and shop */
 .cols{display:grid;gap:8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .week li{display:grid;justify-items:center;gap:2px}
@@ -15,12 +15,24 @@
 .nextboxes small{display:flex;align-items:center;gap:4px;min-height:22px;font-weight:700}
 
 .bag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px}
-.cell{--ln:var(--rc);--lo:var(--rc);--lip:4px;position:relative;display:grid;place-items:center;height:96px;padding:0 0 4px}
+.cell{--ln:var(--rc,var(--rim));--lo:var(--rc,var(--line));--lip:4px;position:relative;display:grid;place-items:center;height:96px;padding:0 0 4px}
 .cell.used>.sp{opacity:.45}
 .unknown{--c:#EFDDBB;--hi:#EFDDBB;color:#8A6F4E}
 .qty{position:absolute;right:6px;bottom:8px;font-weight:900}
 .eq{position:absolute;left:6px;top:6px}
-.preview-box{display:grid;place-items:end center;min-height:140px;margin-bottom:12px;line-height:0}
+.preview-box{display:flex;align-items:flex-end;justify-content:center;gap:16px;min-height:140px;margin-bottom:12px;line-height:0}
+.preview-box .scene{flex:1}
+/* the shop: its awning stays on the top of the screen, with the coins of the kid */
+.awning{position:sticky;top:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;height:calc(40px + var(--sat));margin:calc(-16px - var(--sat)) -12px calc(-40px - var(--sat));padding-top:calc(2px + var(--sat));
+  background:linear-gradient(90deg,var(--r) 24px,var(--w) 0) 0 0/48px calc(100% - 8px) repeat-x,linear-gradient(90deg,transparent 2px,var(--r) 0 22px,transparent 0 26px,var(--w) 0 46px,transparent 0) 0 0/48px calc(100% - 4px) repeat-x,linear-gradient(90deg,transparent 4px,var(--r) 0 20px,transparent 0 28px,var(--w) 0 44px,transparent 0) 0 0/48px 100% repeat-x;
+  --r:#E0554A;--w:#FFF6E4;filter:drop-shadow(0 4px 0 rgba(46,29,41,.3))}
+.awning .pill{--ln:var(--ink);--c:#FFF1D0;font-size:18px}
+.awning+.khead{height:calc(184px + var(--sat));padding-top:calc(40px + var(--sat))}
+.sale{height:auto;grid-template-rows:68px minmax(33px,auto) auto;gap:3px;padding:5px 4px 9px;font-size:13px;line-height:1.25}
+.pic{line-height:0}
+.far{--c:#EFE4D0;color:var(--muted)}
+.sale .qty{top:4px;bottom:auto}
+.wish{max-width:280px;margin:12px auto 0}
 
 .pet-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .petcard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 0 10px;text-align:center}
@@ -34,6 +46,7 @@
 .petstage{--ps:8;height:240px}
 .petpage>div>.btn{margin-bottom:12px}
 .treats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sub+.treats{margin-top:6px}
 .treat{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 10px;text-align:left;line-height:1.2}
 .treat small{display:flex;align-items:center;gap:3px;color:var(--muted);font-weight:700}
 
@@ -47,6 +60,7 @@
 .trophy.on small{color:#8A5A00;font-weight:800}
 .trophy-list{display:grid;gap:6px}
 @media (max-width:379px){.petstage{--ps:6;height:200px}}
-@media (min-width:760px){.pet-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.nextboxes{grid-template-columns:repeat(8,1fr)}}
+@media (max-height:479px){.preview-box .scene{--ps:4;height:200px}}
+@media (min-width:760px){.awning{margin:0 -4px calc(-40px - var(--sat))}.scr-shop .bag-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.pet-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.nextboxes{grid-template-columns:repeat(8,1fr)}}
 @media (min-width:1000px){.pet-grid{grid-template-columns:repeat(5,1fr)}}
 @media (min-width:900px){.cols,.petpage{display:grid;grid-template-columns:1fr 1fr}.cols>.full{grid-column:1/-1}.petpage{gap:20px;align-items:start}.petstage{height:320px}}

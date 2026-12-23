@@ -56,6 +56,7 @@ function reportCalendar(R, kid, small) {
 
 SCREENS.report = {
   parent: true,
+  tab: 'report',
   render() {
     if (!parentsUnlocked()) return '';
     const n = REPORT_PERIODS.includes(ui.reportDays) ? ui.reportDays : 7;
@@ -79,7 +80,7 @@ SCREENS.report = {
       kpi(t('report.kpi.stars'), formatNumber(T.stars) + icon('star_s'), t('report.inPeriod')) + '</div>';
 
     if (!T.done && !T.closedPlanned && !R.days.some(d => d.planned)) {
-      return '<div class="page wide">' + parentHeader(t('report.title'), 'panel-back') + filters + kpis + '<div class="empty">' + t('report.empty') + '</div>' + appFooter() + '</div>';
+      return '<div class="page wide">' + parentHeader(t('report.title')) + filters + kpis + '<div class="empty">' + t('report.empty') + '</div>' + appFooter() + '</div>';
     }
 
     // tasks per day (per week for 90 days)
@@ -127,11 +128,10 @@ SCREENS.report = {
     } else if (R.tasks.length) tasks = panelCard('medal', t('report.tasks'), taskRows(R.tasks));
 
     const facts = T.retry ? '<p class="sub small mt">' + t('report.retry', { n: T.retry }) + '</p>' : '';
-    return '<div class="page wide">' + parentHeader(t('report.title'), 'panel-back') + filters + kpis +
+    return '<div class="page wide">' + parentHeader(t('report.title')) + filters + kpis +
       '<div class="rgrid">' + perDay + calendar + byKid + byWeekday + tasks + '</div>' + facts + '<p class="sub small mt">' + t('report.note') + '</p>' + appFooter() + '</div>';
   },
 };
-ACTIONS['go-report'] = () => go('report');
 ACTIONS['report-days'] = d => { ui.reportDays = Number(d.n); render(); };
 ACTIONS['report-kid'] = d => { ui.reportKid = d.id; render(); };
 

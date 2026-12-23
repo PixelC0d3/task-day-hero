@@ -35,9 +35,9 @@ Engine.recompute = P => {
 };
 
 /* ---------- celebrations (RF-APR-03) ---------- */
-/* Modal celebrations show in this order when the profile opens; notices (reset, shield) are banners on the house. */
+/* Modal celebrations show in this order when the profile opens; notices (reset, shield, shop) are banners on the house. */
 const CELEBRATION_ORDER = { task: 0, tasks: 0, day: 1, pet: 2, level: 3, exclusive: 3, party: 4, pot: 5, trophy: 6 };
-const NOTICE_TYPES = ['reset', 'shield'];
+const NOTICE_TYPES = ['reset', 'shield', 'shop'];
 Engine.celebrate = (P, c) => {
   c.id = makeId('c');
   c.at = Dates.stamp();
@@ -99,19 +99,19 @@ Engine.addFriendship = (S, P, petId, n) => {
   if (lv >= FRIENDSHIP.levels.length && !ps.exclusiveGiven && PET[petId].exclusive) {
     const item = PET[petId].exclusive;
     ps.exclusiveGiven = true;
-    P.inventory[item] = (P.inventory[item] || 0) + 1;
-    P.collected[item] = true;
+    Engine.give(P, item);
     Engine.celebrate(P, { type: 'exclusive', pet: petId, item });
   }
   Engine.checkAchievements(P);
   return ps.friendship - before;
 };
-/* RF-PET-06: one cuddle a day per pet (+1). RF-ITM-05: treats are consumables (+5 or +15). */
+/* RF-PET-06: one cuddle a day per pet (+1, and coins: RF-MOE-02). RF-ITM-05: treats are consumables. */
 Engine.canCuddle = (P, petId) => !!P.pets[petId] && P.petCare[petId] !== Dates.today();
 Engine.cuddle = (S, P, petId) => {
   if (!Engine.canCuddle(P, petId)) return 0;
   P.petCare[petId] = Dates.today();
   P.lastPetCareDate = Dates.today();
+  Engine.earnCoins(P, COINS.cuddle);
   return Engine.addFriendship(S, P, petId, FRIENDSHIP.perPet) || -1; // -1: cuddled, friendship already at max
 };
 Engine.giveTreat = (S, P, petId, itemId) => {

@@ -9,6 +9,8 @@ Engine.profile = (S, id) => S.profiles.find(p => p.id === id) || null;
 /** Online family: only the device that hosts a kid runs the game for them (see Sync); without it, every profile is here. */
 Engine.hosts = (S, P) => !S.cloud || !S.cloud.mirrors.includes(P.id);
 Engine.canAddProfile = S => S.profiles.length < RULES.maxProfiles;
+/** RF-PER-10: the name of the family, optional. Returns what was kept. */
+Engine.setFamilyName = (S, name) => (S.familyName = String(name || '').replace(/\s+/g, ' ').trim().slice(0, RULES.familyNameMax).trim());
 
 /** RF-PER-03: 1 to 12 characters, letters (accents allowed) and spaces. A repeated name is allowed with a warning. */
 Engine.validateName = function (S, raw, exceptId) {

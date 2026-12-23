@@ -68,12 +68,13 @@ const PETS = [
 ];
 
 /* Items (8.3). type: avatar = kid accessory, pet = pet accessory, background = house background,
- * treat = consumable for pets, sticker = collectible. back = it goes behind the character. */
+ * treat = consumable for pets, sticker = collectible. back = it goes behind the character.
+ * price = coins in the shop (RF-MOE-03); without it the price comes from the rarity (PRICES). shop = sold there, never in a box. */
 const ITEMS = [
   { id: 'bow',             type: 'avatar',     rarity: 'common' },
   { id: 'cap',             type: 'avatar',     rarity: 'common' },
-  { id: 'bone_treat',      type: 'treat',      rarity: 'common',   friendship: 5 },
-  { id: 'fruit_treat',     type: 'treat',      rarity: 'common',   friendship: 5 },
+  { id: 'bone_treat',      type: 'treat',      rarity: 'common',   friendship: 5, price: 12 },
+  { id: 'fruit_treat',     type: 'treat',      rarity: 'common',   friendship: 5, price: 12 },
   { id: 'yellow_kerchief', type: 'pet',        rarity: 'common',   slot: 'neck' },
   { id: 'bg_bedroom',      type: 'background', rarity: 'common',   scene: 'bedroom' },
   { id: 'sticker_capi',    type: 'sticker',    rarity: 'common',   art: 'capi' },
@@ -84,7 +85,7 @@ const ITEMS = [
   { id: 'bowtie',          type: 'pet',        rarity: 'uncommon', slot: 'neck' },
   { id: 'bg_backyard',     type: 'background', rarity: 'uncommon', scene: 'backyard' },
   { id: 'bg_beach',        type: 'background', rarity: 'uncommon', scene: 'beach' },
-  { id: 'special_treat',   type: 'treat',      rarity: 'uncommon', friendship: 15 },
+  { id: 'special_treat',   type: 'treat',      rarity: 'uncommon', friendship: 15, price: 35 },
   { id: 'sticker_toucan',  type: 'sticker',    rarity: 'uncommon', art: 'bicudo' },
   { id: 'flower_crown',    type: 'avatar',     rarity: 'rare' },
   { id: 'hero_cape',       type: 'avatar',     rarity: 'rare', back: true },
@@ -109,7 +110,32 @@ const ITEMS = [
   { id: 'santa_hat',     type: 'avatar', rarity: 'seasonal', season: 'christmas' },
   { id: 'country_hat',   type: 'avatar', rarity: 'seasonal', season: 'junina' },
   { id: 'propeller_cap', type: 'avatar', rarity: 'seasonal', season: 'kids' },
+  /* only in the shop: food, clothes and accessories for the pets (RF-MOE-03) */
+  { id: 'carrot_treat',  type: 'treat', rarity: 'common',   friendship: 3, price: 8, shop: true },
+  { id: 'corn_treat',    type: 'treat', rarity: 'common',   friendship: 4, price: 10, shop: true },
+  { id: 'cheese_bread',  type: 'treat', rarity: 'common',   friendship: 6, price: 15, shop: true },
+  { id: 'fish_treat',    type: 'treat', rarity: 'common',   friendship: 6, price: 15, shop: true },
+  { id: 'ice_pop',       type: 'treat', rarity: 'uncommon', friendship: 8, price: 20, shop: true },
+  { id: 'acai_bowl',     type: 'treat', rarity: 'uncommon', friendship: 10, price: 25, shop: true },
+  { id: 'party_cake',    type: 'treat', rarity: 'rare',     friendship: 20, price: 45, shop: true },
+  { id: 'hibiscus',      type: 'pet',   rarity: 'common',   slot: 'head', price: 40, shop: true },
+  { id: 'flower_lei',    type: 'pet',   rarity: 'common',   slot: 'neck', price: 50, shop: true },
+  { id: 'cowboy_hat',    type: 'pet',   rarity: 'uncommon', slot: 'head', price: 80, shop: true },
+  { id: 'bunny_ears',    type: 'pet',   rarity: 'uncommon', slot: 'head', price: 90, shop: true },
+  { id: 'rainbow_scarf', type: 'pet',   rarity: 'uncommon', slot: 'neck', price: 90, shop: true },
+  { id: 'pet_backpack',  type: 'pet',   rarity: 'uncommon', slot: 'back', price: 100, shop: true },
+  { id: 'headphones',    type: 'pet',   rarity: 'uncommon', slot: 'head', price: 110, shop: true },
+  { id: 'flying_cape',   type: 'pet',   rarity: 'rare',     slot: 'back', price: 130, shop: true },
+  { id: 'star_medal',    type: 'pet',   rarity: 'rare',     slot: 'neck', price: 140, shop: true },
+  { id: 'pirate_hat',    type: 'pet',   rarity: 'rare',     slot: 'head', price: 150, shop: true },
+  { id: 'wizard_hat',    type: 'pet',   rarity: 'rare',     slot: 'head', price: 170, shop: true },
+  { id: 'dino_spikes',   type: 'pet',   rarity: 'rare',     slot: 'back', price: 180, shop: true },
+  { id: 'gold_crown',    type: 'pet',   rarity: 'epic',     slot: 'head', price: 260, shop: true },
+  { id: 'angel_wings',   type: 'pet',   rarity: 'epic',     slot: 'back', price: 300, shop: true },
+  { id: 'rocket_pack',   type: 'pet',   rarity: 'epic',     slot: 'back', price: 350, shop: true },
 ];
+/* Shop price by rarity, in coins (stickers and what only a pet or a season gives are not for sale). */
+const PRICES = { common: 40, uncommon: 80, rare: 160, epic: 300 };
 
 /* Seasonal events (RF-V1-07). from/to = 'MM-DD', both included. A box earned during a season is a themed box:
  * it has RULES.seasonChance of bringing the season item while the kid does not have it yet. deco = icons of the season. */
@@ -119,16 +145,16 @@ const SEASONS = [
   { id: 'kids',      from: '10-01', to: '10-12', item: 'propeller_cap', deco: ['candy', 'balloon', 'party'] },
 ];
 
-/* Duplicate item → stars (RN-13). */
-const DUPLICATE_STARS = { common: 5, uncommon: 10, rare: 20, epic: 40 };
+/* Duplicate item → coins (RN-13). */
+const DUPLICATE_COINS = { common: 5, uncommon: 10, rare: 20, epic: 40 };
 
 /* Daily boxes (RN-09 to RN-11): minStreak = first streak of the tier, odds in %. */
 const TIERS = [
-  { id: 'cardboard', minStreak: 1,  stars: [10, 20], odds: { common: 80, uncommon: 20 } },
-  { id: 'wood',      minStreak: 3,  stars: [15, 30], odds: { common: 60, uncommon: 30, rare: 10 } },
-  { id: 'silver',    minStreak: 7,  stars: [25, 40], odds: { uncommon: 60, rare: 30, epic: 10 } },
-  { id: 'gold',      minStreak: 14, stars: [35, 60], odds: { rare: 70, epic: 30 } },
-  { id: 'crystal',   minStreak: 30, stars: [50, 80], odds: { epic: 100 } },
+  { id: 'cardboard', minStreak: 1,  coins: [10, 20], odds: { common: 80, uncommon: 20 } },
+  { id: 'wood',      minStreak: 3,  coins: [15, 30], odds: { common: 60, uncommon: 30, rare: 10 } },
+  { id: 'silver',    minStreak: 7,  coins: [25, 40], odds: { uncommon: 60, rare: 30, epic: 10 } },
+  { id: 'gold',      minStreak: 14, coins: [35, 60], odds: { rare: 70, epic: 30 } },
+  { id: 'crystal',   minStreak: 30, coins: [50, 80], odds: { epic: 100 } },
 ];
 
 /* RN-14: real-life vouchers on the box of these streak milestones, then every 30 days. */
@@ -137,6 +163,16 @@ const VOUCHER_EVERY = 30;
 
 /* RN-16 / RN-17 friendship. */
 const FRIENDSHIP = { perTask: 2, perPet: 1, max: 100, levels: [0, 20, 40, 60, 80] };
+
+/* RF-MOE: coins of the game. Playing gives them (stars come only from tasks) and they buy things in the shop; never real money (RN-22).
+ * start = gift for every kid; gamesPerDay = most coins the games give in a day; cuddle = each cuddle; pokesPerDay = playing with the pet at home, 1 each. */
+const COINS = { start: 50, gamesPerDay: 60, cuddle: 2, pokesPerDay: 5 };
+/* What a game gives: [win, draw, lose], or a function of the result for the games that count points. */
+const GAME_COINS = {
+  ttt: [5, 3, 2], volley: [12, 8, 6], checkers: [20, 14, 10],
+  memory: v => ({ 6: 5, 8: 8, 10: 12 }[v.pairs] || 5), bubbles: n => 3 + n / 6, blocks: n => 3 + n / 150,
+};
+const GAME_COINS_MAX = 20; // most coins of one game
 
 /* Task packs by age (8.4): [emoji, i18n key, stars]. All required, Monday to Saturday. */
 const TASK_PACKS = {
@@ -180,7 +216,7 @@ const SECURITY_QUESTIONS = ['security.q1', 'security.q2', 'security.q3', 'securi
 /* Lookups */
 const PET = Object.fromEntries(PETS.map(p => [p.id, p]));
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const CATALOG = ITEMS.filter(i => RARITIES.includes(i.rarity)); // the 24 box items
+const CATALOG = ITEMS.filter(i => RARITIES.includes(i.rarity) && !i.shop); // the 24 box items
 
 /* Achievements (RF-V1-03): each one is earned once, when value(P) reaches goal. */
 const friendTop = P => Math.max(0, ...Object.values(P.pets).map(p => FRIENDSHIP.levels.filter(x => p.friendship >= x).length));

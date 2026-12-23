@@ -22,7 +22,7 @@ const Ttt = {
       (v ? mark(v, won && s.res.line && s.res.line.includes(i)) : '') + '</button>';
     const status = !won ? (mine ? t('game.yourTurn') : t('game.petTurn', { Pet })) : won === 'x' ? t('game.win') : won === 'o' ? t('game.lose', { Pet }) : t('game.draw');
     repaint(s.root, gameBar(gameLevels('ttt-level', [['easy', 'easy'], ['hard', 'hard']], s.hard ? 'hard' : 'easy')) +
-      '<div class="chalk' + (mine ? ' mine' : '') + '"><p class="gstatus pf" role="status">' + status + '</p><div class="tboard">' + s.b.map(cell).join('') + '</div>' +
+      '<div class="chalk' + (mine ? ' mine' : '') + '"><p class="gstatus pf" role="status">' + status + (won && s.coins ? '<span class="row">' + icon('coin_s') + '+' + t('home.coins', { n: s.coins }) + '</span>' : '') + '</p><div class="tboard">' + s.b.map(cell).join('') + '</div>' +
       '<p class="tally pf"><span>' + name + '<b>' + s.score.x + '</b></span><span>' + t('game.ttt.draws') + '<b>' + s.score.d + '</b></span><span>' + t('pet.' + pet) + '<b>' + s.score.o + '</b></span></p></div>' +
       '<div class="duel">' + gamePlayer('kid', avatarFigure(P, 'var(--ps)', { state: won === 'x' ? 'cheer' : 'idle' }), mine) +
       (won ? '<button class="btn gold popin" data-act="ttt-round">' + t('game.round') + '</button>' : '') +
@@ -51,6 +51,9 @@ const Ttt = {
     const s = Ttt.st, w = s.res.winner;
     s.score[w === 'draw' ? 'd' : w] += 1;
     Engine.recordGame(s.ctx.P, 'ttt', w === 'x' ? 'w' : w === 'o' ? 'l' : 'd', 'win');
+    const got = Engine.gameCoins(s.ctx.P, 'ttt', { win: w === 'draw' ? null : w === 'x' }); // RF-MOE-02: here each round pays
+    s.coins = got.coins;
+    if (got.today >= got.max && !s.full) { s.full = true; toast(t('play.coins.full')); }
     save();
     Sound.play(w === 'x' ? 'approve' : 'pop');
     if (w === 'x') setTimeout(() => burst($('.tboard'), 24), 60);

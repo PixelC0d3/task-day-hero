@@ -23,6 +23,12 @@ const PET_CLOSE = { sad: 'idle', sleep: 'idle', party: 'happy', walk: 'idle', ha
 const KID_STEPS = { idle: [[0, 0, 640], [1, 0, 560]], cheer: [[3, -4, 90], [3, -6, 110], [3, -4, 90], [0, 0, 120], [3, 0, 160]] };
 const KID_HEAD = [0, 1, 0, -1];
 
+/** What a pet has on, in drawing order (RF-ITM-03). worn = null, one id or a list; what it always wears (Capi's orange) comes off when there is a hat. */
+const petOutfit = (id, worn) => {
+  const list = [].concat(worn).map(x => ITEM[x]).filter(it => it && it.type === 'pet' && (!it.pet || it.pet === id));
+  return PET[id].wears && !list.some(it => it.slot === 'head') ? list.concat({ id: PET[id].wears, slot: 'head' }) : list;
+};
+
 const PetPlay = {
   now: () => performance.now(),
   seed: s => Array.from(String(s)).reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7),
@@ -69,6 +75,11 @@ const PetPlay = {
     const [x, y] = s ? [s.charCodeAt(frame * 2) - 48, s.charCodeAt(frame * 2 + 1) - 48] : [a.w * k / 2, slot === 'head' ? 4 : a.h * k / 2];
     return [x, it ? Math.min(y, a.h * k + it.ay - it.h) : y];
   },
+  /** How far what is on its back goes to the right of the pet's picture, in art pixels: a cape needs room beside the edge of the screen. */
+  beyond(id, list) {
+    const a = PET_ANIMS[id], it = list.find(x => x.slot === 'back'), s = it && SPRITE[it.id];
+    return s ? this.point(id, 'back', 0)[0] - s.ax + s.w - a.w * 2 / (a.d || 2) : 0;
+  },
 
   /* ---------- figures in the HTML ---------- */
   /** Moves a figure to its pose of now. */
@@ -114,11 +125,9 @@ const PetPlay = {
   draw(ctx, id, state, t, x, y, o) {
     o = o || {};
     const a = PET_ANIMS[id], k = o.k || 1, z = k * 2 / (a.d || 2), w = a.w * z / k, [f, dy] = o.frame ? [o.frame, 0] : this.pose(id, state, t, o.seed == null ? this.seed(id) : o.seed);
-    const left = x - w * k / 2, top = y - (a.h - 2) * z + (o.flat ? 0 : dy * k), worn = ITEM[o.acc];
-    const wear = [PET[id].wears && !(worn && worn.slot === 'head') ? { id: PET[id].wears, slot: 'head' } : null, worn];
+    const left = x - w * k / 2, top = y - (a.h - 2) * z + (o.flat ? 0 : dy * k);
     if (Pixels.image(a.url).naturalWidth) Pixels.blit(ctx, Pixels.image(a.url), 0, f * a.h, a.w, a.h, left, top, z, o.flip);
-    for (const it of wear) {
-      if (!it || !it.slot || !SPRITE[it.id]) continue;
+    for (const it of petOutfit(id, o.acc)) {
       const [px, py] = this.point(id, it.slot, f, it.id), s = SPRITE[it.id];
       if (!px) continue;
       Pixels.draw(ctx, it.id, left + (o.flip ? w - px - (s.w - s.ax) : px - s.ax) * k, top + (py - s.ay) * k, k, o.flip);

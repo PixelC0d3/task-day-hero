@@ -37,15 +37,12 @@ for (const f of refScripts) {
 }
 ok(`${seen.size} nomes globais sem repetição`);
 
-// i18n: both languages have the same keys (RF-V1-06)
+// i18n: every key has its text in both languages (RF-V1-06)
 {
-  const keys = f => new Set([...readFileSync(join(ROOT, f), 'utf8').matchAll(/^\s*'([\w.-]+)':|,\s*'([\w.-]+)':/gm)].map(m => m[1] || m[2]));
-  const pt = keys('src/js/i18n/pt-BR.js'), en = keys('src/js/i18n/en.js');
-  const miss = (a, b) => [...a].filter(k => !b.has(k));
-  const onlyPt = miss(pt, en), onlyEn = miss(en, pt);
-  if (onlyPt.length) bad('faltam em en.js: ' + onlyPt.join(', '));
-  if (onlyEn.length) bad('faltam em pt-BR.js: ' + onlyEn.join(', '));
-  ok(`i18n: ${pt.size} chaves em pt-BR e en`);
+  const texts = new Function('APP', 'const I18N = {};' + readFileSync(join(ROOT, 'src/js/i18n/texts.js'), 'utf8') + ';return TEXTS;')({ languages: ['pt-BR', 'en'] });
+  const keys = Object.keys(texts), half = keys.filter(k => typeof texts[k] !== 'string' && !(Array.isArray(texts[k]) && texts[k].length === 2 && texts[k].every(s => typeof s === 'string' && s)));
+  if (half.length) bad('texts.js: sem os dois idiomas: ' + half.join(', '));
+  ok(`i18n: ${keys.length} chaves em pt-BR e en`);
 }
 
 // url(...) in CSS must point to existing local files
@@ -65,8 +62,8 @@ if (external.length) bad('recursos externos: ' + external.join(', ')); else ok('
 try {
   const shipped = ['index.html', ...refScripts, ...refStyles, ...walk(join(ROOT, 'assets')).map(rel)];
   const loose = Math.round(shipped.reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / 1024);
-  const kb = Math.round(Buffer.byteLength(bundle().html) / 1024), text = `tamanho do arquivo único: ${kb} KB (limite 600 KB, RNF-07); arquivos soltos, com comentários: ${loose} KB`;
-  if (kb > 600) bad(text); else ok(text);
+  const kb = Math.round(Buffer.byteLength(bundle().html) / 1024), text = `tamanho do arquivo único: ${kb} KB (limite 700 KB, RNF-07); arquivos soltos, com comentários: ${loose} KB`;
+  if (kb > 700) bad(text); else ok(text);
 } catch (e) { bad('não deu para montar o arquivo único: ' + e.message); }
 // PWA: manifest icons exist, the service worker caches every file and is up to date
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));

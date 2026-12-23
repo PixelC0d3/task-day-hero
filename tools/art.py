@@ -48,6 +48,7 @@ def art(name, w=16, h=16, ox=0, oy=0, outline=True):
             xs, ys = [x for x, _ in a.px], [y for _, y in a.px]
             box = (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
             return a.image().crop(box), (ox - box[0], oy - box[1])
+        make.holds = bool(ox)  # it attaches to a character
         ART[name] = make
         return fn
     return deco
@@ -357,7 +358,233 @@ def queen_cape(a):
     fill(a, a.limb([(-7.6, 13), (-8, 6), (-6.8, -0.8)], 1.2), 'gold', line=R['gold'][3])
 
 
+# ================================================================ sold in the shop: what costs more looks more special
+@art('items/hibiscus', **PETACC)
+def hibiscus(a):
+    """Beside the ear, away from the eyes."""
+    for pts in ([(5, -3), (12, -4), (15, 0), (10, 1.4)], [(4, -3), (-3, -1.4), (-4.4, 2), (1, 1.6)]):
+        fill(a, a.blob(pts), 'green', line=R['green'][3])
+    for i in range(5):
+        t = math.radians(-90 + i * 72)
+        fill(a, a.ell(5 + math.cos(t) * 4, -4.4 + math.sin(t) * 3.8, 3.7, 3.2, -90 + i * 72), 'pink', line=R['pink'][3], ball=(3.4, -6, 9.4, 9))
+    fill(a, a.ell(5, -4.4, 2, 1.9), 'red')
+    fill(a, a.limb([(5, -4.6), (2.6, -7.4), (1.6, -9.6)], 0.7), 'gold')
+
+
+@art('items/cowboy_hat', **PETACC)
+def cowboy_hat(a):
+    hat = R['brown']
+    crown = fill(a, a.blob([(-7.6, -2), (-7.4, -9), (-4.4, -12.6), (0, -10.8), (4.4, -12.8), (7.6, -9), (7.8, -2)]), hat, ball=(-1.6, -6.6, 9, 8))
+    fill(a, a.limb([(-9, -4), (0, -2.4), (9, -4)], 1.2), 'red', inside=crown)
+    fill(a, a.blob([(-14, -7), (-10, -3.4), (0, -1.8), (10, -3.4), (14, -7.2), (11.6, -1), (0, 1.2), (-11.6, -1)]), hat, line=hat[3], ball=(-2, -4, 15, 5.4))
+    fill(a, star_shape(a, 0, -4.6, 3.2), 'gold', line=R['gold'][3])
+
+
+@art('items/bunny_ears', **PETACC)
+def bunny_ears(a):
+    fur = R['white']
+    for ear, core in (([(-7.6, -1), (-10, -10), (-7.4, -18.4), (-4, -18), (-2.4, -9), (-3, -1)], [(-6.4, -3), (-7.8, -10), (-6.4, -15.6), (-4.8, -10), (-4.8, -3)]),
+                      ([(2.4, -1), (2.6, -9), (5.6, -16), (9.6, -15.6), (14.6, -9), (12, -7.4), (8.4, -9.6), (7.4, -1)], [(4.4, -3), (4.6, -9), (6.4, -13), (7.4, -10.4), (5.8, -3)])):
+        skin = fill(a, a.blob(ear), fur, line=fur[3])
+        fill(a, a.blob(core), R['pink'][0], inside=skin)
+    fill(a, a.limb([(-9.6, 1.4), (-5, -1), (0, -1.8), (5, -1), (9.6, 1.6)], 1.4), 'pink', line=R['pink'][3], ball=(-1, -1.4, 11, 4))
+
+
+@art('items/headphones', **PETACC)
+def headphones(a):
+    """The cup of this side goes over the ear; the other one stays behind the head."""
+    fill(a, a.limb([(-9.4, 1.4), (-6, -2.6), (0, -4.4), (6, -2.4), (9.4, 3)], 1.6), 'dark', ball=(-1.4, -2, 11, 6))
+    fill(a, a.limb([(-5, -3.6), (0, -5), (5, -3.4)], 0.6), '#8CCBFA')
+    fill(a, a.ell(9.4, 6.6, 3.4, 4.8), 'dark')
+    cup = fill(a, a.ell(11, 6.6, 3.2, 4.4), 'teal', line=R['teal'][3], ball=(10, 5, 4, 5.4))
+    fill(a, a.ell(11.2, 6.6, 1.2, 1.8), '#FFF3B0', inside=cup)
+
+
+@art('items/pirate_hat', **PETACC)
+def pirate_hat(a):
+    felt = R['dark']
+    fill(a, a.blob([(-14.6, 0.6), (-12, -5.4), (-6.4, -8), (0, -12), (6.4, -8), (12, -5.4), (14.6, 0.6), (7, -1), (0, 1.6), (-7, -1)]), 'gold', ball=(-2, -6, 15, 9))
+    hat = fill(a, a.blob([(-13, -0.6), (-10.8, -4.4), (-6, -6.6), (0, -10.2), (6, -6.6), (10.8, -4.4), (13, -0.6), (6.4, -2.6), (0, 0), (-6.4, -2.6)]), felt, ball=(-2.4, -5, 13, 7))
+    a.stamp(['.www.', 'wwwww', 'wkwkw', 'wwwww', '.w.w.'], *[round(v) for v in a.T(-2.5, -7.6)], {'w': '#FFFFFF', 'k': felt[3]}, hat)
+
+
+@art('items/wizard_hat', **PETACC)
+def wizard_hat(a):
+    a.T = lambda x, y: (x + 36, y + 32.6)
+    cone = fill(a, a.blob([(-7.6, 0), (-5.4, -8), (-2, -15), (4, -20.4), (11, -19), (13.4, -14.6), (8, -15.4), (6.4, -12), (7.4, -5), (8.2, 0)]), 'purple', ball=(-1.4, -8, 9.4, 13))
+    fill(a, a.limb([(-8.4, -2.6), (0, -1), (8.8, -2.6)], 1.5), 'gold', inside=cone)
+    for x, y, r in ((-1.6, -7.4, 2.4), (3.6, -11, 1.8), (3, -16.4, 1.5)):
+        fill(a, star_shape(a, x, y, r, 0.5), '#FFE27A', inside=cone)
+    fill(a, a.blob([(-14, 0.4), (-7, -1), (0, 0.2), (7, -1), (14, 0), (9, 3.4), (0, 4), (-9, 3.6)]), 'purple', line=R['purple'][3], ball=(-2, -0.4, 15, 4.4))
+
+
+@art('items/gold_crown', **PETACC)
+def gold_crown(a):
+    a.T = lambda x, y: (x + 36, y + 33)
+    fill(a, a.blob([(-7, 0), (-6.4, -7), (0, -9.4), (6.4, -7), (7, 0)]), 'red', ball=(-1.4, -5, 8, 6))
+    fill(a, a.poly([(-9, 1.4), (-10.6, -8), (-5.6, -3.6), (-4.8, -10.4), (0, -4.2), (4.8, -10.4), (5.6, -3.6), (10.6, -8), (9, 1.4), (0, 3)]), 'gold', line=R['gold'][3], ball=(-2.4, -4, 11.4, 8))
+    fill(a, a.limb([(-8.6, 0.6), (0, 2.2), (8.6, 0.6)], 1.3), 'gold', line=R['gold'][3], ball=(-3, -0.4, 11, 3))
+    for x, y in ((-10.6, -9), (-4.8, -11.6), (4.8, -11.6), (10.6, -9)):
+        fill(a, a.ell(x, y, 1.5), 'white')
+    for x, y, c in ((0, -1.6, 'red'), (-5.4, -1.6, 'teal'), (5.4, -1.6, 'blue')):
+        fill(a, a.ell(x, y, 1.6, 1.7), c, line=R['gold'][3])
+
+
+@art('items/flower_lei', **PETACC)
+def flower_lei(a):
+    fill(a, a.limb([(-11, -3), (-7.6, 3), (-1.6, 6), (5, 4), (11, -3)], 1.2), 'green')
+    for i, (x, y) in enumerate(((-11, -3.4), (11, -3.6), (-9, 1.6), (9, 1.2), (-5.4, 5), (5, 4.6), (-0.4, 6.6))):
+        flower(a, x, y, ('pink', 'gold', 'white', 'pink', 'orange', 'white', 'pink')[i], '#EE5F93' if i in (1, 2, 5) else '#FFF3B0')
+
+
+@art('items/rainbow_scarf', **PETACC)
+def rainbow_scarf(a):
+    hues = ('red', 'orange', 'gold', 'green', 'blue', 'purple')
+    tail = fill(a, a.poly([(2.4, 1), (8, 1), (9.6, 13.4), (3.6, 14)]), 'red')
+    for i in range(6):
+        fill(a, rect(a, 0, 1 + i * 2.2, 14, 3.3 + i * 2.2), hues[i], inside=tail, ball=(5, 7, 5, 30))
+    band = fill(a, a.limb([(-11, -2.4), (-6, 1.6), (0, 2.6), (6, 1.4), (11.4, -3)], 2.4), 'red', line=R['red'][3])
+    for i in range(6):
+        x = -13 + i * 4.4
+        fill(a, a.poly([(x, -9), (x + 4.5, -9), (x + 5.4, 9), (x + 0.9, 9)]), hues[i], inside=band, ball=(-3, -2, 40, 5))
+
+
+@art('items/star_medal', **PETACC)
+def star_medal(a):
+    for pts in ([(-10.6, -3.4), (-6, 1), (-1.6, 5.4)], [(11, -4), (5, 1), (-1, 5.4)]):
+        fill(a, a.limb(pts, 1.9), 'blue', line=R['blue'][3], ball=(-3, -1, 14, 8))
+        fill(a, a.limb(pts, 0.5), '#FFFFFF')
+    fill(a, a.ell(-1.4, 9, 5, 4.9), 'gold', line=R['gold'][3], ball=(-2.6, 7.6, 5.8, 5.8))
+    fill(a, star_shape(a, -1.4, 9.2, 3.7, 0.5), '#FFFDE0', line=R['gold'][3])
+
+
+@art('items/pet_backpack', **PETACC)
+def pet_backpack(a):
+    fill(a, a.limb([(-5, -3), (-8, 3), (-6.6, 10)], 0.9), 'gold')
+    a.stamp(['....DDDD....', '...D....D...', '..tttttttt..', '.tlllttttTT.', 'tllttttttttT', 'tltttttttttT', 'DDDDDyyDDDDD', 'tttttYYttttT', 'tooooooooooT', 'tollllyyyyoT', 'tolyyyyyyyoT', 'tolyyyyyyYoT', 'toyyyyyyYYoT', 'tooooooooooT', '.TTTTTTTTTT.'],
+            *[round(v) for v in a.T(-5, -8)], {'l': '#FFF3B0', 't': '#5CCDB9', 'T': '#2FA399', 'D': '#1E7078', 'y': '#FFD84F', 'Y': '#F5B02E', 'o': '#1E7078'})
+    for x, y in ((-3, -5), (-2, -5), (-1, -5), (-4, -4), (-3, -4), (-4, -3)):
+        a.dot(*[round(v) for v in a.T(x, y)], '#A9F0E0')
+
+
+@art('items/flying_cape', **PETACC)
+def flying_cape(a):
+    a.T = lambda x, y: (x + 38, y + 34)
+    skin = fill(a, a.blob([(-9, -4), (-2, -5.4), (6, -4), (13, -7.4), (20, -7), (24, -2.4), (20.4, 1), (22.6, 6), (17, 7.4), (15.4, 12), (8, 10), (2, 11.4), (-4, 6), (-8, 1)]), 'blue', ball=(4, -4, 19, 14))
+    for pts in ([(-2, -1), (8, 0.4), (21, -4)], [(-4, 2), (6, 5.4), (19, 4)]):
+        fill(a, a.limb(pts, 0.5, 0.9), R['blue'][3], inside=skin)
+    fill(a, star_shape(a, 8, 2.4, 4.4, 0.5), 'gold', line=R['blue'][3])
+    fill(a, a.limb([(-9, -4), (-8.6, 0), (-5, 5)], 1.3), 'gold', line=R['gold'][3])
+
+
+@art('items/dino_spikes', **PETACC)
+def dino_spikes(a):
+    """A dinosaur's back to dress: the spikes come out of a scaly strip that follows the back, so they never float."""
+    for i, (x, y, k, t) in enumerate(((-3.6, -2, 0.75, -14), (1.4, -4, 1, -2), (7.4, -3.6, 1.1, 14), (12.8, 0, 0.95, 38), (15.2, 5.4, 0.75, 62))):
+        c, n = math.cos(math.radians(t)), math.sin(math.radians(t))
+        fill(a, a.blob([(x + (u * c - v * n) * k, y + (u * n + v * c) * k) for u, v in ((-3.6, 2), (-2.4, -4), (0.6, -8), (2.6, -4), (3.6, 2))], 6), 'orange' if i % 2 else 'gold', line=R['orange'][3])
+    skin = fill(a, a.blob([(-6, 0.4), (-0.4, -3), (7.4, -2.8), (13.8, 1.6), (15.8, 7.6), (12.6, 9), (9, 5.4), (3.4, 4), (-2, 4.8), (-6, 5.6), (-7, 3)]), 'green', line=R['green'][3], ball=(2.4, -1, 14, 9))
+    for x, y in ((-2.6, 1.8), (3.4, 0.6), (9.4, 2.4), (13, 5.8)):
+        fill(a, a.ell(x, y, 1.5, 1.1), R['green'][3], inside=skin)
+
+
+@art('items/angel_wings', **PETACC)
+def angel_wings(a):
+    down = ['#FFFFFF', '#FFFFFF', '#E6F3FB', '#94B4DC']
+    fill(a, a.blob([(-2, 1), (-5, -9), (-3, -18), (2.6, -22), (6, -14), (4, -3)]), ['#FFFFFF', '#E6F3FB', '#C9DEF5', '#94B4DC'], ball=(-1, -13, 9, 12))
+    for pts in ([(1, 0), (8, 4), (15, 3.4), (18.4, -1), (9, -3)], [(1, -1), (9, 0.4), (18, -3), (21, -9), (10, -8)], [(0, -2), (8, -4), (18, -10.4), (20, -17.6), (9, -13)]):
+        fill(a, a.blob(pts), down, line=down[3])
+    fill(a, a.blob([(-1.6, 1.6), (-1, -8), (4, -17), (12, -23), (18.6, -23.4), (15, -15), (8, -7), (4, 1)]), down, line=down[3], ball=(5, -13, 13, 13))
+    for pts in ([(4, -3), (8, -9), (14, -17)], [(1.6, -4), (4.4, -11), (9.4, -17.6)]):
+        fill(a, a.limb(pts, 0.4), down[3])
+    fill(a, a.ell(0.6, 0.6, 2.4, 2.4), 'gold', line=R['gold'][3])
+
+
+@art('items/rocket_pack', **PETACC)
+def rocket_pack(a):
+    def rocket(x, y):
+        fill(a, a.blob([(x, y + 5), (x + 3, y + 8.6), (x + 1.4, y + 12.4), (x, y + 16), (x - 1.4, y + 12.4), (x - 3, y + 8.6)]), 'red', ball=(x, y + 8, 4, 8))
+        fill(a, a.blob([(x, y + 5), (x + 1.7, y + 8), (x, y + 12), (x - 1.7, y + 8)]), ['#FFFFFF', '#FFF3B0', '#FFD84F', '#FFA648'])
+        for s in (-1, 1):
+            fill(a, a.poly([(x + s * 2.6, y - 1), (x + s * 6, y + 4), (x + s * 6, y + 7), (x + s * 2.6, y + 5)]), 'red', line=R['red'][3])
+        fill(a, a.blob([(x - 3.6, y - 5), (x + 3.6, y - 5), (x + 4, y + 1), (x + 3, y + 6), (x - 3, y + 6), (x - 4, y + 1)], 6), 'gray', line=R['gray'][3], ball=(x - 1.4, y - 1, 4.4, 8))
+        fill(a, a.blob([(x - 3.9, y - 4), (x - 3, y - 9), (x, y - 13), (x + 3, y - 9), (x + 3.9, y - 4), (x, y - 3)]), 'red', line=R['red'][3], ball=(x - 1.4, y - 8, 4.6, 6))
+        fill(a, a.ell(x, y - 0.4, 1.9), 'blue', line=R['gray'][3])
+    rocket(8.4, -2.6)
+    fill(a, a.limb([(-6, -4), (-4, 1), (2, 2)], 1), 'gold')
+    rocket(0, 0)
+
+
 # ================================================================ treats and boxes
+@art('items/carrot_treat', 22, 22)
+def carrot_treat(a):
+    for pts in ([(14, 8), (13.6, 3), (16, 1.2), (17, 4)], [(14, 8), (18, 3.4), (20.4, 4), (18, 7.6)], [(14, 8), (18, 7.4), (20.6, 9.6), (17, 10.4)]):
+        fill(a, a.blob(pts), 'green', line=R['green'][3])
+    skin = fill(a, a.blob([(9.4, 6.4), (14, 5.6), (16.4, 8), (15.6, 12.4), (9, 17.4), (2, 20), (4.4, 13)]), 'orange', ball=(9, 10, 8.4, 9.4))
+    for x, y in ((9, 8.4), (12.4, 12.6), (6, 13), (8, 16)):
+        fill(a, a.limb([(x, y), (x + 2, y + 1.4)], 0.45), R['orange'][3], inside=skin)
+
+
+@art('items/corn_treat', 20, 24)
+def corn_treat(a):
+    cob = fill(a, a.ell(10.4, 8.8, 4.9, 7.8, 8), 'gold', ball=(8.8, 7.4, 6, 9))
+    for y in range(2, 17, 3):
+        for x in range(5, 17, 3):
+            a.stamp(['k'], x + y % 2, y, {'k': R['gold'][3]}, cob)
+    fill(a, a.blob([(9, 22), (3, 17), (1.8, 9), (6, 11.4), (9.4, 17)]) | a.blob([(9, 22), (15.6, 18), (18, 10), (13, 13.4)]), 'green', line=R['green'][3], ball=(7, 13, 9, 9))
+
+
+@art('items/fish_treat', 26, 18)
+def fish_treat(a):
+    fill(a, a.poly([(17, 8.6), (24, 3), (22.4, 9), (24, 15)]), 'blue')
+    fill(a, a.blob([(9, 4), (13, 1.2), (16, 4.4)]), 'blue')
+    skin = fill(a, a.ell(10.6, 9, 8.8, 5.6), 'blue', line=R['blue'][3], ball=(9, 6.8, 9.6, 6.8))
+    fill(a, a.ell(9, 13.6, 7, 2.6), '#E4F6FF', inside=skin)
+    fill(a, a.limb([(8, 5), (9.4, 9), (8, 12.6)], 0.5), R['blue'][3], inside=skin)
+    a.stamp(['WK', 'KK'], 4, 7, {'K': INK, 'W': '#FFFFFF'})
+
+
+@art('items/cheese_bread', 24, 20)
+def cheese_bread(a):
+    for x, y, r in ((12, 6.6, 5.4), (6.6, 12.4, 5.6), (17, 12.6, 5.6)):
+        skin = fill(a, a.ell(x, y, r, r * 0.92), 'straw', line=R['straw'][3], ball=(x - 1.2, y - 1.4, r * 1.1, r * 1.1))
+        for dx, dy in ((-1.6, 0.6), (1.6, -1.4), (1.4, 2)):
+            fill(a, a.ell(x + dx, y + dy, 1, 0.8), '#C9954A', inside=skin)
+
+
+@art('items/ice_pop', 16, 26)
+def ice_pop(a):
+    fill(a, rect(a, 6.6, 16, 9.4, 24, 0.8), 'straw')
+    ice = fill(a, a.blob([(2.6, 18), (2.4, 6), (4.6, 2), (8, 1), (11.4, 2), (13.6, 6), (13.4, 18), (8, 18.6)], 6) - a.ell(14, 2.6, 3.4), 'pink', ball=(6.4, 8, 7, 10))
+    fill(a, a.blob([(0, 10), (0, 21), (16, 21), (16, 10), (12, 12.4), (8, 10), (4, 12.4)]), 'teal', inside=ice, ball=(6.4, 12, 7, 9))
+    for x in (5, 9):
+        fill(a, rect(a, x, 5, x + 1.2, 15), '#FFFFFF' if x == 5 else R['pink'][3], inside=ice)
+
+
+@art('items/acai_bowl', 26, 22)
+def acai_bowl(a):
+    fill(a, a.blob([(2.6, 10), (6, 4), (13, 1.4), (20, 4), (23.4, 10), (13, 13)]), 'purple', ball=(10, 5, 11, 8))
+    for x, y in ((8, 8.6), (11.6, 5.4)):
+        fill(a, a.ell(x, y, 2.5, 1.9), 'cream', line=R['purple'][3])
+        a.dot(round(x - 0.5), round(y - 0.5), R['cream'][3])
+    fill(a, a.blob([(16, 6), (19.4, 5.6), (20.2, 8.4), (17.4, 11), (15.4, 9)]), 'red', line=R['purple'][3])
+    fill(a, a.blob([(1.4, 9.4), (13, 12.4), (24.6, 9.4), (22, 16), (17.6, 20), (8.4, 20), (4, 16)]), 'brown', line=R['brown'][3], ball=(10, 11.6, 12, 9.4))
+    fill(a, a.limb([(4, 13), (13, 15.6), (22, 13)], 0.5), R['brown'][0])
+
+
+@art('items/party_cake', 26, 28)
+def party_cake(a):
+    for x, c in ((8, 'blue'), (13, 'gold'), (18, 'green')):
+        fill(a, rect(a, x - 0.9, 6, x + 1, 13), c)
+        fill(a, a.blob([(x, 1), (x + 1.5, 4), (x, 5.6), (x - 1.5, 4)]), ['#FFFFFF', '#FFE27A', '#FFA648', '#F07F2C'])
+    fill(a, a.ell(13, 24, 12, 2.6), 'white')
+    cake = fill(a, rect(a, 3, 13, 23, 24, 1), ['#D99A6A', '#A8693F', '#8A4E30', '#532A20'], ball=(10, 16, 13, 9))
+    fill(a, rect(a, 2, 18, 24, 19.6), '#FBE8C8', inside=cake)
+    fill(a, a.blob([(2, 12), (7, 9.6), (19, 9.6), (24, 12), (24, 16), (21.6, 17.4), (19, 15), (16, 17.6), (13, 15), (10, 17.8), (7, 15), (4.4, 17.4), (2, 16)]), 'pink', line=R['pink'][3], ball=(10, 11, 14, 6))
+    for x, y, c in ((6, 12.4, '#FFF3B0'), (11, 13, '#8CCBFA'), (16, 12.2, '#FFF3B0'), (20.4, 13.2, '#C4F08C')):
+        a.dot(round(x), round(y), c)
+
+
 @art('items/bone_treat', 22, 18)
 def bone_treat(a):
     shape = a.limb([(6, 11), (15, 6)], 2.3)
@@ -532,6 +759,34 @@ def _(a):
 def flame(a, cx, k, y0=15):
     fill(a, a.blob([(cx + x * k, y0 + y * k) for x, y in ((0.4, -14.4), (3.4, -10.4), (5.6, -6.6), (5, -2), (0, 0), (-5, -2), (-5.6, -6.4), (-3.4, -9.4), (-2, -7.4), (-1.4, -10.6))]), ['#FFB04A', '#FA7A34', '#E4472F', '#A92E3A'], ball=(cx - k, y0 - 6 * k, 6.4 * k, 7.4 * k))
     fill(a, a.blob([(cx + x * k, y0 + y * k) for x, y in ((0.4, -7.6), (2.8, -4), (2.2, -1), (0, -0.4), (-2.2, -1), (-2.8, -4))]), ['#FFFDE0', '#FFE27A', '#FFC23C', '#F59A2C'])
+
+
+def coin(a, c, r):
+    """A round disc with a slot: it is not mistaken for a star."""
+    fill(a, a.ell(c, c, c, c), ['#FFE9A0', '#FFC24A', '#F59A2C', '#B85424'], ball=(c * 0.8, c * 0.8, c * 1.12, c * 1.12))
+    fill(a, a.ell(c, c, r, r), ['#FFE27A', '#FFD84F', '#FFC53D', '#FFA648'], ball=(c * 1.2, c * 1.2, r * 1.2, r * 1.2))
+    for x, k in ((0, '#BF7A1E'), (-1, '#FFF3C4')):
+        fill(a, rect(a, c + x - 0.5, c - r * 0.72, c + x + (1.5 if k[1] == 'B' else 0.5), c + r * 0.72), k)
+
+
+@ui('coin')
+def _(a):
+    coin(a, 7, 5)
+
+
+@ui('coin_s', 14, 14)
+def _(a):
+    coin(a, 5.5, 3.5)
+
+
+@ui('shop', 20, 18)
+def _(a):
+    fill(a, rect(a, 2, 6, 16, 15), 'cream', ball=(7, 9, 11, 8))
+    fill(a, rect(a, 3.6, 9, 9.4, 12.4), 'blue', line=R['brown'][3])
+    fill(a, rect(a, 11.4, 9, 14.4, 15), 'brown', line=R['brown'][3])
+    for i in range(5):
+        x = 0.2 + i * 3.52
+        fill(a, a.blob([(x, 1), (x + 3.5, 1), (x + 3.5, 5.4), (x + 1.75, 7.4), (x, 5.4)], 4), 'white' if i % 2 else 'red', line=R['red'][3], ball=(6, 2, 14, 7))
 
 
 @ui('fire')
@@ -1112,7 +1367,7 @@ if __name__ == '__main__':
             os.makedirs(os.path.dirname(file), exist_ok=True)
             save_indexed(im, file)
             total += os.path.getsize(file)
-            if name.startswith('items/') and not name.endswith('_treat'):
+            if name.startswith('items/') and ART[name].holds:
                 anchors[name.split('/')[1]] = list(at)
         open(path, 'w', encoding='utf-8').write(json.dumps(dict(sorted(anchors.items())), separators=(', ', ': ')) + '\n')
         print(len(args or ART), 'pictures,', total, 'bytes')

@@ -8,12 +8,13 @@ const adultHeader = title => '<header class="phead card">' + icon('lock') + '<h1
 function questionText(q) { return q && hasKey(q) ? t(q) : (q || ''); }
 
 const SETUP_STEPS = {
-  intro: st => capiHead(t(st.onboarding ? 'setup.family.title' : 'setup.intro.title'), '', 2) + '<p class="b">' + t(st.onboarding ? 'setup.family.text' : 'setup.intro.text') + '</p><div class="grow"></div>' +
+  intro: st => capiHead(t(st.onboarding ? 'setup.family.title' : 'setup.intro.title'), '', 2) + '<p class="b">' + t(st.onboarding ? 'setup.family.text' : 'setup.intro.text') + '</p>' + (st.onboarding ? familyNameField() + '>' : '') + '<div class="grow"></div>' +
     '<button class="btn navy" data-act="setup-go">' + t(st.onboarding ? 'setup.family.go' : 'setup.intro.go') + '</button>' +
-    (st.onboarding ? '<button class="btn ghost" data-act="start-back">' + t('common.back') + '</button>' : ''),
-  kids: () => adultHeader(t('setup.kids.title')) + '<p class="sub">' + t('setup.kids.text') + '</p>' +
+    (st.onboarding ? '<button class="btn ghost" data-act="start-back">' + t('common.back') + '</button>' : Cloud.available() && bringing() ? '<button class="btn ghost" data-act="family-enter">' + t('bring.open') + '</button>' : ''),
+  kids: st => adultHeader(t('setup.kids.title')) + '<p class="sub">' + t('setup.kids.text') + '</p>' +
     (S.profiles.length ? '<div class="card rows mt">' + S.profiles.map(P => '<div>' + faceBadge(P) + '<b class="grow">' + esc(P.name) + '</b>' + icon('check_s') + '</div>').join('') + '</div>' : '') +
     (Engine.canAddProfile(S) ? '<button class="btn mt" data-act="wizard-start">' + icon('plus') + t(S.profiles.length ? 'setup.kids.more' : 'setup.kids.add') + '</button>' : '') +
+    (Cloud.available() && !S.profiles.length ? '<div class="choices mt">' + choiceCard('phone', t(Family.busy ? 'family.creating' : 'setup.kids.have'), t('setup.kids.have.text'), 'data-act="setup-kids-have"' + (Family.busy ? ' disabled' : '')) + '</div><p class="err" role="alert">' + (st.msg || '') + '</p>' : '') +
     '<div class="grow"></div><button class="btn navy" data-act="setup-kids-done"' + (S.profiles.length ? '' : ' disabled') + '>' + t('common.next') + '</button>',
   where: st => adultHeader(t('setup.where.title')) + '<p class="sub">' + t('setup.where.text') + '</p><div class="choices mt">' +
     choiceCard('phone', t('setup.where.together'), t('setup.where.together.text'), 'data-act="setup-where" data-w="together"') +
@@ -45,6 +46,7 @@ SCREENS.setup = {
 };
 ACTIONS['setup-go'] = () => {
   const st = ui.setup;
+  if (st.onboarding) Engine.setFamilyName(S, $('#fam-name').value);
   st.step = 'pin'; st.first = null; st.msg = '';
   ui.pad = { buffer: '', onComplete: async pin => {
     if (!st.first) { st.first = pin; st.msg = ''; ui.pad.buffer = ''; render(); return; }
@@ -73,9 +75,16 @@ function setupAfterPack() {
 }
 ACTIONS['setup-pack-skip'] = () => { ui.tpl = null; setupAfterPack(); };
 /* Where the kids play: here, with the parents (together), or each on their own device (an online family; this one becomes the parents'). */
-ACTIONS['setup-where'] = async d => {
+ACTIONS['setup-where'] = d => {
+  if (d.w !== 'together') return setupOnline();
+  S.deviceMode = null;
+  ui.setup.step = 'tips';
+  commit();
+};
+/* The kids already have an account on their own devices: straight to the code; they come in with it, tasks and all (RF-PER-09). */
+ACTIONS['setup-kids-have'] = () => setupOnline();
+async function setupOnline() {
   const st = ui.setup;
-  if (d.w === 'together') { S.deviceMode = null; st.step = 'tips'; return commit(); }
   if (Family.busy) return;
   Family.busy = 'create';
   st.msg = '';
@@ -89,5 +98,5 @@ ACTIONS['setup-where'] = async d => {
   commit();
   go('family');
   toast(t('family.created'));
-};
+}
 ACTIONS['setup-done'] = () => { const st = ui.setup; ui.setup = null; st.onboarding ? go(startScreen()) : openProfile(st.profileId); };

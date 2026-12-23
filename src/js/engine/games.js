@@ -1,6 +1,6 @@
 'use strict';
 /* Play area (RF-JOG-01..05): the rules of the games, with no drawing, so the tests can check them.
- * Games give no stars: stars come only from tasks. The kid's best results live in P.games. */
+ * Games give coins (engine/shop.js), never stars: those come only from tasks. The kid's best results live in P.games. */
 
 const GameRules = {};
 const gameRand = (rnd, n) => Math.floor((rnd || Math.random)() * n);

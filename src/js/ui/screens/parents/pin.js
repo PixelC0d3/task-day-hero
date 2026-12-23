@@ -62,7 +62,7 @@ SCREENS['pin-forgot'] = {
       keypad(ui.pad.buffer, { shake: ui.pad.shake }) + '</div>';
   },
 };
-ACTIONS['forgot-back'] = () => { const change = ui.forgot && ui.forgot.change; ui.forgot = null; ui.pad = null; change ? go('panel') : askPin(); };
+ACTIONS['forgot-back'] = () => { const change = ui.forgot && ui.forgot.change; ui.forgot = null; ui.pad = null; change ? go('settings') : askPin(); };
 ACTIONS['forgot-check'] = async () => {
   if (!(await Engine.answerMatches(S, $('#forgot-answer').value))) { ui.forgot.msg = t('pin.forgot.wrong'); render(); return; }
   newPinStep();
@@ -80,7 +80,7 @@ function newPinStep() {
     ui.parentSession = { lastTouch: Date.now() };
     commit();
     toast(t('pin.changed'));
-    go('panel');
+    go(f.change ? 'settings' : 'panel');
   } };
   go('pin-forgot');
 }

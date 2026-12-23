@@ -60,7 +60,7 @@ const Bubbles = {
       s.score += pts;
       $('#bb-score').textContent = s.score;
       Sparks.add(s.parts, bx, b.y, b.gold ? 18 : 11, b.gold ? ['#FFE792', '#FFC53D', '#FFFFFF'] : ['#FFFFFF', '#8FDCF5', '#CDF3FF'], b.gold ? 95 : 70);
-      floatText({ left: r.left + bx * z, top: r.top + (b.y - 8) * z, width: 0, height: 0 }, '+' + pts + (b.gold ? icon('star') : ''));
+      floatText({ left: r.left + bx * z, top: r.top + (b.y - 8) * z, width: 0, height: 0 }, '+' + pts + (b.gold ? icon('crown') : ''));
       if (PetPlay.now() - s.hop > 460) s.hop = PetPlay.now();
       Sound.play(b.gold ? 'star' : 'pop');
       return;
@@ -89,7 +89,7 @@ const Bubbles = {
     PetPlay.draw(g, s.ctx.pet, s.over ? 'party' : jump < 600 ? 'happy' : 'idle', jump < 600 && !s.over ? jump : now, c, h - 33, { acc: s.ctx.acc });
     Pixels.draw(g, 'tub', c - 57, h - 46);
     for (const b of s.list) {
-      const x = Math.round(b.x + Math.sin(b.ph) * 3), y = Math.round(b.y), name = b.gold ? 'star' : b.item, it = SPRITE[name];
+      const x = Math.round(b.x + Math.sin(b.ph) * 3), y = Math.round(b.y), name = b.gold ? 'crown' : b.item, it = SPRITE[name];
       g.drawImage(Bubbles.skin(b.r, b.gold), x - b.r, y - b.r);
       Pixels.draw(g, name, x - it.w / 2, y - it.h / 2);
     }

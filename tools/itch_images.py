@@ -131,8 +131,8 @@ title_card(630, 500, ['TASK DAY', 'HERO'], 78, 'house chores with Brazilian pets
 title_card(1260, 520, ['TASK DAY HERO'], 104, 'house chores become an adventure', 34,
            ['bicudo', 'caramelo', 'capi', 'mingau', 'soneca'], 4, OUT / 'hero.png')
 banner(['p02-players.png', 'p03-home.png', 'p05-box-reveal.png'], OUT / '01-kids.png')
-banner(['p06-pets.png', 'p07-bag.png', 'p09-trophies.png'], OUT / '02-collect.png')
-banner(['p10-approve.png', 'p12-pot.png', 'p13-rewards.png'], OUT / '03-parents.png')
+banner(['p18-shop.png', 'p06-pets.png', 'p07-bag.png'], OUT / '02-collect.png')
+banner(['p11-panel.png', 'p10-approve.png', 'p13-rewards.png'], OUT / '03-parents.png')
 banner(['p14-play.png', 'p15-memory.png', 'p17-volley.png'], OUT / '04-play.png')
 
 # sidebar screenshots: the real screens, in the order they tell the story

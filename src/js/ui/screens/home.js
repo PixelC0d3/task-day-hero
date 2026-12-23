@@ -1,10 +1,10 @@
 'use strict';
 /* T8 · Home: house, counters and today's tasks (RF-TAR-03..06, RF-PTS-03, RF-PET-05). */
 
-/** One line over the scene: who plays (touch the face to change), stars, sound, parents; under it streak, shields, help. */
+/** One line over the scene: who plays (touch the face to change), stars, coins (they open the shop), sound, parents; under it streak and shields. */
 function hud(P) {
   return '<div id="hud"><div class="hud"><button class="who" data-act="switch-player" aria-label="' + t('nav.switch') + '" title="' + t('nav.switch') + '">' + faceBadge(P) + '</button>' +
-    '<div class="grow"><span class="nm pf">' + esc(P.name) + '</span><span class="stats"><span class="pill" aria-label="' + t('home.stars', { n: P.starsTotal }) + '">' + icon('star_s') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></span></span></div>' +
+    '<div class="grow"><span class="nm pf">' + esc(P.name) + '</span><span class="stats"><button class="pill" data-act="nav" data-s="pets" aria-label="' + t('home.stars', { n: P.starsTotal }) + ' · ' + t('nav.pets') + '">' + icon('star_s') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></button><button class="pill coins" data-act="nav" data-s="shop" aria-label="' + t('home.coins', { n: P.coins }) + ' · ' + t('nav.shop') + '">' + icon('coin_s') + '<span id="hud-coins">' + formatNumber(P.coins) + '</span></button></span></div>' +
     '<span id="hud-extra"></span>' + muteButton() + lockButton() + '</div><div class="hud2"><button class="pill" data-act="nav" data-s="streak" aria-label="' + t('home.streak', { n: P.streak }) + '">' + icon('fire_s') + P.streak + '</button>' +
     (P.shields ? '<span class="pill">' + icon('shield_s') + P.shields + '</span>' : '') + '</div></div>';
 }
@@ -36,13 +36,13 @@ function goalBox(info, waiting) {
   return '<div class="goal' + (a >= n ? ' full' : '') + '"><div class="row between"><b class="pf t-m">' + t('home.goal.title') + '</b><span class="sub">' + (setting === 'all' ? t('home.goal.all') : t('home.goal.min', { n })) +
     '</span><b class="count">' + t('home.goal', { a, b: n }) + '</b></div>' + way + '</div>';
 }
-/* RF-SEQ-04 / RF-SEQ-05: a positive message after a missed day, or the shield that saved the streak. */
+/* RF-SEQ-04 / RF-SEQ-05: a positive message after a missed day, or the shield that saved the streak. RF-MOE-05: the coins to start with, and the way to the shop. */
 function noticesHtml(P) {
-  return Engine.notices(P).map(n => '<div class="notice card ' + n.type + '" role="status">' + icon(n.type === 'shield' ? 'shield' : 'sprout') + '<span class="grow">' +
-    (n.type === 'shield' ? t('notice.shield') : t('notice.reset', { Pet: petWithArticle(P.activePet, true), _g: petG(P.activePet) })) +
-    '</span><button class="btn sm" data-act="notice-ok" data-id="' + n.id + '">' + t('common.ok') + '</button></div>').join('');
+  return Engine.notices(P).map(n => '<div class="notice card ' + n.type + '" role="status">' + icon({ shield: 'shield', shop: 'shop' }[n.type] || 'sprout') + '<span class="grow">' +
+    t('notice.' + n.type, { n: n.coins, Pet: petWithArticle(P.activePet, true), _g: petG(P.activePet) }) +
+    '</span><button class="btn sm' + (n.type === 'shop' ? ' gold" data-s="shop' : '') + '" data-act="notice-ok" data-id="' + n.id + '">' + t(n.type === 'shop' ? 'nav.shop' : 'common.ok') + '</button></div>').join('');
 }
-ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); };
+ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); if (d.s) go(d.s); };
 SCREENS.home = {
   after() {
     const P = currentProfile();
@@ -65,7 +65,7 @@ SCREENS.home = {
       '<div class="empty">' + icon('hand') + '<p>' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : t('home.empty')) + '</p></div>';
     const goal = goalBox(info, waitingToday(P)), box = boxButton(P), pot = potCard();
     return kidShell('home', '<div class="casa"><div class="col-l"><div class="front">' + houseScene(P, { missing: Engine.isMissing(S, P) }) + hud(P) + '</div><div id="msg-slot">' + noticesHtml(P) + '</div>' +
-      (goal || box ? '<div class="quest card">' + goal + '<div id="box-slot">' + box + '</div></div>' : '') + '<div id="pot-slot">' + pot + '</div></div><div class="col-r"><div class="sec-t"><h2 class="pf t-m grow">' + t('home.today') +
+      (goal || box ? '<div class="quest card">' + goal + '<div id="box-slot">' + box + '</div></div>' : '') + '<div id="pot-slot">' + pot + (S.familyName ? '' : enterCard()) + '</div></div><div class="col-r"><div class="sec-t"><h2 class="pf t-m grow">' + t('home.today') +
       '</h2><span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span><button class="ibtn" data-act="tour" aria-label="' + t('tour.help') + '" title="' + t('tour.help') + '">' + icon('help') + '</button></div><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
   },
 };

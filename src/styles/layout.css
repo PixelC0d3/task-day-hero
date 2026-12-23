@@ -27,6 +27,8 @@
   .shell>.main{padding:0}
   .page{max-width:640px;padding:calc(24px + var(--sat)) 24px 32px}
 }
+/* lying phone: all the buttons of the side rail in view */
+@media (min-width:760px) and (max-height:579px){.nav{gap:2px;padding-top:calc(6px + var(--sat));padding-bottom:calc(6px + var(--sab))}.nav button{flex:1;min-height:48px;padding:2px 0;font-size:12px}}
 .grid-auto{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:640px){.grid-auto{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1000px){.grid-auto{grid-template-columns:repeat(3,minmax(0,1fr))}}

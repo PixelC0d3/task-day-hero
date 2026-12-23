@@ -1,6 +1,6 @@
 'use strict';
 /* Family pot (RF-V1-02): one shared goal for all the kids, no ranking. The stars of tasks and day bonuses
- * fill it (boxes and duplicates do not); when it is full everybody gets the prize the parents chose. */
+ * fill it (coins do not); when it is full everybody gets the prize the parents chose. */
 
 /** The parents start a pot with a goal from RULES.potGoals and the prize text. */
 Engine.startPot = (S, goal, prize) => {

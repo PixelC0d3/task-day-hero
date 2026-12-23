@@ -1,6 +1,8 @@
 'use strict';
 /* T14 · Streak: this week (done, shield, rest, today), record, shields and the next boxes (RF-SEQ-05, RF-SEQ-07). */
 
+/** The streak and the trophies share one button of the menu. */
+const honorTabs = now => tabRow('nav', [['streak', () => icon('fire')], ['trophies', () => icon('trophy')]], now, 'nav.');
 const DAY_ICON = { done: 'fire_s', shield: 'shield_s', rest: 'moon_s', waiting: 'clock_s' };
 SCREENS.streak = {
   render() {
@@ -14,7 +16,7 @@ SCREENS.streak = {
     }).join('');
     const next = Engine.nextBoxes(P, 7).map((b, i) => '<li title="' + t('tier.' + b.tier) + '"><b>' + t(i ? 'streak.next.day' : 'streak.next.first', { n: b.streak }) + '</b>' + sprite(b.tier, 4) +
       '<small>' + (i ? '' : t('tier.' + b.tier)) + (b.voucher ? icon('ticket_s', '" title="' + t('box.voucher')) : '') + (b.shield ? icon('shield_s', '" title="' + t('streak.shield')) : '') + '</small></li>').join('');
-    return kidShell('streak', '<div class="page wide">' + kidHead(P, 'night', t('nav.streak'), icon('fire') + '<span><b>' + tn('celeb.streak', P.streak) + '</b><br>' + t('streak.best', { n: P.bestStreak }) + '</span>', P.streak ? 'happy' : 'idle') +
+    return kidShell('trophies', '<div class="page wide">' + kidHead(P, 'night', t('nav.streak'), icon('fire') + '<span><b>' + tn('celeb.streak', P.streak) + '</b><br>' + t('streak.best', { n: P.bestStreak }) + '</span>', P.streak ? 'happy' : 'idle') + honorTabs('streak') +
       '<div class="cols"><div class="card"><h2 class="sec">' + t('streak.week') + '</h2><ol class="week">' + week + '</ol>' +
       '<p class="sub keys">' + Object.keys(DAY_ICON).map(st => '<span>' + icon(DAY_ICON[st]) + t('streak.st.' + st) + '</span>').join('') + '</p></div>' +
       '<div class="card"><h2 class="sec">' + t('streak.shields') + '</h2><div class="row"><span class="shields">' + [0, 1].map(i => icon('shield', i < P.shields ? '' : 'off')).join('') + '</span><b class="grow">' +

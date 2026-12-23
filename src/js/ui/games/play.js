@@ -1,5 +1,5 @@
 'use strict';
-/* Play area (RF-JOG-01): simple games with the kid's companion. They give no stars, so the tasks stay the way to earn them.
+/* Play area (RF-JOG-01): simple games with the kid's companion. They give coins for the shop (RF-MOE-02); stars come only from tasks.
  * Each game file registers itself in GAME[id] = { id, start(root, ctx), fit?(), own?, action? } and draws only inside `root`.
  * fit: the screen changed its size. own: the game paints its own scenery. action: the time only runs after "Go!". */
 
@@ -35,7 +35,9 @@ SCREENS.play = {
       return '<button class="card gcard" data-act="game-open" data-g="' + id + '"><span class="gpic g-' + id + '"><span class="gsc">' + Scenery.html('g_' + id, 2, 'still') + '</span>' + sprite('g_' + id, 4) + '</span>' +
         '<b class="pf">' + t('game.' + id) + '</b><small>' + (rec ? icon('cup_s') + rec : t('game.' + id + '.hint')) + '</small></button>';
     }).join('');
-    return page(t('play.sub', { Pet }), 'happy', '<div class="gcards">' + cards + '</div><p class="sub ctr mt">' + t('play.note') + '</p>');
+    const c = Engine.coinsToday(P);
+    return page(t('play.sub', { Pet }), 'happy', '<div class="card row coinday">' + icon('coin') + '<span class="grow"><b>' + t(c.today < c.max ? 'play.coins' : 'play.coins.full') + '</b><span class="bar"><b style="width:' + c.today / c.max * 100 +
+      '%"></b></span></span>' + (c.today < c.max ? '<b>' + t('home.goal', { a: c.today, b: c.max }) + '</b>' : '') + '</div><div class="gcards">' + cards + '</div><p class="sub ctr mt">' + t('play.note') + '</p>');
   },
 };
 ACTIONS['game-open'] = d => go('game', { id: d.g });
@@ -47,7 +49,7 @@ const Play = {
   token: 0,
   ctx() {
     const P = currentProfile();
-    return { P, name: esc(P.name), pet: P.activePet, acc: P.equipped.pet, Pet: petWithArticle(P.activePet, true), token: Play.token };
+    return { P, name: esc(P.name), pet: P.activePet, acc: Engine.petWear(P), Pet: petWithArticle(P.activePet, true), token: Play.token };
   },
   attach(id) {
     const stage = $('#gstage');
@@ -104,16 +106,19 @@ const Play = {
   end(id, ctx, { win, value, title, big, label, text }) {
     const P = ctx.P, kind = GAME_RECORD[id], key = id === 'memory' ? 'memory' + value.pairs : id;
     const record = kind === 'win' ? Engine.recordGame(P, key, win ? 'w' : win === false ? 'l' : 'd', 'win') : Engine.recordGame(P, key, kind === 'low' ? value.moves : value, kind);
+    const got = Engine.gameCoins(P, id, { win, value });
     const best = kind === 'low' ? t('play.fewest', { n: P.games[key] }) : gameRecordText(P, id);
     save();
     Sound.play(win === false ? 'pop' : 'approve');
     openModal('<div class="celeb gameend' + (win === false ? ' lost' : '') + '" role="dialog" aria-modal="true" aria-labelledby="ge-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' +
       '<h2 class="pf t-l" id="ge-t">' + title + '</h2><div class="celeb-stage">' + Scenery.html('g_' + id, 3) + avatarFigure(P, 6, { state: win === false ? 'idle' : 'cheer' }) +
       petFigure(ctx.pet, ctx.acc, 6, '', win === false ? (id === 'volley' ? 'idle' : 'happy') : 'party') + '</div>' +
+      (got.coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: got.coins }) + '</p>' : '') + (got.today < got.max ? '' : '<small class="b">' + t('play.coins.full') + '</small>') +
       (big != null ? '<p class="gresult pf">' + (label ? '<small>' + label + '</small>' : '') + big + '</p>' : '') + (text || win === false ? '<p class="b big">' + (text || t('game.lost')) + '</p>' : '') +
       (record ? '<p class="rec pf">' + icon('trophy') + t('game.record') + '</p>' : best ? '<p class="sub best">' + icon('cup_s') + best + '</p>' : '') +
-      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><button class="btn" data-act="game-exit">' + t('game.exit') + '</button></div></div>',
+      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><div class="row gap"><button class="btn" data-act="game-exit">' + t('game.exit') + '</button><button class="btn toshop" data-act="game-shop" aria-label="' + t('nav.shop') + ' · ' + t('home.coins', { n: P.coins }) + '">' + icon('shop') + '<span>' + t('nav.shop') + '<small>' + formatNumber(P.coins) + icon('coin_s') + '</small></span></button></div></div></div>',
     { locked: true, bare: true });
+    holdTaps(900); // the last taps of the game do not skip the result
     if (win !== false) setTimeout(() => burst($('#layer .gameend .celeb-stage'), 24), 200);
   },
 };
@@ -132,6 +137,7 @@ SCREENS.game = {
 };
 ACTIONS['game-exit'] = () => { closeModal(); Play.stop(); go('play'); };
 ACTIONS['game-again'] = () => { closeModal(); Play.restart(); };
+ACTIONS['game-shop'] = () => { closeModal(); Play.stop(); go('shop'); }; // the coins just won, and what they buy
 window.addEventListener('resize', () => { const G = Play.cur && ui.screen === 'game' && GAME[Play.cur.id]; if (G && G.fit) G.fit(); });
 
 /* ---------- helpers for the games ---------- */
@@ -226,7 +232,7 @@ const Sparks = {
 
 /* ---------- parents: when the kids can play (RF-JOG-06) ---------- */
 const GAMES_MODES = ['on', 'after', 'off'];
-PANEL_ROWS.push({ order: 40, icon: 'games', label: () => t('games.pref'), value: () => t('games.pref.' + (S.settings.games || 'on')), act: 'games-pref' });
+PANEL_ROWS.push({ group: 'kids', order: 10, icon: 'games', label: () => t('games.pref'), value: () => t('games.pref.' + (S.settings.games || 'on')), act: 'games-pref' });
 ACTIONS['games-pref'] = () => openModal('<h2 class="pf t-m">' + t('games.pref.title') + '</h2><p class="sub">' + t('games.pref.text') + '</p><div class="choices mt">' +
   GAMES_MODES.map((m, i) => choiceCard(['games', 'check', 'lock'][i], t('games.pref.' + m), t('games.pref.' + m + '.text'),
     'data-act="games-set" data-v="' + m + '"', (S.settings.games || 'on') === m)).join('') +

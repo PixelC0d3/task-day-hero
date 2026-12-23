@@ -1,7 +1,9 @@
 'use strict';
 /* Family pot for the parents (RF-V1-02): start it (goal + prize), follow it, mark the prize as given, or cancel it. */
 
-PANEL_ROWS.push({ order: 55, icon: 'jar', label: () => t('pot.title'), value: () => (S.pot.active ? formatNumber(S.pot.progress) + '/' + formatNumber(S.pot.goal) : t('pot.off')), act: 'go-pot' });
+/** The pot in the Rewards tab: how it is going, or what it is for. */
+const potSummary = () => panelCard('jar', t('pot.title'), (S.pot.active ? '<p><b>' + esc(S.pot.prize) + '</b></p><p class="sub">' + t('pot.progress', { a: formatNumber(S.pot.progress), b: formatNumber(S.pot.goal) }) + '</p><span class="bar"><b style="width:' + Math.round(S.pot.progress / S.pot.goal * 100) + '%"></b></span>' :
+  '<p class="sub">' + t('pot.setup.text') + '</p>') + '<button class="btn navy mt" data-act="go-pot">' + t(S.pot.active ? 'pot.open' : 'pot.start') + '</button>');
 ACTIONS['go-pot'] = () => { ui.potGoal = S.pot.goal; go('pot'); };
 PANEL_CARDS.push({
   order: 21,
@@ -14,6 +16,7 @@ PANEL_CARDS.push({
 
 SCREENS.pot = {
   parent: true,
+  tab: 'rewards',
   render() {
     if (!parentsUnlocked()) return '';
     const pot = S.pot;
@@ -34,7 +37,7 @@ SCREENS.pot = {
         '<button class="btn gold mt2" data-act="pot-start">' + t('pot.start') + '</button></div>' +
         (pot.last ? '<p class="sub mt">' + t('pot.last', { prize: esc(pot.last.prize), day: formatDate(pot.last.deliveredAt.slice(0, 10)) }) + '</p>' : '');
     }
-    return '<div class="page">' + parentHeader(t('pot.title'), 'panel-back') + body + '</div>';
+    return '<div class="page">' + parentHeader(t('pot.title'), 'tab-back') + body + '</div>';
   },
 };
 ACTIONS['pot-goal'] = d => { ui.potGoal = Number(d.v); ui.potPrize = $('#pot-prize').value; render(); };

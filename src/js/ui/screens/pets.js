@@ -20,7 +20,7 @@ SCREENS.pets = {
       const st = P.pets[sp.id], mine = sp.id === P.activePet, name = '<b class="pf t-m">' + t('pet.' + sp.id) + '</b>', gold = sp.legendary ? ' legend' : '';
       if (!st) return '<div class="card petcard locked' + gold + '">' + petPlate(sp.id, petFigure(sp.id, null, 4, 'sil') + '<span class="pill">' + icon('star_s') + formatNumber(sp.cost) + '</span>') + name + petProgress(P, sp) + '</div>';
       return '<button class="card petcard' + (mine ? ' active' : '') + gold + '" data-act="pet-open" data-pet="' + sp.id + '">' +
-        petPlate(sp.id, petFigure(sp.id, mine ? P.equipped.pet : null, 4)) + name + hearts(st.friendship) + (mine ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</button>';
+        petPlate(sp.id, petFigure(sp.id, mine && Engine.petWear(P), 4)) + name + hearts(st.friendship) + (mine ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</button>';
     }).join('');
     return kidShell('pets', '<div class="page wide">' + kidHead(P, 'backyard', t('nav.pets'), icon('paw_s') + t('pets.count', { a: PETS.filter(sp => P.pets[sp.id]).length, b: PETS.length })) +
       '<div class="pet-grid">' + cards + '</div></div>');
@@ -38,7 +38,7 @@ SCREENS.pet = {
     const isActive = sp.id === P.activePet;
     return kidShell('pets', '<div class="page wide petpage"><div><div class="topbar"><button class="ibtn" data-act="nav" data-s="pets" aria-label="' + t('common.back') + '">' + icon('back') + '</button>' +
       '<h1 class="pf t-l grow">' + t('pet.' + sp.id) + '</h1>' + (isActive ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</div>' +
-      '<div class="scene framed petstage">' + Scenery.html(sp.id === 'rosinha' ? 'amazon' : 'backyard') + '<div class="actors">' + petFigure(sp.id, isActive ? P.equipped.pet : null, 'var(--ps)') + '</div></div>' +
+      '<div class="scene framed petstage">' + Scenery.html(sp.id === 'rosinha' ? 'amazon' : 'backyard') + '<div class="actors">' + petFigure(sp.id, isActive && Engine.petWear(P), 'var(--ps)') + '</div></div>' +
       '<p class="b center mt mb">' + t('species.' + sp.id) + ' · ' + t('personality.' + sp.id) + '</p>' + (isActive ? '' : '<button class="btn sky" data-act="pet-adopt" data-pet="' + sp.id + '">' + icon('paw') + t('celeb.adopt') + '</button>') + '</div>' +
       '<div><div class="card"><div class="row between"><b>' + t('pets.friendship') + ' · ' + t('pets.level', { n: lv }) + '</b>' + hearts(st.friendship) + '</div>' +
       '<div class="bar"><b style="width:' + st.friendship + '%"></b></div><small class="sub">' + (st.friendship >= FRIENDSHIP.max ? t('pets.friend.max') : t('pets.friend.next', { n: nextAt - st.friendship })) + '</small>' +
@@ -55,10 +55,9 @@ function petCareHtml(P, petId) {
   const can = Engine.canCuddle(P, petId);
   const treats = ITEMS.filter(it => it.type === 'treat' && Engine.owns(P, it.id));
   return '<button class="btn mt' + (can ? ' gold' : '') + '" data-act="pet-cuddle" data-pet="' + petId + '"' + (can ? '' : ' disabled') + '>' +
-    (can ? icon('hand') + t('pets.cuddle') + ' +' + FRIENDSHIP.perPet : icon('check') + t('pets.cuddled')) + '</button>' +
-    '<h3 class="lbl">' + t('bag.tab.treat') + '</h3>' + (treats.length ? '<div class="treats">' + treats.map(it => '<button class="card treat" data-act="pet-treat" data-pet="' + petId + '" data-i="' + it.id + '">' +
-      itemIcon(it.id, 4) + '<span><b>' + t('item.' + it.id) + '</b><small>×' + P.inventory[it.id] + ' · +' + it.friendship + icon('heart_s') + '</small></span></button>').join('') + '</div>' :
-      '<p class="sub">' + t('pets.noTreats') + '</p>');
+    (can ? icon('hand') + '<span>' + t('pets.cuddle') + '<small>+' + COINS.cuddle + ' ' + icon('coin_s') + '</small></span>' : icon('check') + t('pets.cuddled')) + '</button>' +
+    '<h3 class="lbl">' + t('bag.tab.treat') + '</h3>' + (treats.length ? '' : '<p class="sub">' + t('pets.noTreats') + '</p>') + '<div class="treats">' + treats.map(it => '<button class="card treat" data-act="pet-treat" data-pet="' + petId + '" data-i="' + it.id + '">' +
+      itemIcon(it.id, 4) + '<span><b>' + t('item.' + it.id) + '</b><small>×' + P.inventory[it.id] + ' · +' + it.friendship + icon('heart_s') + '</small></span></button>').join('') + shopLink('treat', 'treat') + '</div>';
 }
 /** The pet of the page answers: a heart, and a jump or a bite. */
 function petLove(state) {
@@ -77,7 +76,10 @@ function afterCare(added, petId, state) {
   toast(added > 0 ? t('pets.friend.plus', { n: added, Pet: petWithArticle(petId, false) }) : t('pets.friend.max'));
   startCelebrations(P);
 }
-ACTIONS['pet-cuddle'] = d => { const n = Engine.cuddle(S, currentProfile(), d.pet); if (n) afterCare(n, d.pet, 'happy'); };
+ACTIONS['pet-cuddle'] = d => {
+  const n = Engine.cuddle(S, currentProfile(), d.pet);
+  if (n) { afterCare(n, d.pet, 'happy'); coinUp($('.petstage .petfig'), COINS.cuddle); }
+};
 ACTIONS['pet-treat'] = d => {
   const n = Engine.giveTreat(S, currentProfile(), d.pet, d.i);
   if (n === null) return;

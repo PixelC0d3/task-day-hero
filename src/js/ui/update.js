@@ -126,4 +126,4 @@ function startUpdates() {
   setInterval(() => { checkUpdate(); offerUpdate(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 }
-PANEL_ROWS.push({ order: 95, icon: 'refresh', label: () => t('update.check'), value: () => 'v' + APP.build, act: 'update-check' });
+PANEL_ROWS.push({ group: 'about', order: 10, icon: 'refresh', label: () => t('update.check'), value: () => 'v' + APP.build, act: 'update-check' });

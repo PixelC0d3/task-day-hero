@@ -305,27 +305,30 @@ test('UC-08 / RN-19: clock moved back → nothing processed, no box, parents war
 });
 
 /* ---------- boxes and items ---------- */
-test('RF-CX-04 / RN-10..13: box stars inside the range, item by the odds, duplicates become stars', () => {
+test('RF-CX-04 / RN-10..13 / RF-MOE-01: box coins inside the range, item by the odds, duplicates become coins, never stars', () => {
   const T = loadEngine();
   const { S, P } = setup(T, '2026-12-16T10:00', 0);
-  S.settings.starMultiplier = 2; // RN-03: does not change boxes
+  S.settings.starMultiplier = 2; // RN-03: does not change coins
+  const stars = P.starsTotal, credits = S.credits.length;
   for (const tier of T.TIERS) {
     for (let i = 0; i < 60; i++) {
       P.pendingBoxes.push({ id: 'b' + i, earnedOn: '2026-11-01', tier: tier.id, streakAt: tier.minStreak, voucher: false });
-      const before = P.starsTotal;
+      const before = P.coins;
       const r = T.Engine.openBox(S, P);
-      assert.ok(r.stars >= tier.stars[0] && r.stars <= tier.stars[1], tier.id + ' stars ' + r.stars);
+      assert.ok(r.coins >= tier.coins[0] && r.coins <= tier.coins[1], tier.id + ' coins ' + r.coins);
       assert.ok(tier.odds[r.rarity] > 0, tier.id + ' rarity ' + r.rarity);
       assert.equal(T.ITEM[r.item].rarity, r.rarity);
-      assert.equal(P.starsTotal - before, r.stars + r.dupStars);
-      if (r.duplicate) assert.equal(r.dupStars, T.DUPLICATE_STARS[r.rarity]);
+      assert.ok(!T.ITEM[r.item].shop, 'what is only in the shop never comes in a box');
+      assert.equal(P.coins - before, r.coins + r.dupCoins);
+      if (r.duplicate) assert.equal(r.dupCoins, T.DUPLICATE_COINS[r.rarity]);
     }
   }
   const epics = T.CATALOG.filter(i => i.rarity === 'epic');
   assert.ok(epics.every(i => P.inventory[i.id] === 1), 'unique items are never given twice');
   P.pendingBoxes.push({ id: 'x', earnedOn: '2026-11-02', tier: 'crystal', streakAt: 30, voucher: false });
   const r = T.Engine.openBox(S, P);
-  assert.deepEqual([r.duplicate, r.dupStars], [true, 40], 'RF-CX-06: all epics owned → +40');
+  assert.deepEqual([r.duplicate, r.dupCoins], [true, 40], 'RF-CX-06: all epics owned → +40');
+  assert.deepEqual([P.starsTotal, S.credits.length], [stars, credits], 'stars come only from tasks');
   assert.equal(T.Engine.openBox(S, P), null);
 });
 
@@ -351,7 +354,14 @@ test('RN-18 / RN-14 / RF-ITM-03/04: oldest box first, voucher on milestones, equ
   assert.equal(T.Engine.equip(P, 'bg_beach'), true);
   assert.equal(T.Engine.equip(P, 'royal_tiara'), false, 'not owned');
   assert.equal(T.Engine.equip(P, 'bone_treat'), false, 'treats are not equipped');
-  assert.deepEqual(plain(P.equipped), { head: 'cap', pet: null, background: 'bg_beach' });
+  assert.deepEqual(plain(P.equipped), { head: 'cap', background: 'bg_beach', petBack: null, petNeck: null, petHead: null });
+  // the companion wears one thing in each place, together
+  for (const id of ['party_hat', 'bowtie', 'red_collar', 'flying_cape', 'golden_bell']) P.inventory[id] = 1;
+  for (const id of ['party_hat', 'bowtie', 'red_collar', 'flying_cape']) assert.equal(T.Engine.equip(P, id), true);
+  assert.deepEqual(plain(T.Engine.petWear(P)), ['flying_cape', 'red_collar', 'party_hat'], 'in drawing order; the collar took the place of the bow tie');
+  T.Engine.unequip(P, T.Engine.slotOf('flying_cape'));
+  T.Engine.equip(P, 'golden_bell'); // only Mingau wears it
+  assert.deepEqual(plain(T.Engine.petWear(P)), P.activePet === 'mingau' ? ['golden_bell', 'party_hat'] : ['party_hat']);
 });
 
 test('RF-TAR-01: create, validate, edit, reorder and delete tasks (stars stay)', () => {
@@ -359,7 +369,11 @@ test('RF-TAR-01: create, validate, edit, reorder and delete tasks (stars stay)',
   const { S, P } = setup(T, '2026-12-16T10:00', 0, { tasks: 2 });
   const bad = T.Engine.saveTask(S, { title: '  ', stars: 60, days: [], profiles: [] });
   assert.deepEqual(Object.keys(bad.errors).sort(), ['days', 'profiles', 'stars', 'title']);
-  assert.equal(T.Engine.validateTask(S, { title: 'x'.repeat(31), stars: 5, days: [1], profiles: [P.id] }).errors.title, 'long');
+  const named = title => T.Engine.validateTask(S, { title, stars: 5, days: [1], profiles: [P.id] }).errors.title;
+  assert.deepEqual([named('x'.repeat(60)), named('x'.repeat(61))], [undefined, 'long'], 'RN-21: up to 60 letters');
+  // every ready-made name can be opened in the editor and saved again, in both languages
+  for (const lang of T.APP.languages) { T.setLanguage(lang); for (const x of T.TASK_TEMPLATES) assert.equal(named(T.t('tpl.' + x.id)), undefined, lang + ' ' + x.id); }
+  T.setLanguage('pt-BR');
   const ok = T.Engine.saveTask(S, { title: ' Regar  as plantas ', icon: '🪴', stars: 7, days: [3, 1, 3], profiles: [P.id, 'ghost'], required: false, trusted: true });
   assert.equal(ok.ok, true);
   assert.deepEqual(plain(T.Engine.validateTask(S, ok.task).value.days), [1, 3]);
@@ -790,4 +804,78 @@ test('RF-JOG-06: the parents decide when the games open; records keep the best r
   T.Engine.recordGame(P, 'ttt', 'd', 'win');
   assert.deepEqual(plain(P.games), { blocks: 300, memory6: 12, ttt: { w: 1, l: 0, d: 1 } });
   assert.equal(T.GameRules.memory.deck(['a', 'b', 'c'], 2, Math.random).length, 4);
+});
+
+/* ---------- coins and the shop ---------- */
+test('RF-MOE-01/02: playing gives coins and never stars; the games stop giving at the limit of the day', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  const stars = P.starsTotal, E = T.Engine;
+  assert.equal(P.coins, T.COINS.start, 'every kid starts with a gift');
+  assert.deepEqual(plain(E.gameCoins(P, 'ttt', { win: true })), { coins: 5, today: 5, max: 60 });
+  assert.deepEqual([E.gameCoins(P, 'ttt', { win: null }).coins, E.gameCoins(P, 'ttt', { win: false }).coins], [3, 2], 'a draw and a defeat give something too');
+  assert.equal(E.gameCoins(P, 'memory', { win: true, value: { pairs: 10, moves: 20 } }).coins, 12);
+  assert.equal(E.gameCoins(P, 'bubbles', { win: true, value: 30 }).coins, 8);
+  assert.equal(E.gameCoins(P, 'blocks', { win: true, value: 90000 }).coins, T.GAME_COINS_MAX);
+  assert.deepEqual(plain(E.gameCoins(P, 'checkers', { win: true })), { coins: 10, today: 60, max: 60 }, 'only what is left of the day');
+  assert.equal(E.gameCoins(P, 'checkers', { win: true }).coins, 0);
+  assert.equal(P.coins, T.COINS.start + 60);
+  let pokes = 0;
+  for (let i = 0; i < 9; i++) pokes += E.pokePet(P);
+  assert.equal(pokes, T.COINS.pokesPerDay);
+  const before = P.coins;
+  assert.ok(E.cuddle(S, P, 'capi') > 0);
+  assert.equal(E.cuddle(S, P, 'capi'), 0, 'one cuddle a day');
+  assert.equal(P.coins - before, T.COINS.cuddle);
+  T.at('2026-12-17T09:00');
+  assert.deepEqual(plain(E.coinsToday(P)), { today: 0, max: 60 }, 'a new day');
+  assert.equal(E.pokePet(P), 1);
+  assert.deepEqual([P.starsTotal, S.credits.length], [stars, 0], 'stars come only from tasks');
+  for (const id of Object.keys(T.GAME_COINS)) assert.ok(E.gameCoins(Object.assign({}, P, { coinDay: null }), id, { win: false, value: id === 'memory' ? { pairs: 6 } : 0 }).coins > 0, id + ' always gives something');
+});
+
+test('RF-MOE-03/04: the shop sells food again and again, the rest once, and never without coins', () => {
+  const T = loadEngine();
+  const { S, P } = setup(T, '2026-12-16T10:00', 0);
+  const E = T.Engine;
+  for (const type of ['treat', 'pet', 'avatar', 'background']) {
+    const shelf = E.shop(type), prices = shelf.map(it => E.price(it.id));
+    assert.ok(shelf.length >= 5, type + ' ' + shelf.length);
+    assert.deepEqual(prices, prices.slice().sort((a, b) => a - b), 'from the cheapest');
+    for (const it of shelf) assert.ok(T.hasKey('item.' + it.id), 'item.' + it.id + ' has a name');
+  }
+  assert.ok(E.shop('pet').every(it => !it.pet && it.slot), 'nothing that belongs to one pet');
+  assert.ok(['neck', 'head', 'back'].every(slot => E.shop('pet').some(it => it.slot === slot)));
+  assert.deepEqual([E.price('sticker_gold'), E.price('golden_bell'), E.price('santa_hat'), E.price('nothing')], [null, null, null, null], 'stickers, exclusive and season items are not for sale');
+  P.coins = 60;
+  assert.deepEqual(plain(E.buy(P, 'carrot_treat')), { ok: true, price: 8 });
+  assert.equal(E.buy(P, 'carrot_treat').ok, true);
+  assert.deepEqual([P.inventory.carrot_treat, P.coins], [2, 44]);
+  assert.equal(E.buy(P, 'hibiscus').ok, true);
+  assert.deepEqual([P.coins, E.owns(P, 'hibiscus')], [4, true]);
+  assert.deepEqual(plain(E.buy(P, 'hibiscus')), { ok: false, code: 'owned' });
+  assert.deepEqual(plain(E.buy(P, 'rocket_pack')), { ok: false, code: 'poor', missing: 346 });
+  assert.deepEqual(plain(E.buy(P, 'golden_bell')), { ok: false, code: 'none' });
+  assert.equal(P.coins, 4, 'nothing is charged when it does not sell');
+  assert.equal(E.giveTreat(S, P, 'capi', 'carrot_treat'), 3);
+  assert.equal(T.CATALOG.length, 24, 'the collection is still the 24 of the boxes');
+});
+
+test('RF-DAD-06 / RF-MOE-01: data from 1.6.0 gets the first coins, the news of the shop once, and the pet keeps its accessory', () => {
+  const T = loadEngine();
+  T.at('2026-12-16T10:00');
+  const { S, P } = withProfile(T);
+  const old = plain(S), p = old.profiles[0];
+  for (const k of ['coins', 'coinDay']) delete p[k];
+  delete old.familyName;
+  Object.assign(p, { starsTotal: 420, inventory: { bowtie: 1, cap: 1, bg_beach: 1 }, equipped: { head: 'cap', pet: 'bowtie', background: 'bg_beach' } });
+  const now = T.migrate(old), q = now.profiles[0];
+  assert.deepEqual([q.starsTotal, q.coins, now.familyName], [420, T.COINS.start, '']);
+  assert.deepEqual(plain(q.equipped), { head: 'cap', background: 'bg_beach', petBack: null, petNeck: 'bowtie', petHead: null });
+  assert.deepEqual(plain(T.Engine.notices(q).map(c => [c.type, c.coins])), [['shop', T.COINS.start]]);
+  const again = T.migrate(plain(now)).profiles[0];
+  assert.equal(T.Engine.notices(again).length, 1, 'the news is given once');
+  assert.equal(T.Engine.notices(P).length, 0, 'a new kid sees the shop in the tour');
+  assert.equal(T.Engine.setFamilyName(now, '  Família   Silva  '), 'Família Silva');
+  assert.equal(T.Engine.setFamilyName(now, 'x'.repeat(80)).length, T.RULES.familyNameMax);
 });

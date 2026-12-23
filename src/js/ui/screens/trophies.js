@@ -21,7 +21,7 @@ SCREENS.trophies = {
     // earned first (newest first), then the locked ones closest to done
     const locked = ACHIEVEMENTS.filter(a => !P.achievements[a.id]).sort((x, y) => y.value(P) / y.goal - x.value(P) / x.goal);
     earned.sort((x, y) => (P.achievements[x.id] < P.achievements[y.id] ? 1 : -1));
-    return kidShell('trophies', '<div class="page wide">' + kidHead(P, 'house', t('nav.trophies'), earned.length ? icon('cup_s') + t('trophy.count', { a: earned.length, b: ACHIEVEMENTS.length }) : t('trophy.empty'), earned.length ? 'happy' : 'idle') +
+    return kidShell('trophies', '<div class="page wide">' + kidHead(P, 'house', t('nav.trophies'), earned.length ? icon('cup_s') + t('trophy.count', { a: earned.length, b: ACHIEVEMENTS.length }) : t('trophy.empty'), earned.length ? 'happy' : 'idle') + honorTabs('trophies') +
       '<ul class="grid-auto">' + earned.map(a => trophyBadge(a, true, '', P)).join('') + locked.map(a => trophyBadge(a, false, '', P)).join('') + '</ul></div>');
   },
 };

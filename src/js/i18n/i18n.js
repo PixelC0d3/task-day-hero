@@ -1,5 +1,5 @@
 'use strict';
-/* Translation engine (RNF-11, RF-V1-06). Dictionaries register themselves in I18N['<lang>'].
+/* Translation engine (RNF-11, RF-V1-06). The texts are in texts.js.
  * Placeholders: {name} = variable. {o|a} = Portuguese gender agreement, picked by vars._g ('m' | 'f'). */
 
 const I18N = {};

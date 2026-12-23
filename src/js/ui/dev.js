@@ -48,7 +48,7 @@ function devSheet() {
   const btn = (act, label) => '<button class="btn sm" data-act="' + act + '">' + label + '</button>';
   openModal('<h2 class="pf t-m">🧪 ' + t('dev.tools') + '</h2><p class="sub">' + t('dev.warn') + '</p>' +
     '<p class="lbl mt">' + t('dev.date') + '</p><div class="row gap">' + btn('dev-day', '⏩ ' + t('dev.day')) + btn('dev-miss', '💤 ' + t('dev.miss')) + btn('dev-real', '🕒 ' + t('dev.real')) + '</div>' +
-    (profs ? '<p class="lbl mt">' + t('dev.profile') + '</p><select class="field" id="dev-p">' + profs + '</select><div class="row gap mt">' + btn('dev-stars', '⭐ +100') + btn('dev-box', '🎁 ' + t('dev.box')) + btn('dev-reset', '♻️ ' + t('dev.reset')) + '</div>' : '') +
+    (profs ? '<p class="lbl mt">' + t('dev.profile') + '</p><select class="field" id="dev-p">' + profs + '</select><div class="row gap mt">' + btn('dev-stars', '⭐ +100') + btn('dev-coins', '🪙 +100') + btn('dev-box', '🎁 ' + t('dev.box')) + btn('dev-reset', '♻️ ' + t('dev.reset')) + '</div>' : '') +
     '<p class="lbl mt">' + t('dev.rarity') + '</p><div class="seg">' + RARITIES.concat(Engine.season() ? ['seasonal'] : []).map(r => '<button data-act="dev-rarity" data-r="' + r + '" aria-pressed="' + (Engine.forcedRarity === r) + '">' + t('rarity.' + r) + '</button>').join('') + '</div>' +
     '<div class="row gap mt2"><button class="btn rose" data-act="dev-off">' + t('dev.off') + '</button><button class="btn ghost" data-act="modal-close">' + t('common.close') + '</button></div>');
 }
@@ -63,6 +63,7 @@ ACTIONS['dev-miss'] = () => {
 };
 ACTIONS['dev-real'] = () => { devBackToRealDate(); closeModal(); devTick(); };
 ACTIONS['dev-stars'] = () => { const P = devProfile(); if (P) { Engine.credit(S, P, 100, 'dev'); commit(); toast('+100 ⭐ ' + P.name); } };
+ACTIONS['dev-coins'] = () => { const P = devProfile(); if (P) { Engine.earnCoins(P, 100); commit(); toast('+100 🪙 ' + P.name); } };
 ACTIONS['dev-box'] = () => {
   const P = devProfile();
   if (!P) return;

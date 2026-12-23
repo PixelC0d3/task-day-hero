@@ -5,7 +5,8 @@
 const TOUR_STEPS = [
   ['hello', null],
   ['tasks', '#tasks'],
-  ['stars', '#hud .stats'],
+  ['stars', '#hud .stats .pill'],
+  ['coins', '#hud .coins'],
   ['goal', '.casa .goal'],
   ['box', '#box-slot .boxbtn'],
   ['streak', '#hud .hud2'],
@@ -30,7 +31,7 @@ function showTour() {
   if (!tour || !P) return;
   const [key, sel] = tour.steps[tour.i];
   const target = sel && $(sel);
-  if (target) target.scrollIntoView({ block: 'center', behavior: 'auto' });
+  if (target) target.scrollIntoView({ block: innerHeight < 480 ? 'start' : 'center', behavior: 'auto' }); // lying phone: room for the bubble
   const last = tour.i === tour.steps.length - 1;
   ui.celebration = '<div class="tour' + (target ? '' : ' center') + '" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-spot" aria-hidden="true"></div>' +
     '<div class="tour-bubble card"><span class="ctr">' + petFigure('capi', null, 4, '', 'happy') + '<br><small class="sub">' + t('tour.step', { a: tour.i + 1, b: tour.steps.length }) + '</small></span><div class="grow"><p class="b" id="tour-t">' +

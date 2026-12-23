@@ -11,14 +11,11 @@ function avatarFigure(P, scale, opts) {
 }
 const avatarClass = P => Looks.classFor(P.look || LOOK_PRESETS[P.avatar]);
 
-/** Pet with its accessory, always on the right place (RF-V1-04). state: idle, happy, sad, sleep, party, walk, eat. */
-function petFigure(petId, accessoryId, scale, cls, state) {
-  const it = ITEM[accessoryId];
-  const wear = it && it.type === 'pet' && (!it.pet || it.pet === petId) ? it : null;
-  // what the pet always wears (Capi's orange) comes off when there is a hat
-  const st = PetPlay.states(petId), over = wear && wear.slot === 'neck' && st.over; // asleep, the head goes over what is around the neck
-  const list = [PET[petId].wears && !(wear && wear.slot === 'head') ? { id: PET[petId].wears, slot: 'head' } : null, wear].filter(Boolean);
-  return '<span class="fig petfig' + (cls ? ' ' + cls : '') + '" data-pet="' + petId + '" data-st="' + (state || 'idle') + '" data-seed="' + PetPlay.seed(petId + scale) + '" style="--s:' + scale + '">' +
+/** Pet with its accessories, always on the right place (RF-V1-04). worn: null, one id or a list. state: idle, happy, sad, sleep, party, walk, eat. */
+function petFigure(petId, worn, scale, cls, state) {
+  const list = petOutfit(petId, worn);
+  const st = PetPlay.states(petId), over = list.some(w => w.slot === 'neck') && st.over, tail = PetPlay.beyond(petId, list); // asleep, the head goes over what is around the neck
+  return '<span class="fig petfig' + (cls ? ' ' + cls : '') + '" data-pet="' + petId + '" data-st="' + (state || 'idle') + '" data-seed="' + PetPlay.seed(petId + scale) + '" style="--s:' + scale + (tail > 0 ? ';--r:' + tail : '') + '">' +
     '<i class="sp pet-' + petId + ' body" aria-hidden="true"></i>' + list.map(w => '<i class="sp sp-' + w.id + ' acc" data-i="' + w.id + '" data-slot="' + w.slot + '" aria-hidden="true"></i>').join('') +
     (over ? '<i class="sp pet-' + petId + ' top" style="--o:' + (over[0] - st.sleep[0]) + '" aria-hidden="true"></i>' : '') + '</span>';
 }
@@ -33,7 +30,7 @@ function petFace(id) {
 /** Top of a kid's screen: a strip of scenery with the companion, the title and what the pet says. big: 1 = twice the height, 2 = taller, with the pet under the words. */
 function kidHead(P, scene, title, text, state, big) {
   return '<header class="khead' + (big ? ' big' + (big > 1 ? ' tall' : '') : '') + '">' + Scenery.html(scene) + '<div class="grow"><h1 class="pf ' + (!big && title.length > 18 ? 't-m' : 't-l') + '">' + title + '</h1>' + (text ? '<p class="bubble">' + text + '</p>' : '') + '</div>' +
-    petFigure(P.activePet, P.equipped.pet, 'var(--ps)', '', state) + '</header>';
+    petFigure(P.activePet, Engine.petWear(P), 'var(--ps)', '', state) + '</header>';
 }
 /** Pet name with the Portuguese article: "A Capi", "o Bicudo". English has no article. */
 function petWithArticle(id, capital) {
@@ -49,7 +46,7 @@ function houseScene(P, opts) {
   const night = scene === 'night' || dayPart() === 'night';
   return '<div class="scene ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' + Scenery.html(scene) + '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
     '<span class="petwrap' + (opts.missing ? ' missing' : '') + '"' + (opts.id ? ' data-still="1"' : ' id="petwrap" data-act="pet-poke"') + ' data-night="' + (night ? 1 : 0) + '" title="' + t('home.petPoke') + '">' +
-    petFigure(pet, P.equipped && P.equipped.pet, 'var(--ps)', '', opts.missing ? 'sad' : 'idle') + sprite('zzz', 'var(--ps)', 'zz') +
+    petFigure(pet, Engine.petWear(P), 'var(--ps)', '', opts.missing ? 'sad' : 'idle') + sprite('zzz', 'var(--ps)', 'zz') +
     (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble') + '</span>' : '') + '</span></div></div>';
 }
 
@@ -99,7 +96,7 @@ function stepsBar(n) {
 }
 
 /* ---------- kid shell: bottom navigation (phone) or side rail (tablet/PC) ---------- */
-const NAV = [['home', 'home'], ['play', 'games'], ['streak', 'fire'], ['bag', 'bag'], ['pets', 'paw'], ['trophies', 'trophy']];
+const NAV = [['home', 'home'], ['play', 'games'], ['shop', 'shop'], ['bag', 'bag'], ['pets', 'paw'], ['trophies', 'trophy']];
 function kidShell(active, inner) {
   const nav = NAV.filter(n => n[0] !== 'play' || S.settings.games !== 'off').map(([id, pic]) => '<button data-act="nav" data-s="' + id + '"' + (active === id ? ' aria-current="page"' : '') +
     '>' + icon(pic) + t('nav.' + id) + '</button>').join('');
@@ -164,7 +161,17 @@ function petCheer(state) {
   const h = w.lastElementChild;
   setTimeout(() => h.remove(), 1000);
 }
-ACTIONS['pet-poke'] = () => { petCheer(); Sound.play('pop'); };
+/** Coins that come out of a pet, beside its heart (RF-MOE-02); the counter of the house changes at once. */
+function coinUp(pet, n) {
+  const r = pet.getBoundingClientRect(), hud = $('#hud-coins');
+  floatText({ left: r.left - r.width / 3, width: r.width, top: r.top }, '+' + n + icon('coin_s'));
+  if (hud) hud.textContent = formatNumber(currentProfile().coins);
+}
+ACTIONS['pet-poke'] = () => {
+  petCheer();
+  Sound.play('pop');
+  if (Engine.pokePet(currentProfile())) { save(); coinUp($('#petwrap'), 1); }
+};
 
 /* ---------- items: sprite, sticker or background thumbnail ---------- */
 function itemIcon(id, scale, cls) {

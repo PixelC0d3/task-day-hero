@@ -20,6 +20,7 @@ function approveRow(e) {
 }
 SCREENS.approve = {
   parent: true,
+  tab: 'panel',
   render() {
     if (!parentsUnlocked()) return '';
     const groups = Engine.queue(S);
@@ -28,7 +29,7 @@ SCREENS.approve = {
       g.entries.map(approveRow).join('') + '</div></section>').join('') :
       '<div class="empty">' + petFigure('capi', null, 6) + '<p class="mt">' + t('approve.empty') + '</p></div>';
     const everyone = groups.length > 1 ? '<button class="btn teal mt" data-act="apr-all">' + t('approve.everyone') + '</button>' : '';
-    return '<div class="page wide">' + parentHeader(t('approve.title'), 'panel-back') + body + everyone + '</div>';
+    return '<div class="page wide">' + parentHeader(t('approve.title'), 'tab-back') + body + everyone + '</div>';
   },
 };
 function afterApproval(P, before, stars) {

@@ -338,7 +338,7 @@ def _(a):
     for x, y, r in ((13, 17, 12), (26.6, 7, 5), (27, 24, 3.6)):
         b = fill(a, a.ell(x, y, r), ['#F4FDFF', '#CFF3FF', '#9ADBF7', '#6DBBE8'], line='#2C6E9A', ball=(x + r * .2, y + r * .2, r * 1.15, r * 1.15))
         fill(a, a.ell(x - r * .44, y - r * .46, r * .22, r * .18), '#FFFFFF', inside=b)
-    fill(a, star_shape(a, 13, 17.6, 7.4), 'gold', line=R['gold'][3])
+    fill(a, heart_shape(a, 13, 17.4, 1.02), 'pink', line=R['pink'][3])
 
 
 @game('g_memory', 32, 28)

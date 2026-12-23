@@ -5,8 +5,8 @@ const House = {
   x: 0, goal: 0, right: false, mode: 'idle', until: 0, last: 0, awake: 0,
   /** How far the pet can go to each side, in art pixels: from beside the kid to the edge of the scene. */
   room(el) {
-    const s = el.closest('.scene'), z = parseFloat(getComputedStyle(el).getPropertyValue('--ps')) / 2 || 2, me = el.getBoundingClientRect(), kid = s.querySelector('.kidfig').getBoundingClientRect();
-    return [Math.round((kid.right - me.left) / z + this.x) - 4, Math.round((s.getBoundingClientRect().right - me.right) / z + this.x)];
+    const s = el.closest('.scene'), tail = +el.querySelector('.petfig').style.getPropertyValue('--r'), z = parseFloat(getComputedStyle(el).getPropertyValue('--ps')) / 2 || 2, me = el.getBoundingClientRect(), kid = s.querySelector('.kidfig').getBoundingClientRect();
+    return [Math.round((kid.right - me.left) / z + this.x) - 4, Math.round((s.getBoundingClientRect().right - me.right) / z + this.x) - tail];
   },
   asleep(el) { return el.dataset.night === '1' && PetPlay.now() > this.awake; },
   reset() { this.x = this.goal = 0; this.right = false; this.mode = 'idle'; this.until = 0; },

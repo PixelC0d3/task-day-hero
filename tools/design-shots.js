@@ -2,14 +2,15 @@
 // A Playwright snippet: run it with the Playwright MCP (browser_run_code_unsafe, filename tools/design-shots.js)
 // or any Playwright script that has a `page`, with the app served by `node tools/serve.mjs 5199` (its /__cloud stands in
 // for the online family). Phone 390x844 @2x, in Portuguese. Afterwards delete .cloud-dev.json.
-// Flows: A one device for everyone (Ana and Leo) · B the parents' phone (Bia, online family) · C the kid's phone · D games.
+// Flows: A one device for everyone (Ana and Leo) · B the parents' phone (Bia, online family) · C the kid's phone · D games and the shop ·
+// E a kid who already plays enters the family.
 async (page) => {
   const browser = page.context().browser();
   const D = 'docs/design/telas/';
   const out = { errs: [], shots: [] };
   const mk = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR' }); const p = await c.newPage(); p.on('pageerror', e => out.errs.push(String(e))); return { c, p }; };
   const screen = (p, s) => p.waitForFunction(s => typeof ui !== 'undefined' && ui.screen === s, s, { timeout: 15000 });
-  const shot = async (p, name, full) => { await p.waitForTimeout(350); await p.screenshot({ path: D + name + '.png', fullPage: !!full }); out.shots.push(name); };
+  const shot = async (p, name, full) => { await p.evaluate(() => { const el = document.querySelector('#toast'); if (el) el.classList.remove('on'); }); await p.waitForTimeout(350); await p.screenshot({ path: D + name + '.png', fullPage: !!full }); out.shots.push(name); };
   const pin = async p => { for (const k of '1234') await p.click('[data-act="pin-key"][data-k="' + k + '"]'); await p.waitForTimeout(700); };
   const has = async (p, sel) => (await p.$$(sel)).length > 0;
   const kid = async (p, name, g, a, pet, shots) => {
@@ -33,6 +34,7 @@ async (page) => {
     await p.click('[data-act="start-parent"]'); await screen(p, 'start-parent');
     if (shots) await shot(p, '02-familia-nova-ou-existente');
     await p.click('[data-act="family-new"]'); await screen(p, 'setup');
+    await p.fill('#fam-name', 'Família Silva');
     if (shots) await shot(p, '03-criar-familia');
     await p.click('[data-act="setup-go"]'); await p.waitForSelector('[data-act="pin-key"]');
     if (shots) await shot(p, '04-pin');
@@ -80,6 +82,9 @@ async (page) => {
   await shot(A.p, '18-aprovar');
   await A.p.evaluate(() => go('panel')); await screen(A.p, 'panel');
   await shot(A.p, '19-painel', true);
+  // the other tabs of the parents' area
+  const tab = async (id, name, full) => { await A.p.click('.nav [data-s="' + id + '"]'); await screen(A.p, id); await A.p.evaluate(() => scrollTo(0, 0)); await shot(A.p, name, full); };
+  await tab('rewards', '39-premios'); await tab('family', '40-familia'); await tab('report', '41-relatorio'); await tab('settings', '42-ajustes');
   await A.p.click('[data-act="device-pick"]'); await A.p.waitForSelector('[data-act="device-set"]');
   await shot(A.p, '20-este-aparelho');
   await A.p.click('.sheet [data-act="modal-close"]');
@@ -92,7 +97,7 @@ async (page) => {
   await A.p.evaluate(() => scrollTo(0, 0));
   await shot(A.p, '28-modelos-no-painel');
   // D · games (RF-JOG-01..06): the parents' choice, the locked area, the list and some games
-  await A.p.evaluate(() => go('panel'));
+  await A.p.evaluate(() => go('settings'));
   await A.p.click('[data-act="games-pref"]'); await A.p.waitForSelector('[data-act="games-set"]');
   await shot(A.p, '34-pais-jogos');
   await A.p.click('[data-act="games-set"][data-v="after"]');
@@ -116,7 +121,15 @@ async (page) => {
   await A.p.evaluate(() => { Bubbles.st.score = 23; Bubbles.st.time = 0.05; });
   await A.p.waitForTimeout(1200);
   await shot(A.p, '35-fim-de-jogo');
-  await A.p.evaluate(() => { closeModal(); Play.stop(); go('panel'); });
+  // the shop (RF-MOE-03, RF-MOE-04): the shelf, trying something on, and the pet dressed at home
+  await A.p.evaluate(() => { closeModal(); Play.stop(); const P = S.profiles[0]; P.coins = 420; save(); ui.shopTab = 'pet'; go('shop'); });
+  await shot(A.p, '36-loja');
+  await A.p.click('[data-act="shop-item"][data-i="pirate_hat"]'); await A.p.waitForSelector('[data-act="shop-buy"]');
+  await shot(A.p, '37-loja-comprar');
+  await A.p.click('[data-act="shop-buy"]'); await A.p.waitForTimeout(500);
+  await A.p.evaluate(() => { closeModal(); const P = S.profiles[0]; ['flower_lei', 'flying_cape'].forEach(id => Engine.buy(P, id)); ['pirate_hat', 'flower_lei', 'flying_cape'].forEach(id => Engine.equip(P, id)); save(); go('home'); });
+  await shot(A.p, '38-pet-vestido');
+  await A.p.evaluate(() => { go('panel'); });
   await A.p.click('.phead .btn[data-act="panel-exit"]');
   await A.p.waitForTimeout(300);
   out.backTo = await A.p.evaluate(() => ui.screen + ':' + (ui.profileId && Engine.profile(S, ui.profileId).name));
@@ -149,6 +162,19 @@ async (page) => {
   await C.p.reload(); await screen(C.p, 'home');
   await shot(C.p, '26-celular-da-crianca');
   out.kidReload = await C.p.evaluate(() => ui.screen + ':' + deviceMode());
-  await B.c.close(); await C.c.close();
+
+  // E · a kid who already plays on her own device enters the family with the code (RF-PER-09)
+  const E = await mk();
+  await newFamily(E.p, [['Nina', 'F', 'girl_3', 'caramelo']], false);
+  await E.p.click('[data-act="setup-where"][data-w="together"]'); await E.p.waitForSelector('[data-act="setup-done"]');
+  await E.p.click('[data-act="setup-done"]'); await screen(E.p, 'players');
+  await E.p.evaluate(() => { const P = S.profiles[0]; P.tutorialDone = true; P.starsTotal = 120; save(); document.querySelector('[data-act="family-enter"]').scrollIntoView({ block: 'center' }); });
+  await shot(E.p, '43-entrar-em-uma-familia');
+  await E.p.click('[data-act="family-enter"]'); await E.p.waitForSelector('[data-act="pin-key"]'); await pin(E.p); await screen(E.p, 'family-join');
+  await E.p.fill('#join-code', code); await E.p.click('[data-act="join-go"]'); await screen(E.p, 'family-bring');
+  await shot(E.p, '44-quem-entra');
+  await E.p.click('[data-act="bring-go"]'); await screen(E.p, 'home');
+  out.bring = await E.p.evaluate(() => S.familyName + ':' + S.profiles.map(P => P.name + P.starsTotal).join('+'));
+  await B.c.close(); await C.c.close(); await E.c.close();
   return out;
 }

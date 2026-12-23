@@ -2,8 +2,6 @@
 /* Rewards: star multiplier and the vouchers list (RF-PAI-03); vouchers earned by each kid, marked as used by the parents (RF-ITM-06, RF-CX-07). */
 
 const fmtMult = m => '×' + formatNumber(m);
-PANEL_ROWS.push({ order: 50, icon: 'ticket', label: () => t('rewards.title'), value: () => fmtMult(S.settings.starMultiplier) + ' · ' + S.rewards.filter(r => r.active).length, act: 'go-rewards' });
-ACTIONS['go-rewards'] = () => go('rewards');
 PANEL_CARDS.push({
   order: 20,
   render() {
@@ -17,6 +15,7 @@ ACTIONS['voucher-use'] = d => { if (Sync.useVoucher(S, d.p, d.v)) { commit(); to
 
 SCREENS.rewards = {
   parent: true,
+  tab: 'rewards',
   render() {
     if (!parentsUnlocked()) return '';
     const mult = RULES.multipliers.map(m => '<button data-act="mult" data-v="' + m + '" aria-pressed="' + (S.settings.starMultiplier === m) + '">' + fmtMult(m) + '</button>').join('');
@@ -25,13 +24,13 @@ SCREENS.rewards = {
     const earned = S.profiles.map(P => P.vouchers.length ? '<div class="mt"><b class="row">' + faceBadge(P) + esc(P.name) + '</b><ul class="rows">' + P.vouchers.slice().reverse().map(v =>
       '<li class="' + (v.used ? 'used' : '') + '"><span class="grow">' + esc(v.text) + '<small>' + formatDate(v.earnedOn) + (v.used ? ' · ' + t('rewards.usedOn', { day: formatDate(v.usedAt.slice(0, 10)) }) : '') + '</small></span>' +
       (v.used ? icon('check_s') : '<button class="btn sm teal" data-act="voucher-use" data-p="' + P.id + '" data-v="' + v.id + '">' + t('rewards.use') + '</button>') + '</li>').join('') + '</ul></div>' : '').join('');
-    return '<div class="page">' + parentHeader(t('rewards.title'), 'panel-back') +
-      panelCard('star', t('rewards.mult'), '<p class="sub">' + t('rewards.mult.text') + '</p><div class="seg days mt">' + mult + '</div>') +
+    return '<div class="page wide">' + parentHeader(t('pnav.rewards')) + '<div class="pgrid"><div class="col">' + potSummary() +
+      panelCard('star', t('rewards.mult'), '<p class="sub">' + t('rewards.mult.text') + '</p><div class="seg days mt">' + mult + '</div>') + '</div><div class="col">' +
       panelCard('ticket', t('rewards.list'), '<p class="sub">' + t('rewards.list.text', { days: VOUCHER_MILESTONES.join(', ') }) + '</p>' +
       '<ul class="rows rlist mt">' + (list || '<li class="sub">' + t('rewards.empty') + '</li>') + '</ul>' +
       '<div class="row gap mt"><input class="field grow" id="reward-new" maxlength="' + RULES.rewardTextMax + '" placeholder="' + t('rewards.placeholder') + '" autocomplete="off"><button class="btn navy" data-act="reward-add">' + t('rewards.add') + '</button></div>' +
       '<div class="chips mt">' + ['rewards.idea.1', 'rewards.idea.2', 'rewards.idea.3', 'rewards.idea.4'].map(k => '<button class="chip" data-act="reward-idea" data-v="' + esc(t(k)) + '">' + t(k) + '</button>').join('') + '</div>') +
-      (earned ? panelCard('gift', t('rewards.earned'), earned) : '') + '</div>';
+      (earned ? panelCard('gift', t('rewards.earned'), earned) : '') + '</div></div></div>';
   },
 };
 ACTIONS.mult = d => { if (Engine.setMultiplier(S, d.v)) { commit(); toast(t('rewards.mult.saved', { m: fmtMult(S.settings.starMultiplier) })); } };

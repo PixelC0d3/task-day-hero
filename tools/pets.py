@@ -550,7 +550,7 @@ def rosinha(pose):
         a.layer(a.limb([(x, y), (x + n, y)], 0.5), '#F2FDFF', inside=pond)
     if p['lie']:
         a.over = set()  # upright: what she wears stays in front
-    return a.done(head, neck, (31, 12 - b))
+    return a.done(head, neck, (34, 15 - b))
 
 
 # ---------------------------------------------------------------- maned wolf
@@ -599,7 +599,7 @@ def guara(pose):
     a.mouth(7, 19.6, '#7A4A44')
     a.put(BLUSH, 20.4, 15.4, {'R': '#F58A6C'}, head)
     a.eyes((16.6, 11), (8.8, 10.6), '#B06A24', CALM)
-    return a.done(a.at(16.6, 4.4), a.at(22, 22.4), (33, 16 - b))
+    return a.done(a.at(16.6, 4.4), a.at(22, 22.4), (33, (29 if p['lie'] else 16) - b))
 
 
 # ---------------------------------------------------------------- jaguar (legendary)

@@ -2,9 +2,9 @@
 /* Panel cards: week summary per profile (RF-PAI-04) and the backup reminder (RF-DAD-04). */
 
 PANEL_CARDS.push({
-  order: 5,
+  order: 11,
   render() {
-    if (!S.profiles.length) return '';
+    if (!S.profiles.length || (S.cloud && S.cloud.error !== 'gone')) return ''; // an online family has its copy in the server
     const age = Engine.backupAge(S);
     if (age !== null && age <= RULES.backupReminderDays) return '';
     return '<div class="card alert">' + icon('save') + '<p class="grow">' + (age === null ? t('backup.never') : t('backup.old', { n: age })) + '</p><button class="btn sm navy" data-act="go-data">' + t('data.export') + '</button></div>';
@@ -26,7 +26,7 @@ PANEL_CARDS.push({
       '<b>' + (start === thisWeek ? t('summary.this') : formatDate(start) + ' – ' + formatDate(Dates.add(start, 6))) + '</b>' +
       '<button class="ibtn sm" data-act="summary-week" data-w="' + next + '" aria-label="' + t('summary.next') + '"' + (next > thisWeek ? ' disabled' : '') + '>' + icon('right') + '</button></div>' +
       '<table class="sumtab"><thead><tr><th></th>' + cols.map(([pic, label]) => '<th title="' + label + '">' + icon(pic) + '</th>').join('') + '</tr></thead>' +
-      '<tbody>' + rows + '</tbody></table><p class="sub keys">' + cols.map(([pic, label]) => '<span>' + icon(pic) + label + '</span>').join('') + '</p><button class="btn sm navy mt" data-act="go-report">' + t('report.open') + '</button>');
+      '<tbody>' + rows + '</tbody></table><p class="sub keys">' + cols.map(([pic, label]) => '<span>' + icon(pic) + label + '</span>').join('') + '</p>');
   },
 });
 ACTIONS['summary-week'] = d => { ui.summaryWeek = d.w; render(); };

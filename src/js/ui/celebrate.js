@@ -36,10 +36,10 @@ ACTIONS['celeb-adopt'] = d => {
 };
 const CELEB_SOUND = { task: 'star', tasks: 'star', day: 'approve', pet: 'unlock', level: 'unlock', exclusive: 'unlock', party: 'approve', trophy: 'unlock' };
 const petG = id => (PET[id] && PET[id].gender === 'f' ? 'f' : 'm');
-const plusStars = n => '<span class="plus" aria-label="' + t('home.stars', { n }) + '">+' + n + icon('star') + '</span>';
+const plusStars = (n, pic) => '<span class="plus" aria-label="' + t(pic ? 'home.coins' : 'home.stars', { n }) + '">+' + n + icon(pic || 'star') + '</span>';
 /** The pet celebrating in the kid's house (or in the yard, for a new pet). */
 function celebStage(P, petId, extra, o) {
-  o = Object.assign({ scene: (ITEM[P.equipped.background] || { scene: 'house' }).scene, item: petId === P.activePet ? P.equipped.pet : null, state: 'happy' }, o);
+  o = Object.assign({ scene: (ITEM[P.equipped.background] || { scene: 'house' }).scene, item: petId === P.activePet && Engine.petWear(P), state: 'happy' }, o);
   return '<div class="celeb-stage ' + (o.cls || '') + '">' + Scenery.html(o.scene, 3) + petFigure(petId, o.item, 6, '', o.state) + '<i class="heart">' + icon('heart') + '</i>' + (extra || '') + '</div>';
 }
 const CELEBRATIONS = {
@@ -53,8 +53,7 @@ const CELEBRATIONS = {
     '<p class="streakbig">' + sprite('fire', 6, 'hop') + '<b>' + c.streak + '</b><span>' + tn('celeb.streak', c.streak).replace(c.streak, '') + '</span></p>' +
     '<p class="b">' + icon('star_s') + ' ' + t('celeb.bonus', { n: c.bonus }) + '</p>' + (c.shield ? '<p class="b">' + icon('shield_s') + ' ' + t('celeb.shield') + '</p>' : '') + '<div>' + sprite(c.tier, 8, 'wob') + '</div>' +
     '<p class="b big">' + t('celeb.box', { box: t('tier.' + c.tier) }) + '</p><div class="row ctr gap">' +
-    (typeof openBoxFromCelebration === 'function' ? '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button>' :
-      '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>') + '</div>',
+    '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next">' + t('celeb.later') + '</button></div>',
   level: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.level', { n: c.level }) + '</h2>' + celebStage(P, c.pet) +
     '<p class="b big">' + t('celeb.level.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><p>' + hearts(FRIENDSHIP.levels[c.level - 1]) + '</p>' +
     '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>',

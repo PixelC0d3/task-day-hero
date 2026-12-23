@@ -6,7 +6,7 @@ const APP = {
   storageKey: 'patinhas_v1', // localStorage key (requirements, section 6)
   devKey: 'patinhas_v1_dev', // test-mode clock (RF-DEV-02)
   version: 1,                // data schema version, used by migrations (RF-DAD-06)
-  build: '1.6.0',
+  build: '1.7.0',
   author: 'Pixel Codes',
   itch: 'https://pixelcodes.itch.io/task-day-hero', // the game's page (footer)
   home: 'https://pixelc0d3.github.io/task-day-hero/', // where the app installs from (GitHub Pages); the itch.io copy sends people here
@@ -23,7 +23,8 @@ const RULES = {
   maxProfiles: 6,          // RN-21
   maxTasksPerDay: 20,      // RN-21 per profile
   nameMax: 12,             // RN-21
-  taskTitleMax: 30,        // RN-21
+  taskTitleMax: 60,        // RN-21
+  familyNameMax: 24,       // RN-21
   taskStarsMin: 1,
   taskStarsMax: 50,
   historyDays: 120,        // RF-DAD-07

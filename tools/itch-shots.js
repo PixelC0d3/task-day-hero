@@ -12,6 +12,7 @@ async (page) => {
     setClock(Dates.add(real, -25) + 'T09:00');
     const S = newState();
     S.settings.lang = 'en';
+    S.familyName = 'Silva family';
     await Engine.setPin(S, '1234');
     const kids = [{ name: 'Ana', gender: 'F', avatar: 'girl_1', pet: 'capi' }, { name: 'Leo', gender: 'M', avatar: 'boy_2', pet: 'caramelo' }, { name: 'Bia', gender: 'F', avatar: 'girl_3', pet: 'mingau' }];
     const Ps = kids.map(k => Engine.createProfile(S, k));
@@ -42,6 +43,7 @@ async (page) => {
       Engine.takeCelebrations(P); P.celebrations = []; P.tutorialDone = true;
     });
     Clock.offsetMinutes = 0;
+    S.lastBackupAt = Dates.stamp(); // no reminder in the picture of the parents
     Store.save(S);
   };
   const dir = '.playwright-mcp/shots'; // relative to where the Playwright server runs: the project folder
@@ -81,6 +83,8 @@ async (page) => {
   await shot('p16-ttt', () => { Play.stop(); go('game', { id: 'ttt' }); Ttt.play(4, 'x'); }, 1300);
   await shot('p17-volley', () => { Play.stop(); go('game', { id: 'volley' }); }, 3800); // past the countdown: the ball in the air and the target on the sand
   await p.evaluate(() => { Play.stop(); go('home'); });
+  // the shop, with coins to spend and the pet dressed
+  await shot('p18-shop', () => { const P = S.profiles[0]; P.coins = 240; ['pirate_hat', 'flying_cape'].forEach(id => { Engine.give(P, id); Engine.equip(P, id); }); go('shop'); });
   // box reveal: a new item (only for this shot, Ana keeps just what she is wearing)
   const trimmed = await p.evaluate(s => { const st = JSON.parse(s); const A = st.profiles[0]; const keep = new Set(Object.values(A.equipped)); for (const id of Object.keys(A.inventory)) if (!keep.has(id)) delete A.inventory[id]; return JSON.stringify(st); }, snap);
   const tries = [];

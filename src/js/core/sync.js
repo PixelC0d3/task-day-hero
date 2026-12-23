@@ -1,7 +1,7 @@
 'use strict';
 /* Online family, game side. The app still works offline on each device; when the family is online, the devices
  * meet through the sync server (Cloud), which keeps encrypted documents with a version each:
- *   'plan'          tasks, rewards, rules, pot, PIN: the parents can change it on any device;
+ *   'plan'          the family's name, tasks, rewards, rules, pot, PIN: the parents can change it on any device;
  *   'p_<profile>'   one kid's progress (profile, history, credits, share of the pot): written only by the device
  *                   that hosts that kid, the only one that runs the game for them, so nothing is counted twice.
  * The server refuses a write made over an old version; the app then pulls, merges and writes again.
@@ -35,8 +35,15 @@ const Sync = {
       mirrors: [], mine: [], claiming: [],      // kids played elsewhere; documents this device writes; kids it is taking
       commands: [], removed: [],                 // part of the plan
       applied: {}, acked: {}, shares: {},        // commands done here / seen done by the other hosts; their pot shares
-      potRound: null, lastSync: null, error: null,
+      potRound: null, lastSync: null, error: null, build: APP.build,
     };
+  },
+  /** The app was updated: the kids of other devices are read again. The older version left out what it did not know (new
+   *  items), and that copy must not become the real one if a kid comes to play here. */
+  updated(c) {
+    if (c.build === APP.build) return;
+    for (const id of c.mirrors) delete c.versions[Sync.docName(id)];
+    c.build = APP.build;
   },
 
   /* ---------- what each document holds ---------- */
@@ -47,11 +54,13 @@ const Sync = {
     return clone({
       v: 1, pinHash: S.pinHash, pinSalt: S.pinSalt, securityQuestion: S.securityQuestion, securityAnswerHash: S.securityAnswerHash,
       settings, tasks: S.tasks, rewards: S.rewards, pot: { active, goal, prize, round, last }, commands: S.cloud.commands, removed: S.cloud.removed,
+      familyName: S.familyName, // the last one, as in `receive`
     });
   },
   applyPlan(S, p) {
     Object.assign(S, { pinHash: p.pinHash, pinSalt: p.pinSalt, securityQuestion: p.securityQuestion, securityAnswerHash: p.securityAnswerHash });
     for (const k of Sync.SHARED_SETTINGS) if (p.settings && k in p.settings) S.settings[k] = clone(p.settings[k]);
+    if ('familyName' in p) Engine.setFamilyName(S, p.familyName);
     S.tasks = clone(p.tasks || []);
     S.rewards = clone(p.rewards || []);
     Object.assign(S.pot, clone(p.pot || {}));
@@ -256,11 +265,14 @@ const Sync = {
     let changed = false;
     const plan = incoming.get('plan');
     if (plan) {
-      const local = Sync.plan(S);
-      Sync.applyPlan(S, !c.planBase || Sync.same(local, c.planBase) ? plan.doc : Sync.merge3(c.planBase, local, plan.doc));
-      c.planBase = plan.doc;
+      // the family's name is never erased by a device that does not have it: one still on 1.6.0 writes the plan without
+      // the name (ours goes with our next change: writing it back at once would never end), and one that has just updated writes ''
+      const named = p => (p.familyName ? p : Object.assign({}, p, { familyName: S.familyName }));
+      const local = Sync.plan(S), base = c.planBase && named(c.planBase), doc = named(plan.doc);
+      Sync.applyPlan(S, !base || Sync.same(local, base) ? doc : Sync.merge3(base, local, doc));
+      c.planBase = doc;
       c.versions.plan = plan.version;
-      c.sent.plan = Sync.hash(plan.doc);
+      c.sent.plan = Sync.hash('familyName' in plan.doc ? plan.doc : doc);
       changed = true;
     }
     for (const [name, got] of incoming) {
@@ -269,7 +281,7 @@ const Sync = {
       c.versions[name] = got.version;
       c.sent[name] = Sync.hash(doc);
       if (c.removed.some(r => r.id === id)) continue; // the parents removed this kid
-      if (c.claiming.includes(id)) { Sync.load(S, doc); changed = true; continue; } // the newest copy, still taking it
+      if (c.claiming.includes(id)) { Sync.load(S, doc); if (c.bringing) c.bringing = false; changed = true; continue; } // the newest copy, still taking it
       const P = Engine.profile(S, id);
       if (P && Engine.hosts(S, P)) {
         if (doc.host === c.device) continue; // our own document

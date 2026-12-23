@@ -9,7 +9,7 @@ function defaultSettings() {
 function newState() {
   return {
     version: APP.version, createdAt: Dates.stamp(), pinHash: null, pinSalt: null, securityQuestion: null, securityAnswerHash: null,
-    settings: defaultSettings(), rewards: [], lastSeenDate: null, lastBackupAt: null,
+    familyName: '', settings: defaultSettings(), rewards: [], lastSeenDate: null, lastBackupAt: null,
     profiles: [], tasks: [], log: [], credits: [],
     pot: { active: false, goal: 500, prize: '', progress: 0, round: 0, done: false, doneAt: null, by: {}, last: null },
     pinFails: 0, pinLockUntil: 0, clockWarning: null, storageError: false,
@@ -19,8 +19,8 @@ function newState() {
 function profileDefaults() {
   return {
     id: makeId('p'), name: '', gender: 'F', avatar: 'girl_1', look: null, activePet: 'capi', pets: {},
-    starsTotal: 0, streak: 0, bestStreak: 0, shields: 0, base: null, days: {},
-    equipped: { head: null, pet: null, background: null }, inventory: {}, collected: {}, vouchers: [], pendingBoxes: [], celebrations: [],
+    starsTotal: 0, coins: COINS.start, coinDay: null, streak: 0, bestStreak: 0, shields: 0, base: null, days: {},
+    equipped: {}, inventory: {}, collected: {}, vouchers: [], pendingBoxes: [], celebrations: [],
     lastPetCareDate: null, petCare: {}, lastApprovedDate: null,
     stats: { tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, achievements: {}, restDays: null, tutorialDone: false, games: {}, createdAt: Dates.stamp(),
     potRound: null, // the family pot round whose party this kid already had
@@ -31,15 +31,10 @@ function profileDefaults() {
 function normalizeProfile(p) {
   const o = Object.assign(profileDefaults(), p);
   const created = String(o.createdAt || Dates.stamp()).slice(0, 10);
-  if (Array.isArray(o.equipped)) { // early GDD draft: list of equipped item ids
-    const eq = { head: null, pet: null, background: null };
-    for (const id of o.equipped) {
-      const it = ITEM[id];
-      if (!it) continue;
-      if (it.type === 'avatar') eq.head = id; else if (it.type === 'pet') eq.pet = id; else if (it.type === 'background') eq.background = id;
-    }
-    o.equipped = eq;
-  } else o.equipped = Object.assign({ head: null, pet: null, background: null }, o.equipped || {});
+  // each item goes to its place: the early GDD draft had a list, and until 1.6.0 the pet had one place only ('pet')
+  const worn = Object.values(o.equipped || {});
+  o.equipped = Object.fromEntries(EQUIP_SLOTS.map(slot => [slot, null]));
+  for (const id of worn) if (Engine.slotOf(id)) o.equipped[Engine.slotOf(id)] = id;
   o.pets = Object.assign({}, o.pets || {});
   for (const sp of PETS) if (sp.starter && !o.pets[sp.id]) o.pets[sp.id] = { friendship: 0, unlockedAt: created, exclusiveGiven: false };
   for (const k of Object.keys(o.pets)) {
@@ -55,15 +50,17 @@ function normalizeProfile(p) {
   o.inventory = inv;
   o.collected = Object.assign({}, o.collected && typeof o.collected === 'object' ? o.collected : {});
   for (const k of Object.keys(inv)) o.collected[k] = true; // "X of 24" counts what was ever found
-  for (const slot of ['head', 'pet', 'background']) if (o.equipped[slot] && !inv[o.equipped[slot]]) o.equipped[slot] = null;
+  for (const slot of EQUIP_SLOTS) if (!inv[o.equipped[slot]]) o.equipped[slot] = null;
   o.stats = Object.assign({ tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, o.stats || {});
-  for (const k of ['starsTotal', 'streak', 'bestStreak', 'shields']) o[k] = Math.max(0, Math.floor(Number(o[k]) || 0));
+  for (const k of ['starsTotal', 'coins', 'streak', 'bestStreak', 'shields']) o[k] = Math.max(0, Math.floor(Number(o[k]) || 0));
   if (o.reached7 && o.bestStreak < RULES.legendaryStreak) o.bestStreak = RULES.legendaryStreak;
   delete o.reached7; delete o.lastBoxDate; delete o.lastSeenDate;
   if (!o.base || !o.base.date) o.base = { date: Dates.add(created, -1), streak: o.streak, shields: o.shields };
   if (!o.lastApprovedDate) o.lastApprovedDate = created;
   for (const k of ['vouchers', 'pendingBoxes', 'celebrations']) if (!Array.isArray(o[k])) o[k] = [];
   for (const k of ['days', 'petCare', 'achievements']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  // RF-MOE-01: a kid from before the shop gets the first coins and the news
+  if (p.coins == null && p.starsTotal != null) o.celebrations = o.celebrations.concat({ id: makeId('c'), at: Dates.stamp(), type: 'shop', coins: COINS.start });
   return o;
 }
 function normalizeState(s) {
@@ -79,7 +76,9 @@ function normalizeState(s) {
   out.credits = Array.isArray(s.credits) ? s.credits : [];
   out.pot = Object.assign(newState().pot, s.pot || {});
   if (!out.pot.by || typeof out.pot.by !== 'object') out.pot.by = {};
+  Engine.setFamilyName(out, out.familyName);
   out.cloud = s.cloud && typeof s.cloud === 'object' && s.cloud.family ? s.cloud : null;
+  if (out.cloud) Sync.updated(out.cloud);
   out.version = APP.version;
   return out;
 }

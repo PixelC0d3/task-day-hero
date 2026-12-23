@@ -31,7 +31,6 @@ function boxButton(P) {
 /* ---------- opening ---------- */
 ACTIONS['box-open'] = () => { if (currentProfile().pendingBoxes.length) { ui.box = { stage: 'shake', result: null }; showBox(); } };
 ACTIONS['celeb-box'] = () => { if (ui.celeb) ui.celeb.queue.shift(); ACTIONS['box-open'](); }; // from the "day complete" card
-function openBoxFromCelebration() { return true; }
 
 function showBox() {
   const P = currentProfile();
@@ -69,7 +68,7 @@ ACTIONS['box-tap'] = () => {
   if (!b.result) return closeBox();
   b.stage = 'opening';
   showBox();
-  setTimeout(() => { if (ui.box === b) { b.stage = 'reveal'; showBox(); } }, prefersReducedMotion() ? 50 : 1100);
+  setTimeout(() => { if (ui.box === b) { b.stage = 'reveal'; showBox(); } }, calmMotion() ? 50 : 1100);
 };
 ACTIONS['box-skip'] = () => {
   const b = ui.box;
@@ -83,7 +82,7 @@ ACTIONS['box-skip'] = () => {
 function prizeStage(r) {
   const it = ITEM[r.item], a = it.type === 'background' ? { w: 45, h: 28 } : PET_ANIMS[it.art] || SPRITE[it.art || r.item], h = 12 + Math.max(12, a.h);
   const tall = innerHeight > 699, z = Math.max(3, Math.min(tall ? 8 : 6, Math.floor(210 / a.w), Math.floor((tall ? 250 : 186) / h))), box = cls => sprite(r.box.tier + '_open', z * 2, cls);
-  return '<div class="celeb-stage item" style="--z:' + z + 'px;height:' + (48 + z * h) + 'px">' + box('bx') + itemIcon(r.item, z * 2, 'it') + box('bx fr') + plusStars(r.stars) + '</div>';
+  return '<div class="celeb-stage item" style="--z:' + z + 'px;height:' + (48 + z * h) + 'px">' + box('bx') + itemIcon(r.item, z * 2, 'it') + box('bx fr') + plusStars(r.coins, 'coin') + '</div>';
 }
 function revealHtml(P, r) {
   const it = ITEM[r.item];
@@ -95,7 +94,7 @@ function revealHtml(P, r) {
     seasonGarland(season) + '<h2 class="pf t-l" id="celeb-t">' + t(r.duplicate ? 'box.dup.title' : season ? 'season.got' : 'box.new') + '</h2>' +
     prizeStage(r) +
     '<p class="pf t-m">' + t('item.' + r.item) + '</p><p>' + rarityChip(r.rarity) + ' <span class="sub">' + t('itemtype.' + it.type) + '</span></p>' +
-    (r.duplicate ? '<p class="b dup">' + t('box.dup', { n: r.dupStars }) + '</p>' : '') +
+    (r.duplicate ? '<p class="b dup">' + t('box.dup', { n: r.dupCoins }) + '</p>' : '') +
     (r.voucher ? '<div class="voucher fact">' + icon('ticket') + '<span><b>' + t('box.voucher') + '</b><br>' + esc(r.voucher.text) + '</span></div>' : '') +
     '<div class="row ctr gap">' + (useNow ? '<button class="btn gold" data-act="box-use" autofocus>' + t('box.use') + '</button>' : '') +
     (more ? '<button class="btn teal" data-act="box-next"' + (useNow ? '' : ' autofocus') + '>' + t('box.next', { n: more }) + '</button>' : '') +
@@ -112,15 +111,14 @@ function closeBox() {
   ui.box = null;
   ui.celebration = null;
   if (ui.celeb && ui.celeb.queue.length) showCelebration();
-  else { ui.celeb = null; render(); } // the house redraws and shows any new pet unlocked by the box stars
+  else { ui.celeb = null; render(); } // the house shows the new coins and any trophy the box gave
 }
-const prefersReducedMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- T12 · What can I get? (RF-CX-05) ---------- */
 function oddsTable(tier) {
   return '<div class="odds">' + RARITIES.filter(r => tier.odds[r]).map(r => '<div class="orow">' + rarityChip(r) +
     '<span class="bar"><b style="width:' + tier.odds[r] + '%;background:var(--' + r + ')"></b></span><b>' + tier.odds[r] + '%</b></div>').join('') +
-    '<p class="sub">' + t('box.range', { a: tier.stars[0], b: tier.stars[1] }) + '</p></div>';
+    '<p class="sub">' + t('box.range', { a: tier.coins[0], b: tier.coins[1] }) + '</p></div>';
 }
 /** RF-V1-07: the season line of T12 (the season of the saved box, or today's). */
 function seasonOdds(P, season) {

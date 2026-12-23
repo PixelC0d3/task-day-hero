@@ -25,16 +25,40 @@
 .framed{border:4px solid var(--rim);width:100%}
 
 /* T5 · look editor */
-.look-top{--ps:6;position:sticky;top:0;z-index:3;display:flex;align-items:flex-end;height:164px;margin:0 -12px 8px;padding:0 0 12px calc(50% - 150px);overflow:hidden;border:solid var(--rim);border-width:4px 0}
+.look-top{--ps:6;position:sticky;top:0;z-index:3;display:flex;align-items:flex-end;height:164px;margin:0 -12px 4px;padding:0 0 12px calc(50% - 150px);overflow:hidden;border:solid var(--rim);border-width:4px 0}
 .look-top .btn{position:absolute;right:8px;bottom:12px}
-.tabs{flex-wrap:nowrap;margin-bottom:8px}
+.tabs{flex-wrap:nowrap;margin-bottom:4px}
 .tabs button{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:48px;min-height:60px;margin:4px 3px;padding:6px 1px 8px;font-size:12px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .opt{display:flex;justify-content:center;height:72px;padding:4px 0 0;overflow:hidden;line-height:0}
 .opts:not(.hair) .opt{height:108px;align-items:center;padding:0}
-.swatches{display:flex;flex-wrap:wrap;gap:4px}
-.swatch{--hi:var(--c);--lo:var(--c);--ln:var(--ink);--lip:0px;position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0}
-.swatch::after{content:"";position:absolute;inset:-5px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(48px,14%),1fr))}
+.swatch{--hi:var(--c);--lo:var(--c);--ln:var(--ink);--lip:0px;position:relative;display:grid;place-items:center;height:40px;padding:0}
+.swatch::after{content:"";position:absolute;inset:-4px}
+/* short screen: one part of the tab at a time, and the character needs no title */
+.lparts{display:var(--one,none);margin-bottom:4px}
+.lpart:not(.on),.lpart>.lbl{display:var(--all,block)}
+@media (max-height:699px){
+  .looked{--one:flex;--all:none}
+  .scr-wizard .topbar+h1,.scr-profile-look .page>.lbl{position:absolute;clip:rect(0 0 0 0)}
+  .scr-wizard .page{padding-top:calc(8px + var(--sat))}
+}
+/* phones: also where the page has more around the editor, and in the tab with three parts */
+@media (max-width:759px) and (max-height:999px){
+  .scr-profile-look .looked,.looked.p3{--one:flex;--all:none}
+  .scr-profile-look .sub{order:1}
+}
+/* the two tallest tabs, on phones where the system bars take part of the height */
+@media (max-width:759px) and (max-height:859px){
+  .lk-hair,.lk-clothes{--one:flex;--all:none}
+  .scr-profile-look .look-top{--ps:4;height:116px;padding-bottom:8px}
+}
+@media (max-width:759px) and (max-height:699px){
+  .scr-profile-look .page{padding-top:calc(8px + var(--sat));padding-bottom:calc(8px + var(--sab))}
+  .scr-profile-look .phead{margin-bottom:8px}
+  .scr-profile-look .mt,.scr-profile-look .mt2{margin-top:8px!important}
+}
+@media (max-width:759px) and (max-height:619px){.look-top{--ps:4;height:116px;padding-bottom:8px}}
 
 /* T2 · Who is playing? Each kid is a saved game */
 .pcard{display:flex;align-items:center;gap:12px;width:calc(100% - 8px);padding:0 12px 2px 0;text-align:left}
@@ -61,20 +85,21 @@
   .choices.three{--ps:6;grid-template-columns:repeat(3,1fr)}
   .choices.three .choice{flex-direction:column;padding:0 0 12px;text-align:center}
   .choices.three .plate{width:auto;align-self:stretch}
-  .looked{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
-  .look-top{--ps:10;top:16px;justify-content:center;height:370px;margin:4px 0;padding-left:0;border-width:4px}
-  .look-top .btn{top:8px;bottom:auto}
+  .looked{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  .look-top{top:8px;margin:4px 0;border-width:4px}
   .foot{margin:12px 0 -32px}
   .scr-setup .page,.scr-wizard .page{justify-content:center}
   .scr-setup .page>.grow,.scr-wizard .page>.grow{flex:0 0 12px}
   .scr-wizard .page{max-width:780px;padding-top:10px}
   .scr-wizard .khead{--ps:8;height:35vh}
   .scr-wizard .choices.three{--ps:8}
-  .scr-wizard .looked{grid-template-columns:300px 1fr}
-  .scr-wizard .look-top{--ps:12;height:min(56vh,560px)}
-  .scr-wizard .opts{--os:6}
-  .scr-wizard .opt{height:108px}
-  .scr-wizard .opts:not(.hair) .opt{height:156px}
   .scr-wizard .scene{--ps:8}
 }
+@media (min-width:760px) and (min-height:700px){
+  .look-top{--ps:10;top:16px;justify-content:center;height:370px;padding-left:0}
+  .look-top .btn{top:8px;bottom:auto}
+  .scr-wizard .look-top{--ps:12;height:min(56vh,560px)}
+  .scr-wizard .opts{--os:6}.scr-wizard .opt{height:108px}.scr-wizard .opts:not(.hair) .opt{height:156px}
+}
+@media (min-width:760px) and (max-height:699px){.opts.hair{grid-template-columns:repeat(6,1fr)}}
 @media (min-width:760px) and (min-height:1000px){.scr-wizard .khead{height:40vh}.scr-wizard .scene{--ps:10}.scr-wizard .opts{--os:8}.scr-wizard .opt{height:144px}.scr-wizard .opts:not(.hair) .opt{height:196px}}

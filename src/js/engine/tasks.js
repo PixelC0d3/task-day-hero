@@ -79,7 +79,7 @@ Engine.taskState = (S, P, tk, date) => {
 };
 
 /* ---------- stars (RF-PTS-01, RF-PTS-02, RN-03) ---------- */
-/** Credits stars and records origin and value. Stars never go down. */
+/** Credits stars and records origin ('task' or 'day'; 'box' and 'duplicate' until 1.6.0) and value. Stars never go down. */
 Engine.credit = (S, P, value, source, ref) => {
   value = Math.max(0, Math.round(value));
   if (!value) return 0;
@@ -141,7 +141,7 @@ Engine.undoDone = (S, P, taskId) => {
 
 /* ---------- editing tasks (RF-TAR-01, RN-21) ---------- */
 Engine.blankTask = S => ({ id: null, title: '', icon: TASK_ICONS[0], stars: DIFFICULTY.medium, days: PACK_DAYS.slice(), profiles: S.profiles.map(P => P.id), required: true, trusted: false });
-/** Name 1–30, stars 1–50, at least 1 day and 1 profile, and at most 20 tasks per day per profile. */
+/** Name 1–60, stars 1–50, at least 1 day and 1 profile, and at most 20 tasks per day per profile. */
 Engine.validateTask = (S, d) => {
   const errors = {};
   const title = String(d.title || '').replace(/\s+/g, ' ').trim();

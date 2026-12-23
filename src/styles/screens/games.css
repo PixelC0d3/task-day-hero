@@ -1,4 +1,5 @@
 /* Play area and games (RF-JOG-01..06) */
+.coinday{padding:8px 14px;margin-bottom:10px}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 4px}
 .gcard{--lip:4px;--ln:var(--ink);display:flex;flex-direction:column;align-items:center;padding:0 0 10px;text-align:center}
 .gpic{position:relative;width:100%;height:96px;overflow:hidden;display:grid;place-items:center;border-bottom:2px solid var(--ink)}
@@ -41,6 +42,7 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
 .duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%;max-width:560px;margin-top:auto;padding:0 4px calc(var(--ps)*3px)}
 .gp{position:relative;display:flex;align-items:flex-end;gap:10px}
 .gpf{position:relative;line-height:0}
+.gpf .petfig{margin-right:calc(var(--r,0)*var(--s)*.5px)}
 .gpf>.ic{--s:var(--ps);position:absolute;z-index:2;left:50%;top:calc(var(--ps)*-10px);margin-left:calc(var(--ps)*-4px)}
 .gp .bubble{font-size:calc(11px + var(--ps)*1px);line-height:1.25}
 .bubble+.gpf>.ic{display:none}
@@ -54,7 +56,11 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
 .padbtn.dn{--lip:0px;transform:translateY(4px)}
 /* the end */
 .gameend .celeb-stage{justify-content:center;gap:4px}
+@media (max-height:699px){.gameend .celeb-stage{height:166px;padding-bottom:12px}.gameend .celeb-card>:not(.btn)+:not(.btn){margin-top:8px}}
 .gameend.lost .rays{display:none}
+.gameend .row{align-items:stretch}
+.gameend .row .btn{flex:1;min-width:0;font-size:15px;padding-left:6px;padding-right:6px}
+.toshop small{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;font:800 14px/1 ui-rounded,system-ui,sans-serif}
 .gresult{font-size:54px;line-height:54px;color:#A8480C}
 .gresult small{display:block;font:800 14px/1.3 ui-rounded,system-ui,sans-serif;color:var(--muted)}
 .gresult .vscore{justify-content:center;margin:0;box-shadow:none;background:none;color:inherit;text-shadow:none}
@@ -73,7 +79,7 @@ body.dev .gamepage{top:calc(40px + var(--sat))}
 .tcell.new .fig{animation:popin .3s cubic-bezier(.3,1.4,.6,1)}
 .tcell.dim{opacity:.35}
 .tcell .fig::before{content:none}
-.tally{display:flex;margin-top:6px}
+.tally{position:relative;z-index:4;pointer-events:none;display:flex;margin-top:6px;text-shadow:2px 0 #2C6455,-2px 0 #2C6455,0 2px #2C6455,0 -2px #2C6455}
 .tally span{flex:1;min-width:0;font:700 13px/16px ui-rounded,system-ui,sans-serif;text-transform:none;word-spacing:0;letter-spacing:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tally b{display:block;font:27px/28px "NA",sans-serif;color:#FFE27A}
 .duel .btn{flex:0 1 240px;width:auto;margin:4px 8px;padding-left:4px;padding-right:4px;pointer-events:auto}
