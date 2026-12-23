@@ -27,7 +27,7 @@ envio foi aceito e não entrou, o segundo entrou em um minuto e meio. Para ver o
 <https://itch.io/embed-upload/21511508>.
 
 Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
-(é o número que aparece em Pais → Créditos).
+(é o número que aparece em Área dos pais → Ajustes → Sobre o app).
 
 ## Primeira vez (feito à mão, uma vez só)
 
@@ -92,7 +92,7 @@ novo assume, a mesma modal recarrega o app.
 
 No `localStorage` do domínio onde o itch serve o jogo (`html-classic.itch.zone`), na chave `patinhas_v1`.
 O domínio é o mesmo em todas as versões, então atualizar o jogo não apaga o progresso. Trocar de navegador
-ou de aparelho, ou limpar os dados do navegador, apaga: para isso existe o backup em Pais → Dados
+ou de aparelho, ou limpar os dados do navegador, apaga: para isso existe o backup em Área dos pais → Ajustes → Backup e dados
 (arquivo ou código).
 
 ## Descrição
@@ -116,8 +116,8 @@ editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arras
    | `[IMAGEM: hero.png]` | `img/hero.png`: nome do app e os pets |
    | `[IMAGEM: 01-kids.png]` | `img/01-kids.png`: quem vai jogar, o dia da criança, a caixa abrindo |
    | `[IMAGEM: 04-play.png]` | `img/04-play.png`: a área Brincar e os jogos |
-   | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: pets, mochila, troféus |
-   | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: aprovar tarefas, Pote da Família, recompensas |
+   | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: loja, pets, mochila |
+   | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: início dos pais, aprovar tarefas, prêmios |
 
 4. Salve em **Save & view page**.
 

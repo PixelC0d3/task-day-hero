@@ -1,11 +1,11 @@
 # Melhorias para a próxima rodada
 
-Lista do que ficou para depois da reforma visual do Task Day Hero, feita na versão **1.6.0**. São **10 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
+Lista do que ficou para depois das versões **1.6.0** (reforma visual) e **1.7.0** (Loja, menu dos pais e entrada na família). São **9 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
 As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado em aparelho de verdade, e por isso os dois primeiros itens são de conferência.
 
 ## Antes de começar
 
-- Abrir o app: `npm start`. Testes: `npm test` (60). Verificação geral: `npm run check`. Montar: `npm run build`.
+- Abrir o app: `npm start`. Testes: `npm test` (69). Verificação geral: `npm run check`. Montar: `npm run build`.
 - `sw.js` é gerado pelo `npm run build`; não edite à mão.
 - Toda mudança vale em português e inglês, nos tamanhos 360×640, 390×844, 820×1180 e 1280×800.
 - Skills: use sempre `context-economy` antes de capturas de tela e arquivos grandes. `frontend-design` é do catálogo oficial de plugins e está desligada: ligue em `/plugin` antes de usar.
@@ -17,13 +17,12 @@ As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado 
 | 1 | Testar em iPhone, iPad e Android de verdade | Alta | M | context-economy, run |
 | 2 | Testar a Família online com o servidor real | Alta | M | context-economy, run, security-review, auditoria-seguranca |
 | 3 | Atualização tocada logo depois de publicar | Média | P | context-economy, run, code-review |
-| 4 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
-| 5 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
-| 6 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
-| 7 | Abas Cabelo e Roupa do assistente em 360 | Média | P | context-economy, run, frontend-design |
-| 8 | Teste automático que falha de vez em quando | Média | P | context-economy, code-review |
-| 9 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
-| 10 | Detalhes de composição | Baixa | P | context-economy, run |
+| 4 | "Voltar" do Android fecha o app | Média | M | context-economy, run, code-review |
+| 5 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
+| 6 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
+| 7 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
+| 8 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
+| 9 | Detalhes de composição | Baixa | P | context-economy, run |
 
 Tamanho: P = pequeno, M = médio, G = grande.
 
@@ -44,9 +43,9 @@ Tamanho: P = pequeno, M = médio, G = grande.
 
 ## 2. Testar a Família online com o servidor real
 
-- **O que acontece:** as telas foram conferidas com dados montados à mão. Criar família, entrar com código e sincronizar entre dois aparelhos não foram testados nesta reforma.
+- **O que acontece:** na 1.7.0, criar a família, entrar com o código, levar a criança que já jogava e aprovar uma tarefa entre dois aparelhos foram testados com toques de verdade, mas no servidor local (`npm start`) e no Chrome do computador. Falta repetir no servidor publicado, com dois aparelhos reais.
 - **Onde:** `src/js/core/sync.js` (`create`, `join`, `run`, `claim`, `leave`), `src/js/core/cloud.js`, `src/js/ui/family.js`, `cloud/worker.mjs`.
-- **Sugestão:** com dois aparelhos e uma família de teste: criar, entrar pelo código e pelo convite, marcar tarefa em um e aprovar no outro, ficar sem internet e voltar, desconectar e apagar a família do servidor.
+- **Sugestão:** com dois aparelhos e uma família de teste: criar, entrar pelo código e pelo convite, entrar com uma criança que já joga (com e sem o mesmo nome na família), marcar tarefa em um e aprovar no outro, ficar sem internet e voltar, desconectar e apagar a família do servidor.
 - **Pronto quando:** a sequência termina sem erro, as estrelas ficam iguais nos dois aparelhos em até 1 minuto e o que foi feito sem internet chega depois.
 - **Skill do Claude Code:** context-economy, run, security-review, auditoria-seguranca.
 - **Conhecimento:** sincronização de dados, criptografia no navegador, Cloudflare Workers.
@@ -60,16 +59,25 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** PWA e service worker, cache de CDN.
 
-## 4. Aceitar nomes mais compridos ("Maria Eduarda")
+## 4. "Voltar" do Android fecha o app
+
+- **O que acontece:** no app instalado, o botão ou o gesto de voltar do Android fecha o app em qualquer tela, em vez de ir para a tela anterior. Já era assim na 1.6.0. Nada se perde, porque tudo é salvo a cada ação, mas a criança precisa abrir de novo e escolher o rosto. Foi visto no Chrome do computador, que não tem o botão do Android: falta confirmar no aparelho.
+- **Onde:** `go`, `openModal` e `closeModal` em `src/js/ui/core.js`. O app não usa o histórico do navegador (`history.pushState`).
+- **Sugestão:** guardar uma entrada no histórico ao sair da primeira tela e tratar o `popstate`: com janela aberta, fecha a janela (menos as travadas); sem janela, faz o mesmo que o botão Voltar daquela tela; na Casa, vai para "Quem vai jogar?"; em "Quem vai jogar?", deixa o app fechar. Durante um jogo, pausa em vez de sair. A área dos pais nunca pode ser aberta por voltar: depois de trancada, continua pedindo o PIN.
+- **Pronto quando:** num Android de verdade, voltar passa por jogo, Brincar, Casa e "Quem vai jogar?" sem fechar o app antes da hora, fecha uma janela aberta e não abre a área dos pais.
+- **Skill do Claude Code:** context-economy, run, code-review.
+- **Conhecimento:** histórico do navegador, PWA no Android.
+
+## 5. Aceitar nomes mais compridos ("Maria Eduarda")
 
 - **O que acontece:** o cadastro aceita 12 letras e "Maria Eduarda" tem 13: vira "Maria Eduard". Além disso, na Casa em 360×640, nomes cheios de M e W ainda terminam em reticências (medida informada por quem fez a tela, não repetida na revisão).
 - **Onde:** `nameMax` em `src/js/config.js`; a validação em `src/js/engine/engine.js`; os campos em `src/js/ui/screens/wizard.js` e `src/js/ui/screens/parents/settings.js` (`#pf-name`); `.hud .nm` em `src/styles/screens/home.css`.
 - **Sugestão:** subir o limite para 14 ou 16 e, na Casa, usar letra menor quando o nome não couber. É a regra RN-21 dos requisitos: o dono precisa concordar e o documento precisa mudar junto.
-- **Pronto quando:** "Maria Eduarda" é digitado inteiro e aparece inteiro em Casa, "Quem vai jogar?", "Para quem", Painel > Jogadores e Família online, em 360×640, nos dois idiomas.
+- **Pronto quando:** "Maria Eduarda" é digitado inteiro e aparece inteiro em Casa, "Quem vai jogar?", "Para quem", aba Família dos pais, em 360×640, nos dois idiomas.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** CSS responsivo, regras de negócio do app.
 
-## 5. Equilibrar o vôlei no Fácil
+## 6. Equilibrar o vôlei no Fácil
 
 - **O que acontece**, em simulações de 200 a 300 partidas:
   - Quem só aperta pular ganha 100% (média 5,0 a 0,3), mesmo com um toque a cada 2,5 s. O pet anda sozinho por 2 s depois de qualquer botão.
@@ -81,40 +89,22 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** equilíbrio de jogo infantil, simulação em Node (carregar `volley.js` sem tela, com funções vazias no lugar de som e desenho).
 
-## 6. Celular deitado (precisa de decisão do dono)
+## 7. Celular deitado (precisa de decisão do dono)
 
 - **O que acontece**, em 844×390:
-  - As celebrações abrem com o botão fora da tela; é preciso rolar.
+  - As celebrações e o fim de cada jogo abrem com os botões fora da tela; é preciso rolar.
   - O PIN mostra 2 das 4 linhas de números.
-  - Pets e Troféus ficam abaixo da dobra no menu lateral.
+  - "Mudar visual", na área dos pais, rola de 114 a 194 px até o botão Salvar (o assistente da criança rola no máximo 54).
   - A memória rola, e as cartas do companheiro no assistente ficam cortadas pelo botão fixo.
   - A Casa e os outros 5 jogos se adaptam bem.
 - **Decisão:** ajustar tudo ou manter o celular em pé. `manifest.webmanifest` tem `"orientation": "any"`. Trocar para `portrait` também prenderia o tablet, que funciona bem deitado, e o iPhone pode ignorar esse campo. Um aviso "vire o celular" só em telas baixas seria a saída mais segura.
-- **Onde:** `.celeb`, `.celeb-card` e `.keypad` em `src/styles/components.css`; `.nav` em `src/styles/layout.css`; `Memo.fit` em `src/js/ui/games/memory.js`. O bloco `@media (orientation:landscape) and (max-height:500px)` de `src/styles/screens/games.css` serve de modelo.
-- **Sugestão, se for ajustar:** celebração em duas colunas (cena de um lado, texto e botão do outro), PIN com teclas mais baixas e menu lateral mais compacto.
-- **Pronto quando:** em 844×390 e 740×360, toda celebração mostra o botão sem rolar, o PIN mostra as 4 linhas, o menu mostra os 6 itens e a memória cabe nos 3 níveis. O tablet deitado (1180×820) continua igual.
+- **Onde:** `.celeb`, `.celeb-card` e `.keypad` em `src/styles/components.css`; `.scr-profile-look` em `src/styles/screens/start.css`; `Memo.fit` em `src/js/ui/games/memory.js`. O bloco `@media (orientation:landscape) and (max-height:500px)` de `src/styles/screens/games.css` serve de modelo.
+- **Sugestão, se for ajustar:** celebração em duas colunas (cena de um lado, texto e botão do outro), PIN com teclas mais baixas e "Mudar visual" em duas colunas. O menu lateral já cabe inteiro desde a 1.7.0.
+- **Pronto quando:** em 844×390 e 740×360, toda celebração e todo fim de jogo mostram os botões sem rolar, o PIN mostra as 4 linhas, "Mudar visual" mostra o botão Salvar e a memória cabe nos 3 níveis. O tablet deitado (1180×820) continua igual.
 - **Skill do Claude Code:** context-economy, run, frontend-design (ligar em `/plugin`).
 - **Conhecimento:** CSS responsivo, manifesto de PWA.
 
-## 7. Abas Cabelo e Roupa do assistente em 360
-
-- **O que acontece:** em 360×640, "Monte seu visual" rola 173 px na aba Cabelo e 181 px na aba Roupa (medida informada por quem fez a tela, não repetida na revisão). As opções de baixo ficam atrás do botão Próximo, e a criança pode não perceber que há mais.
-- **Onde:** `lookCards` em `src/js/ui/look-editor.js`; `.opts`, `.opt` e `.foot` em `src/styles/screens/start.css`.
-- **Sugestão:** 4 colunas com cartões menores em 360, ou deixar metade da linha seguinte à mostra, para convidar a rolar.
-- **Pronto quando:** em 360×640 cada aba rola no máximo 60 px, ou mostra claramente que há mais, com cartões de 48 px ou mais.
-- **Skill do Claude Code:** context-economy, run, frontend-design (ligar em `/plugin`).
-- **Conhecimento:** CSS responsivo, usabilidade para crianças.
-
-## 8. Teste automático que falha de vez em quando
-
-- **O que acontece:** o teste "the server only sees encrypted text" falha cerca de 4 vezes em 100. Ele procura "Ana" e "Leo" dentro de texto em base64, e letras ao acaso às vezes formam esses nomes. O app está certo; o teste é que precisa mudar.
-- **Onde:** `tests/sync.test.mjs`, a lista de palavras `['Ana', 'Leo', 'Tarefa', …]`.
-- **Sugestão:** nesse teste, usar nomes longos e improváveis (por exemplo `Ana-Nome-Secreto`) e procurar só por eles. Não apagar o teste.
-- **Pronto quando:** passa 200 vezes seguidas e ainda falha se alguém guardar um nome sem criptografia de propósito.
-- **Skill do Claude Code:** context-economy, code-review.
-- **Conhecimento:** testes em Node, base64.
-
-## 9. Figura da esponja lembra queijo
+## 8. Figura da esponja lembra queijo
 
 - **O que acontece:** a esponja amarela com furos melhorou com a espuma, mas ainda pode ser lida como queijo.
 - **Onde:** folha `art/tasks.png`, usada por `tools/task_icons.py` e `tools/sprites.py`.
@@ -123,11 +113,12 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run.
 - **Conhecimento:** pixel art.
 
-## 10. Detalhes de composição
+## 9. Detalhes de composição
 
 - **O que acontece:**
   - Prêmio da caixa do tipo fundo, em 360: o "+12" encosta no topo da miniatura.
   - À noite, em 360 e 390, a lua fica logo atrás da laranja da Capi em "Entrar na família" e no passo 1 do assistente.
+  - Em Bloquinhos, no celular, a ponta da capa voadora sai pela borda da tela, porque não sobra espaço ao lado do tabuleiro.
   - Tablet em pé: "Entrar na família" e "Quem vai jogar?" deixam mais de metade da tela vazia.
   - Capa e topo da página do itch.io: os pets são os novos, mas o fundo é um degradê liso. Um cenário do app mostraria melhor o jogo.
 - **Onde:** `prizeStage` em `src/js/ui/screens/box.js` e `.celeb-stage.item .plus` em `src/styles/components.css`; `moon` e `written` em `src/js/ui/scenery.js`; `.pcard` e `.khead` nos estilos; `tools/itch_images.py` para a capa e o topo.

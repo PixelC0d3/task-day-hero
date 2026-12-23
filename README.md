@@ -18,20 +18,25 @@ alegria. Na Casa, o companheiro anda de dia e dorme à noite, e o cenário acomp
 
 **Para brincar:** a área Brincar tem 6 jogos simples em que o pet da criança joga junto: estoura bolhas,
 memória, jogo da velha, bloquinhos, vôlei dos bichos e damas (regras brasileiras). Tem nível fácil e
-difícil e recorde por jogo. Os jogos não dão estrelas, que só vêm das tarefas, e os pais escolhem em
-Pais → Jogos se eles ficam sempre liberados, só depois das tarefas do dia ou desligados.
+difícil e recorde por jogo. Os pais escolhem em Área dos pais → Ajustes → Jogos se eles ficam sempre liberados,
+só depois das tarefas do dia ou desligados.
+
+**Duas recompensas:** as **estrelas** só vêm das tarefas e desbloqueiam pets. As **moedas** vêm de brincar (jogos,
+carinho no pet, caixa do dia) e compram na **Loja** comidas, roupas e acessórios para os pets, que usam até 3 ao mesmo
+tempo. São moedas do jogo: nada custa dinheiro. Os jogos dão até 60 moedas por dia, para ninguém precisar jogar demais.
 
 ![Brincar: a lista de jogos, a memória e o vôlei dos bichos](docs/itch/img/04-play.png)
 
-**Para colecionar:** 10 pets brasileiros, acessórios, fundos e troféus.
+**Para colecionar:** 10 pets brasileiros, roupas e acessórios, fundos e troféus.
 
-![Pets, mochila e troféus](docs/itch/img/02-collect.png)
+![Loja, pets e mochila](docs/itch/img/02-collect.png)
 
-**Para os pais:** aprovam as tarefas, acompanham o Pote da Família e definem as recompensas.
-O relatório do painel mostra 7, 30 ou 90 dias: tarefas feitas e previstas por dia, o calendário
+**Para os pais:** uma aba para cada assunto. **Início** mostra o que pede aprovação e o dia de cada criança;
+**Tarefas**, a lista, os modelos e as regras do dia; **Prêmios**, o Pote da Família e os vales; **Família**, o nome,
+as crianças e os outros aparelhos; **Relatório**, os gráficos; **Ajustes**, o resto. O relatório mostra 7, 30 ou 90 dias: tarefas feitas e previstas por dia, o calendário
 da sequência, a conclusão por criança e por dia da semana e as tarefas mais feitas e mais esquecidas.
 
-![Aprovar tarefas, Pote da Família e recompensas](docs/itch/img/03-parents.png)
+![Início dos pais, aprovar tarefas e prêmios](docs/itch/img/03-parents.png)
 
 No PC e no tablet, o menu fica na lateral:
 
@@ -83,28 +88,28 @@ celular, mas não para instalar.
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo `sw.js` (`npm run sw`);
 quando o app instalado baixa a versão nova, a modal **Versão nova!** atualiza no OK. O `npm run sw` também
 grava o `version.json` com a versão do `config.js`: o app o consulta ao abrir, ao voltar para a tela e a cada
-30 minutos, e mostra a modal com as duas versões quando a publicada é mais nova. O rodapé e o painel dos pais têm
+30 minutos, e mostra a modal com as duas versões quando a publicada é mais nova. O rodapé e os Ajustes dos pais têm
 **Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em `localhost` o
 service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
 
 Os dados ficam no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
-instalado não se misturam. Para levar para outro aparelho, use o backup no painel dos pais (arquivo ou código),
+instalado não se misturam. Para levar para outro aparelho, use o backup em Área dos pais → Ajustes (arquivo ou código),
 ou ligue a [família online](#família-online-opcional).
 
 ## Pais e crianças: um aparelho ou vários
 
-O primeiro acesso pergunta quem usa o aparelho. **Sou pai ou mãe** cria a família nesta ordem: o PIN dos pais e a
+O primeiro acesso pergunta quem usa o aparelho. **Sou pai ou mãe** cria a família nesta ordem: o nome da família, o PIN dos pais e a
 pergunta de segurança, as crianças, as tarefas (60 modelos por idade, de 3 a 13+ anos, marcados numa lista) e onde
 as crianças jogam. **Sou criança** entra na família com
-o código que aparece no celular dos pais. O fluxo completo, com as telas e as setas, está em
+o código que aparece no celular dos pais, ou começa sem ele e entra depois. O fluxo completo, com as telas e as setas, está em
 [docs/design](docs/design/README.md).
 
-Cada aparelho abre direto na visão certa (Painel dos pais → **Este aparelho** muda isso):
+Cada aparelho abre direto na visão certa (Área dos pais → Ajustes → **De quem é este aparelho** muda isso):
 
 | Modo | Abre em | Trocar de visão |
 |---|---|---|
-| Pais e crianças (um aparelho para todos) | "Quem vai jogar?" | **Pais** + PIN abre o painel; **Crianças** volta para a criança que estava aberta |
-| Só dos pais | o PIN e o painel dos pais (o PIN pode ser desligado no celular dos pais) | **Trancar**; "Ver as crianças" na tela do PIN |
+| Pais e crianças (um aparelho para todos) | "Quem vai jogar?" | **Pais** + PIN abre a área dos pais; **Sair** volta para a criança que estava aberta |
+| Só dos pais | o PIN e a área dos pais (o PIN pode ser desligado no celular dos pais) | **Trancar**; "Ver as crianças" na tela do PIN |
 | Da criança | a casa da criança (quando só uma joga ali) | **Pais** + PIN, como no aparelho de todos |
 
 ## Família online (opcional)
@@ -112,9 +117,12 @@ Cada aparelho abre direto na visão certa (Painel dos pais → **Este aparelho**
 Cada criança joga no próprio aparelho e os pais acompanham, aprovam e mudam as tarefas pelo celular deles:
 
 1. **Pais:** na criação da família, escolha *Cada criança no próprio aparelho*; ou, depois, Área dos pais →
-   **Família online** → *Criar família online*. O app mostra um código de 28 caracteres e um botão para enviar o convite.
+   **Família** → *Criar família online* (ou *Ligar outros aparelhos*, se a família já tem nome). O app mostra um código de 28 caracteres e um botão para enviar o convite.
 2. **Aparelho da criança:** na tela inicial, *Sou criança* e o código. Depois, escolha quem joga ali. No celular do
    outro responsável: *Sou pai ou mãe* → *Entrar na família que já existe*.
+   **A criança já joga no aparelho dela?** Em "Quem vai jogar?", toque em *Entrar em uma família* e digite o código:
+   estrelas, moedas, pets, itens, sequência e tarefas vão junto. Se ela já estava cadastrada na família, o app pergunta
+   se é a mesma criança e junta os dois progressos.
 3. As tarefas que a criança marca aparecem para os pais aprovarem. A aprovação chega no aparelho dela com a festa e
    as estrelas. Tarefas, recompensas, regras e o pote valem para todos os aparelhos.
 
@@ -130,7 +138,7 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 |---|---|
 | `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
 | `npm test` | testes do motor de regras, da família online (vários aparelhos simulados) e do Pixel Studio (`tests/`, node:test) |
-| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 600 KB), PWA em dia |
+| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 700 KB), PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA, sem comentários nem recuo) |
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |
@@ -160,7 +168,7 @@ src/js/
   content.js            pets, itens, caixas, eventos sazonais, conquistas
   core/                 datas, armazenamento e migração, backup, SHA-256
   engine/               regras do jogo, sem DOM (testadas em tests/)
-  i18n/                 textos em pt-BR.js e en.js
+  i18n/                 textos em texts.js: cada chave com os dois idiomas, [português, inglês]
   ui/                   telas (screens/ e screens/parents/), celebrações, sons, PWA
   generated/            gerado pelas ferramentas
 src/styles/             CSS: base, layout, componentes e telas
@@ -236,7 +244,7 @@ Cada estado é `estado=arquivo.png[:linha[:fps]]`; ajuste os nomes, a linha e o 
 do quadro ao pacote. `--flip` espelha a arte (os pets do app olham para a esquerda).
 O passo a passo completo, incluindo a licença desse pacote, está em
 [art/README.md](art/README.md). Os créditos
-aparecem sozinhos em Pais → Preferências → Créditos.
+aparecem sozinhos em Área dos pais → Ajustes → Créditos.
 
 ## Licenças
 

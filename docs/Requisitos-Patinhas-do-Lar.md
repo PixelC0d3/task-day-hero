@@ -4,8 +4,8 @@
 |---|---|
 | Projeto | Patinhas do Lar — tarefas de casa com pets brasileiros |
 | Documento | Levantamento de requisitos |
-| Versão | 1.0 |
-| Data | 16/12/2026 |
+| Versão | 1.7 |
+| Data | 22/12/2026 |
 | Autor | Welington |
 | Base | GDD v0.2 (22 telas, T1–T22) |
 | Plataforma | Web (HTML5), publicado no itch.io |
@@ -38,7 +38,7 @@ Definir o que o app **Patinhas do Lar** deve fazer (requisitos funcionais), com 
 
 ### 1.2 Visão do produto
 
-App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A criança cria um personagem, escolhe um pet brasileiro e cumpre tarefas reais de casa. Os pais aprovam com PIN, a criança ganha estrelas e desbloqueia novos pets. Quem completa a meta do dia em dias seguidos abre uma caixa surpresa diária, que melhora conforme a sequência.
+App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A criança cria um personagem, escolhe um pet brasileiro e cumpre tarefas reais de casa. Os pais aprovam com PIN, a criança ganha estrelas e desbloqueia novos pets. Brincando e cuidando do pet ela ganha moedas do jogo, que compram roupas e comidas para os pets na Loja. Quem completa a meta do dia em dias seguidos abre uma caixa surpresa diária, que melhora conforme a sequência.
 
 ### 1.3 Escopo
 
@@ -48,10 +48,13 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 - Estrelas, meta do dia, sequência, escudo e caixa diária com 5 níveis.
 - 10 pets (3 iniciais + 7 desbloqueáveis), álbum e amizade.
 - Itens cosméticos, mochila e vales da vida real.
+- Moedas do jogo e Loja, sem dinheiro de verdade.
+- Jogos simples com o pet.
+- Família online opcional: cada criança no próprio aparelho, com um código e dados criptografados.
 - Backup por arquivo ou código de texto.
-- Arquivo HTML único, offline, sem servidor.
+- Funciona offline, instalado ou num arquivo HTML único.
 
-**Fora do escopo** (ver seção 11): contas online, sincronização entre aparelhos, compras, anúncios, notificações push, ranking entre irmãos.
+**Fora do escopo** (ver seção 11): contas com e-mail e senha, compras com dinheiro, anúncios, notificações push, ranking entre irmãos.
 
 ### 1.4 Glossário
 
@@ -62,7 +65,10 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 | Tarefa obrigatória | Conta para a meta do dia. Tarefas não obrigatórias dão estrelas, mas não travam a caixa. |
 | Confiança | Opção da tarefa: aprova sozinha, sem PIN. |
 | Aprovação | Confirmação dos pais de que a tarefa foi feita. Só então as estrelas são creditadas. |
-| Estrelas | Pontos do jogo. Acumulam e nunca são gastas. O total desbloqueia pets. |
+| Estrelas | Pontos das tarefas: só tarefa aprovada e dia completo dão estrelas. Acumulam e nunca são gastas. O total desbloqueia pets. |
+| Moedas | Dinheiro de brinquedo: jogos, carinho no pet, caixa do dia e item repetido dão moedas. São gastas na Loja. Nunca custam dinheiro de verdade. |
+| Loja | Onde as moedas compram comidas, roupas e acessórios para os pets, acessórios da criança e fundos da casinha. |
+| Família | Os pais e as crianças que dividem as tarefas. Tem um nome e, se for online, um código para entrar nos outros aparelhos. |
 | Meta do dia | Quantidade de tarefas obrigatórias aprovadas necessária para completar o dia. |
 | Dia completo | Dia em que a meta foi atingida. |
 | Dia neutro | Dia de folga ou sem tarefas obrigatórias. Não conta nem quebra a sequência. |
@@ -70,7 +76,7 @@ App de tarefas domésticas em forma de jogo para crianças de 6 a 12 anos. A cri
 | Recorde | Maior sequência já atingida pelo perfil. |
 | Escudo | Proteção que salva a sequência num dia perdido. |
 | Caixa do dia | Recompensa liberada a cada dia completo. O nível depende da sequência. |
-| Item | Recompensa cosmética ou consumível sorteada na caixa. |
+| Item | Coisa cosmética ou de comer, sorteada na caixa ou comprada na Loja. |
 | Raridade | Comum, Incomum, Raro ou Épico. |
 | Vale | Prêmio da vida real cadastrado pelos pais (ex.: escolher o filme da noite). |
 | Companheiro | Pet ativo do perfil, que aparece na casinha. |
@@ -109,20 +115,22 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-PER-01 | Exibir a tela de boas-vindas quando não houver dados salvos, perguntando quem usa o aparelho: "Sou pai ou mãe" (criar a família ou entrar na que já existe) ou "Sou criança" (entrar com o código). | Sem dados: abre em T1. Com dados: abre na tela do modo do aparelho (RF-PER-08). | v1.4 | T1 |
+| RF-PER-01 | Exibir a tela de boas-vindas quando não houver dados salvos, perguntando quem usa o aparelho: "Sou pai ou mãe" (criar a família ou entrar na que já existe) ou "Sou criança" (entrar com o código, ou começar sem ele e entrar depois: RF-PER-09). | Sem dados: abre em T1. Com dados: abre na tela do modo do aparelho (RF-PER-08). | v1.4 | T1 |
 | RF-PER-02 | Criar perfil em 4 passos: nome, menina/menino, visual (3 opções do gênero), pet inicial (1 de 3), seguido de confirmação. | "Próximo" desabilitado até a escolha do passo. Voltar mantém as escolhas. Ao final, o perfil é salvo e a Casa abre. | v0.1 | T3–T7 |
 | RF-PER-03 | Validar o nome: 1 a 12 caracteres, letras (com acento) e espaço. | Mensagem amigável para vazio, longo demais ou caractere inválido. Aviso se já existir perfil com o mesmo nome. | v0.1 | T3 |
-| RF-PER-04 | No primeiro uso, a família nova começa pelos pais e conduz a configuração dos pais: PIN (digitado 2 vezes), pergunta de segurança e escolha do pacote de tarefas (por idade ou pular). | Não é possível chegar à Casa sem PIN definido. Pular o pacote cria a Casa sem tarefas e um aviso "Peça para um adulto criar suas tarefas". | v0.1 | T19, T21 |
-| RF-PER-05 | Tela "Quem vai jogar?" com cartão por perfil: rosto, nome, estrelas, sequência e companheiro; botão "Novo jogador"; cadeado para a área dos pais. | Lista todos os perfis. Com 6 perfis, o botão "Novo jogador" some. O cadeado mostra quantas aprovações estão pendentes. | v0.1 | T2 |
+| RF-PER-04 | No primeiro uso, a família nova começa pelos pais e conduz a configuração dos pais: nome da família (RF-PER-10), PIN (digitado 2 vezes), pergunta de segurança e escolha do pacote de tarefas (por idade ou pular). | Não é possível chegar à Casa sem PIN definido. Pular o pacote cria a Casa sem tarefas e um aviso "Peça para um adulto criar suas tarefas". | v0.1 | T19, T21 |
+| RF-PER-05 | Tela "Quem vai jogar?" com cartão por perfil: rosto, nome, estrelas, sequência e companheiro; botão "Novo jogador"; cadeado para a área dos pais. Mostra o nome da família e, fora de uma família online, o cartão "Entrar em uma família" (RF-PER-09). | Lista todos os perfis. Com 6 perfis, o botão "Novo jogador" some. O cadeado mostra quantas aprovações estão pendentes. | v0.1 | T2 |
 | RF-PER-06 | Editar e remover perfil, só pela área dos pais. | Remover pede confirmação dupla e apaga todo o progresso daquele perfil. | v0.1 | T22 |
 | RF-PER-07 | Trocar gênero e visual depois da criação (ajustes do perfil). | A troca não afeta progresso, itens nem pets. | v0.2 | — |
-| RF-PER-08 | Modo do aparelho: "Pais e crianças" (abre em "Quem vai jogar?"; Pais com PIN abre o painel e Crianças volta para a criança que estava aberta), "Só dos pais" (abre no painel, com PIN; opção de não pedir o PIN) e "Da criança" (abre direto na casa quando só uma criança joga ali). Automático pelo uso, ajustável em Painel → Este aparelho. | Cada modo abre na tela certa ao recarregar; a troca de visão nunca pula o PIN, salvo no celular dos pais com o PIN desligado. | v1.4 | T1, T2, T19, T22 |
+| RF-PER-08 | Modo do aparelho: "Pais e crianças" (abre em "Quem vai jogar?"; Pais com PIN abre o painel e Crianças volta para a criança que estava aberta), "Só dos pais" (abre no painel, com PIN; opção de não pedir o PIN) e "Da criança" (abre direto na casa quando só uma criança joga ali). Automático pelo uso, ajustável em Área dos pais → Ajustes → De quem é este aparelho. | Cada modo abre na tela certa ao recarregar; a troca de visão nunca pula o PIN, salvo no celular dos pais com o PIN desligado. | v1.4 | T1, T2, T19, T22 |
+| RF-PER-09 | Entrar em uma família com quem já joga no aparelho: a criança criada antes entra com o código da família e leva estrelas, moedas, pets, itens, sequência, histórico e tarefas. Fica em "Quem vai jogar?", no fim da Casa da criança (some quando a família deste aparelho já tem nome), na aba Família dos pais, no primeiro uso e no link do convite. Se os pais já a tinham cadastrado na família, a tela pergunta se é a mesma criança, e os dois progressos se juntam. | Pede antes o PIN deste aparelho. O PIN, as regras e o pote passam a ser os da família. Sem internet, com código errado ou família cheia, nada muda no aparelho. Tentar de novo não soma nada duas vezes. | v1.7 | T1, T2, T8, T22 |
+| RF-PER-10 | Nome da família, de até 24 caracteres: pedido ao criar a família e trocado na aba Família. | Aparece ao entrar na família, em "Quem vai jogar?", no topo da área dos pais e nos outros aparelhos da família. Pode ficar em branco. | v1.7 | T1, T2, T22 |
 
 ### 3.2 Tarefas (TAR)
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-TAR-01 | Pais criam, editam, reordenam e excluem tarefas com: nome (1–30 caracteres), ícone (emoji de uma lista), estrelas (Fácil 5, Média 10, Desafio 20 ou valor livre de 1 a 50), dias da semana, perfis, obrigatória (sim/não) e confiança (sim/não). | Salvar exige nome, ao menos 1 dia e ao menos 1 perfil. Excluir uma tarefa não apaga estrelas já ganhas. | v0.1 | T21 |
+| RF-TAR-01 | Pais criam, editam, reordenam e excluem tarefas com: nome (1–60 caracteres), ícone (emoji de uma lista), estrelas (Fácil 5, Média 10, Desafio 20 ou valor livre de 1 a 50), dias da semana, perfis, obrigatória (sim/não) e confiança (sim/não). | Salvar exige nome, ao menos 1 dia e ao menos 1 perfil. Excluir uma tarefa não apaga estrelas já ganhas. | v0.1 | T21 |
 | RF-TAR-02 | Oferecer modelos de tarefas por idade (3–5, 6–8, 9–12 e 13+ anos), das mais simples às mais complexas, em três grupos (cuidar de mim, ajudar em casa, escola e estudos), marcáveis em lista com caixinhas para uma ou mais crianças, no primeiro uso e depois. | Adicionar cria as tarefas marcadas (tarefas de escola de segunda a sexta; faxinas no sábado); um modelo que a família já tem ganha as crianças que faltam, sem cópia; nada é adicionado se alguma criança passar de 20 tarefas num dia (RN-21). | v1.4 | T21 |
 | RF-TAR-03 | Mostrar na Casa as tarefas do dia do perfil (filtradas pelo dia da semana), com ícone, nome, estrelas e status. | Ordem definida pelos pais. Tarefas aprovadas descem para o fim da lista. | v0.1 | T8 |
 | RF-TAR-04 | A criança marca "Feito!". A tarefa vai para "aguardando aprovação" ou, se tiver confiança, é aprovada na hora. | Enquanto aguarda, a criança pode desfazer o "Feito!". | v0.1 | T8 |
@@ -145,10 +153,10 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-PTS-01 | Creditar estrelas por: tarefa aprovada, bônus de dia completo, caixa e item repetido (valores na seção 4). | Cada crédito fica registrado no histórico com origem e valor. | v0.1 | T9, T11 |
+| RF-PTS-01 | Creditar estrelas só por tarefa: tarefa aprovada e bônus de dia completo (valores na seção 4). Jogos, pet, caixa e item repetido dão moedas (RF-MOE-01). | Cada crédito fica registrado no histórico com origem e valor. | v0.1, v1.7 | T9 |
 | RF-PTS-02 | As estrelas acumuladas nunca diminuem. | Nenhuma ação do jogo reduz o total. Só importar backup ou apagar dados muda o valor. | v0.1 | — |
-| RF-PTS-03 | Contadores sempre visíveis na Casa: estrelas e sequência. | Valores atualizados ao voltar de qualquer tela. | v0.1 | T8 |
-| RF-PTS-04 | Animação "+N estrelas" a cada crédito. | Aparece em T9 e T11. | v0.1 | T9, T11 |
+| RF-PTS-03 | Contadores sempre visíveis na Casa: estrelas, moedas e sequência. | Valores atualizados ao voltar de qualquer tela. Tocar abre onde cada um vale: estrelas, os pets; moedas, a Loja; sequência, o calendário. | v0.1 | T8 |
+| RF-PTS-04 | Animação "+N estrelas" a cada crédito. | Aparece em T9. | v0.1 | T9 |
 
 ### 3.5 Meta do dia e sequência (SEQ)
 
@@ -169,18 +177,18 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-CX-01 | Liberar uma caixa por dia completo, com nível definido pela sequência daquele dia. | Caixas não abertas ficam guardadas e mantêm o nível com que foram ganhas. | v0.1 | T8, T10 |
 | RF-CX-02 | Botão da caixa na Casa: trancado ("faltam N tarefas") ou liberado (brilhando). Com mais de uma guardada, mostra a quantidade. | Estado correto em todos os casos. | v0.1 | T8 |
 | RF-CX-03 | Abertura com animação (≈ 3 s): treme, toque para abrir, raios na cor da raridade, item. | Botão "pular" a partir da segunda abertura. | v0.1 | T10, T11 |
-| RF-CX-04 | Conteúdo: estrelas sorteadas na faixa do nível + 1 item sorteado pela tabela de chances. | Valores sempre dentro da faixa (seção 4). | v0.1 | T11 |
+| RF-CX-04 | Conteúdo: moedas sorteadas na faixa do nível + 1 item sorteado pela tabela de chances. | Valores sempre dentro da faixa (seção 4). A caixa não dá estrelas. | v0.1, v1.7 | T11 |
 | RF-CX-05 | Tela "O que pode sair?" com as chances do nível atual e o próximo nível. | Os percentuais exibidos são os mesmos usados no sorteio. | v0.1 | T12 |
-| RF-CX-06 | Item repetido vira estrelas, informado na revelação. | Texto: "Você já tinha! +N estrelas". | v0.1 | T11 |
+| RF-CX-06 | Item repetido vira moedas, informado na revelação. | Texto: "Você já tinha! +N moedas". | v0.1, v1.7 | T11 |
 | RF-CX-07 | Nos marcos de sequência, a caixa traz também um vale da lista dos pais. | Vale aparece na revelação e na mochila. | v0.2 | T13 |
 
 ### 3.7 Itens e mochila (ITM)
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-ITM-01 | Catálogo de 24 itens no MVP (seção 8.3), em 5 tipos: acessório do personagem, acessório do pet, fundo da casinha, petisco e figurinha. | Todos aparecem na mochila depois de ganhos. | v0.1 | T15 |
-| RF-ITM-02 | Mochila com abas Acessórios, Fundos, Petiscos e Vales; borda na cor da raridade; quantidade; marca de equipado; itens não ganhos como "?". | Contador "X de 24". | v0.1 | T15 |
-| RF-ITM-03 | Equipar: 1 acessório no personagem, 1 no pet companheiro e 1 fundo da casinha, com prévia. | O equipado aparece na Casa e em T2. | v0.1 | T15, T8 |
+| RF-ITM-01 | Catálogo de 24 itens das caixas (seção 8.3), em 5 tipos: acessório do personagem, acessório do pet, fundo da casinha, petisco e figurinha. Mais 22 itens que só a Loja vende (seção 8.6). | Todos aparecem na mochila depois de ganhos ou comprados. | v0.1 | T15 |
+| RF-ITM-02 | Mochila com abas Acessórios, Fundos, Petiscos e Vales; borda na cor da raridade; quantidade; marca de equipado; itens não ganhos como "?". | Contador "X de 24", só com os itens das caixas. | v0.1 | T15 |
+| RF-ITM-03 | Equipar: 1 acessório no personagem, até 3 no pet companheiro (cabeça, pescoço e costas) e 1 fundo da casinha, com prévia. | O equipado aparece na Casa, nos jogos e em T2. Um acessório novo só troca o que estava no mesmo lugar. | v0.1, v1.7 | T15, T8 |
 | RF-ITM-04 | "Usar agora" na revelação equipa o item direto. | Substitui o item equipado do mesmo tipo. | v0.1 | T11 |
 | RF-ITM-05 | Petiscos são consumíveis e acumulam quantidade. | Dar um petisco reduz a quantidade em 1. | v0.2 | T15, T18 |
 | RF-ITM-06 | Vales com status "disponível" ou "usado"; só os pais marcam como usado. | Vale usado fica esmaecido na aba. | v0.2 | T15, T22 |
@@ -208,6 +216,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-PAI-04 | Resumo da semana por perfil: dias feitos, escudos, folgas, nº de tarefas e estrelas. | Bate com o histórico. | v0.2 | T22 |
 | RF-PAI-05 | Sair da área dos pais volta para "Quem vai jogar?" e ela tranca sozinha após 2 min sem toque. | Depois de trancar, precisa do PIN de novo. | v0.1 | T22 |
 | RF-PAI-06 | Relatório com gráficos de 7, 30 ou 90 dias, de todos ou de uma criança: tarefas feitas, conclusão, dias com a meta, estrelas; tarefas por dia (por semana em 90 dias), calendário da sequência, conclusão por criança, por dia da semana e por tarefa. | Os números batem com o histórico; a conclusão conta só os dias encerrados; cada barra e cada dia mostram os números ao tocar, e o gráfico tem versão em tabela. | v1.3 | T22 |
+| RF-PAI-07 | Menu dos pais com 6 botões, no formato do menu das crianças (embaixo no celular, ao lado no tablet e no PC): Início, Tarefas, Prêmios, Família, Relatório e Ajustes. Início mostra o que pede atenção, como está o dia de cada criança e o resumo da semana; Tarefas, a lista, os modelos e as regras do dia (meta e folga); Prêmios, o Pote da Família, o multiplicador e os vales; Família, o nome, as crianças e a família online; Ajustes, o aparelho, o horário de brincar, o PIN, o backup, a versão e os créditos. | Cada função fica numa aba só. O número de tarefas esperando aprovação aparece no botão Início em qualquer aba. | v1.7 | T22 |
 
 ### 3.10 Dados e backup (DAD)
 
@@ -216,9 +225,9 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-DAD-01 | Salvar o estado automaticamente após cada ação. | Fechar o navegador a qualquer momento não perde a última ação. | v0.1 | — |
 | RF-DAD-02 | Exportar backup como arquivo `.json` e como código de texto para copiar. | O arquivo baixado reimporta sem diferenças. | v0.1 | T22 |
 | RF-DAD-03 | Importar backup (arquivo ou código), com PIN e confirmação, validando a estrutura antes de substituir. | Arquivo inválido mostra erro e não altera nada. | v0.1 | T22 |
-| RF-DAD-04 | Lembrete de backup quando o último tiver mais de 7 dias. | Aparece no painel dos pais. | v0.2 | T22 |
+| RF-DAD-04 | Lembrete de backup quando o último tiver mais de 7 dias. | Aparece no Início da área dos pais. Some com a família online, que já guarda uma cópia criptografada no servidor. | v0.2 | T22 |
 | RF-DAD-05 | Apagar todos os dados (PIN + digitar "APAGAR"). | Volta para T1. | v0.1 | T22 |
-| RF-DAD-06 | Migrar automaticamente dados de versões anteriores ao carregar. | Abrir com dados da v0.1 numa versão nova não perde progresso. | v0.1 | — |
+| RF-DAD-06 | Migrar automaticamente dados de versões anteriores ao carregar. | Abrir com dados da v0.1 numa versão nova não perde progresso. Na família online, os aparelhos podem atualizar em dias diferentes: o que ficou na versão antiga não apaga o que é novo, e ao atualizar ele relê as crianças que jogam em outros aparelhos. | v0.1, v1.7 | — |
 | RF-DAD-07 | Limitar o histórico detalhado a 120 dias. Totais, recorde e estrelas não são afetados. | Registros mais antigos são removidos ao abrir o app. | v0.2 | — |
 
 ### 3.11 Som e ajustes (AJU)
@@ -254,12 +263,22 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
-| RF-JOG-01 | Área “Brincar” no menu das crianças, com 6 jogos simples em que o pet da criança participa. Os jogos não dão estrelas nem itens. | Cada cartão mostra o jogo e o recorde da criança. | v1.5 | T23, T24 |
+| RF-JOG-01 | Área “Brincar” no menu das crianças, com 6 jogos simples em que o pet da criança participa. Os jogos dão moedas (RF-MOE-02), nunca estrelas nem itens. | Cada cartão mostra o jogo e o recorde da criança. | v1.5, v1.7 | T23, T24 |
 | RF-JOG-02 | Jogo da velha contra o pet: a criança joga com o rosto dela, o pet com ele mesmo; as rodadas alternam quem começa. Nível fácil (o pet às vezes não bloqueia) e difícil (nunca perde). | Placar da sessão e vitórias guardadas. | v1.5 | T24 |
 | RF-JOG-03 | Damas com regras brasileiras contra o pet: peças comem para trás, comer é obrigatório, vale a jogada que come mais, dama voa. Só brilham as peças que podem jogar. | 40 lances sem captura = empate. | v1.5 | T24 |
 | RF-JOG-04 | Bloquinhos: peças caem e a criança completa linhas. Mostra onde a peça vai cair; fica mais rápido a cada 8 linhas. Botões, gestos ou teclado. | Recorde de pontos. | v1.5 | T24 |
 | RF-JOG-05 | Estoura bolhas (40 s, sem como perder), Memória (6, 8 ou 10 pares de pets) e Vôlei dos bichos (contra outro pet, até 5 pontos; no fácil, um alvo na areia mostra onde a bola vai cair). | Recordes: pontos, menos jogadas e vitórias. | v1.5 | T24 |
 | RF-JOG-06 | Os pais escolhem quando as crianças jogam: sempre, depois das tarefas (a meta do dia marcada, sem esperar a aprovação) ou nunca (o botão some). Vale também nos aparelhos das crianças na família online. | Com “depois das tarefas”, a área mostra quantas faltam e um botão para as tarefas. | v1.5 | T22, T23 |
+
+### 3.15 Moedas e Loja (MOE)
+
+| ID | Requisito | Critério de aceite | Ver. | Telas |
+|---|---|---|---|---|
+| RF-MOE-01 | Duas recompensas com origens diferentes: **estrelas** só das tarefas; **moedas** de brincar, isto é, jogos, carinho e brincadeira com o pet, caixa do dia e item repetido. | Nenhum jogo soma estrela e nenhuma tarefa soma moeda. Quem já jogava antes da v1.7 fica com as estrelas que tinha, ganha 50 moedas de boas-vindas e vê a novidade uma vez. | v1.7 | T8, T11, T18, T24 |
+| RF-MOE-02 | O fim de cada jogo mostra as moedas ganhas, o total e um atalho para a Loja. Os jogos dão até 60 moedas por dia para cada criança (RN-23). | Depois do limite dá para continuar jogando, sem moeda e com um aviso gentil. Toques seguidos no fim do jogo não pulam o resultado. | v1.7 | T24 |
+| RF-MOE-03 | Loja no menu das crianças, com prateleiras de comidas, roupas dos pets, acessórios da criança e fundos. 22 itens só existem na Loja (seção 8.6); os outros também saem na caixa. | O pet da criança experimenta a roupa antes da compra. Exclusivos de amizade, itens de época e figurinhas não são vendidos. | v1.7 | T25 |
+| RF-MOE-04 | Comprar desconta as moedas e guarda o item na mochila, com opção de usar na hora. | Pede confirmação com o preço. Sem moedas bastantes, mostra quantas faltam. Item que não é comida só se compra uma vez. | v1.7 | T25, T15 |
+| RF-MOE-05 | As moedas são só do jogo: não se compram, não se vendem e não passam de uma criança para outra (RN-22). | Nenhuma tela pede dinheiro nem dados de pagamento. | v1.7 | — |
 
 ---
 
@@ -269,26 +288,29 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 |---|---|
 | RN-01 | **Dia** = data local do aparelho (`AAAA-MM-DD`). O dia vira às 00:00. |
 | RN-02 | **Janela de aprovação:** tarefa marcada no dia D e aprovada até 12:00 de D+1 conta para a meta de D. Depois disso dá só estrelas. |
-| RN-03 | **Estrelas por tarefa** = arredondar para cima (valor × multiplicador). **Bônus de dia completo** = arredondar para cima (10 × multiplicador). O multiplicador não afeta caixas nem repetidos. |
+| RN-03 | **Estrelas por tarefa** = arredondar para cima (valor × multiplicador). **Bônus de dia completo** = arredondar para cima (10 × multiplicador). Só tarefas dão estrelas. O multiplicador não afeta moedas. |
 | RN-04 | **Meta do dia** = N tarefas obrigatórias aprovadas. Padrão: N = todas as obrigatórias do dia. Se o mínimo configurado for maior que o total do dia, a meta passa a ser todas do dia. |
 | RN-05 | **Dia neutro:** dia de folga ou sem tarefa obrigatória agendada. Não altera a sequência nem gera caixa. |
 | RN-06 | **Sequência:** dia completo → +1. Dia neutro → mantém. Dia perdido → consome 1 escudo (sequência mantida, sem +1 e sem caixa) ou, sem escudo, volta a 0. |
 | RN-07 | **Escudo:** +1 quando a sequência chega a 7, 14, 21, 28…; máximo 2 guardados. |
 | RN-08 | **Recorde** = maior sequência já atingida. Nunca diminui. |
 | RN-09 | **Nível da caixa** pela sequência após o +1 do dia: 1–2 Papelão · 3–6 Madeira · 7–13 Prata · 14–29 Ouro · 30+ Cristal. |
-| RN-10 | **Estrelas da caixa** (sorteio uniforme): Papelão 10–20 · Madeira 15–30 · Prata 25–40 · Ouro 35–60 · Cristal 50–80. |
+| RN-10 | **Moedas da caixa** (sorteio uniforme): Papelão 10–20 · Madeira 15–30 · Prata 25–40 · Ouro 35–60 · Cristal 50–80. |
 | RN-11 | **Chances de raridade:** Papelão C80 / I20 · Madeira C60 / I30 / R10 · Prata I60 / R30 / E10 · Ouro R70 / E30 · Cristal E100. |
 | RN-12 | **Sorteio do item:** sorteia a raridade pela tabela; dentro dela, sorteia entre os itens únicos ainda não possuídos e os petiscos. Se não houver item novo naquela raridade, conta como repetido. |
-| RN-13 | **Repetido** vira estrelas: Comum 5 · Incomum 10 · Raro 20 · Épico 40. |
+| RN-13 | **Repetido** vira moedas: Comum 5 · Incomum 10 · Raro 20 · Épico 40. |
 | RN-14 | **Vale:** na caixa dos marcos 7, 14, 21 e 30 dias e depois a cada 30 (60, 90…). Sorteio uniforme entre os vales ativos da lista. Lista vazia: sem vale. |
 | RN-15 | **Desbloqueio de pet:** estrelas acumuladas ≥ limiar (seção 8.1). Lendário: também recorde ≥ 7. Verificado a cada crédito de estrelas. |
-| RN-16 | **Amizade:** +2 por tarefa aprovada (para o companheiro no momento da aprovação), +1 por carinho (1 vez por dia por pet), petisco comum +5, petisco especial +15. Máximo 100. Nunca diminui. |
+| RN-16 | **Amizade:** +2 por tarefa aprovada (para o companheiro no momento da aprovação), +1 por carinho (1 vez por dia por pet), petisco comum +5, petisco especial +15, comidas da Loja de +3 a +20 (seção 8.6). Máximo 100. Nunca diminui. |
 | RN-17 | **Níveis de amizade:** 1 (0–19), 2 (20–39), 3 (40–59), 4 (60–79), 5 (80–100). Acessório exclusivo ao chegar no nível 5. |
 | RN-18 | **Caixas guardadas:** sem limite de quantidade. Abrem em ordem, da mais antiga para a mais nova. |
 | RN-19 | **Relógio:** se a data do aparelho for anterior à última data vista, o app não processa dias nem libera caixas até a data alcançar a última vista, e avisa os pais. |
 | RN-20 | **PIN:** 4 dígitos, guardado como hash SHA-256 com sal. 3 erros seguidos → bloqueio de 60 s. |
-| RN-21 | **Limites:** até 6 perfis; até 20 tarefas por dia por perfil; nome do perfil até 12 caracteres; nome da tarefa até 30. |
-| RN-22 | **Monetização:** nenhuma compra, moeda paga ou anúncio, em nenhuma versão. |
+| RN-21 | **Limites:** até 6 perfis; até 20 tarefas por dia por perfil; nome do perfil até 12 caracteres; nome da tarefa até 60; nome da família até 24. |
+| RN-22 | **Monetização:** nenhuma compra com dinheiro, moeda paga ou anúncio, em nenhuma versão. As moedas da Loja só se ganham brincando. |
+| RN-23 | **Moedas dos jogos** (ganhou / empatou / perdeu): velha 5 / 3 / 2 · vôlei 12 / 8 / 6 · damas 20 / 14 / 10. Memória 5, 8 ou 12 (6, 8 ou 10 pares). Bolhas: 3 + pontos ÷ 6. Bloquinhos: 3 + pontos ÷ 150. Até 20 por partida e 60 por dia. |
+| RN-24 | **Moedas do pet:** carinho +2 (1 vez por dia por pet, junto com a amizade) e tocar no pet em casa +1, até 5 por dia. |
+| RN-25 | **Preços:** itens das caixas pela raridade, Comum 40 · Incomum 80 · Raro 160 · Épico 300; petiscos das caixas 12 e 35; itens só da Loja na seção 8.6. Cada criança começa com 50 moedas. |
 
 ---
 
@@ -302,7 +324,7 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RNF-04 | Compatibilidade | Chrome Android 100+, Safari iOS 15+, Chrome, Edge e Firefox desktop atuais. Funciona dentro do iframe do itch.io. |
 | RNF-05 | Layout | Mobile-first em retrato, de 360×640 a 480×854. No desktop, centralizado com largura máxima de 480 px. |
 | RNF-06 | Toque | Alvos de toque com no mínimo 48 px. Botões principais com no mínimo 56 px de altura. |
-| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 600 KB sem música e até 1 MB com música: vale para o arquivo único do `npm run build`, e o `npm run check` mede. |
+| RNF-07 | Desempenho | Abre em menos de 2 s num celular intermediário. Animações sem travar. Arquivo até 700 KB sem música (600 KB antes da v1.7, que trouxe a Loja) e até 1 MB com música: vale para o arquivo único do `npm run build`, e o `npm run check` mede. |
 | RNF-08 | Acessibilidade | Contraste AA nos textos. Fonte pixel só em maiúsculas, em títulos e botões; textos corridos em fonte legível. Respeita `prefers-reduced-motion`. Raridade identificada por nome além da cor. |
 | RNF-09 | Público infantil | Ícone + texto curto em toda ação da criança. Nenhuma ação destrutiva ao alcance da criança. Nenhuma mensagem negativa ou punitiva. |
 | RNF-10 | Confiabilidade | Estado salvo por inteiro após cada ação. Erro de espaço no armazenamento mostra aviso aos pais e sugere backup. |
@@ -321,9 +343,9 @@ Chave do `localStorage`: `patinhas_v1`.
 
 | Entidade | Campos principais |
 |---|---|
-| **App** | `version`, `pinHash`, `pinSalt`, `securityQuestion`, `securityAnswerHash`, `settings`, `rewards`, `lastSeenDate`, `lastBackupAt` |
+| **App** | `version`, `familyName`, `cloud` (família online), `pinHash`, `pinSalt`, `securityQuestion`, `securityAnswerHash`, `settings`, `rewards`, `lastSeenDate`, `lastBackupAt` |
 | **Settings** | `dayGoal` (`"all"` ou número), `restDays` (0–6), `starMultiplier`, `sound` |
-| **Profile** | `id`, `name`, `gender` (`F`/`M`), `avatar`, `activePet`, `pets`, `starsTotal`, `streak`, `bestStreak`, `shields`, `equipped`, `inventory`, `vouchers`, `pendingBoxes`, `celebrations`, `lastPetCareDate` |
+| **Profile** | `id`, `name`, `gender` (`F`/`M`), `avatar`, `activePet`, `pets`, `starsTotal`, `coins`, `coinDay` (moedas dos jogos e do pet hoje), `streak`, `bestStreak`, `shields`, `equipped`, `inventory`, `vouchers`, `pendingBoxes`, `celebrations`, `lastPetCareDate` |
 | **PetState** | `friendship` (0–100), `unlockedAt`, `exclusiveGiven` |
 | **Task** | `id`, `title`, `icon`, `stars`, `days`, `profiles`, `required`, `trusted`, `order` |
 | **LogEntry** | `date`, `profile`, `task`, `status` (`done`/`approved`/`retry`), `markedAt`, `approvedAt`, `stars` |
@@ -355,8 +377,8 @@ Chave do `localStorage`: `patinhas_v1`.
       "bolinha":  { "friendship": 8,  "unlockedAt": "2026-12-05", "exclusiveGiven": false },
       "bicudo":   { "friendship": 4,  "unlockedAt": "2026-12-11", "exclusiveGiven": false }
     },
-    "starsTotal": 820, "streak": 5, "bestStreak": 9, "shields": 0,
-    "equipped": { "head": "palha", "pet": null, "background": "fundo_quarto" },
+    "starsTotal": 820, "coins": 135, "streak": 5, "bestStreak": 9, "shields": 0,
+    "equipped": { "head": "palha", "petHead": "pirate_hat", "petNeck": null, "petBack": "flying_cape", "background": "fundo_quarto" },
     "inventory": { "palha": 1, "laco": 1, "bone": 1, "osso": 2 },
     "vouchers": [],
     "pendingBoxes": [],
@@ -443,11 +465,11 @@ Chave do `localStorage`: `patinhas_v1`.
 | `guara` | Guará | lobo-guará | o | 3.000 | Elegante | Adora comer uma fruta chamada lobeira. | Cachecol listrado |
 | `pintada` | Pintada | onça-pintada | a | 4.000 + recorde ≥ 7 | Corajosa (lendária) | É o maior felino das Américas. | Capa de rainha |
 
-O **artigo** é usado nas frases do jogo ("A Capi ficou orgulhosa!", "O Bicudo ficou orgulhoso!"). No ritmo de ~70 estrelas por dia, os limiares caem em ≈ 4, 9, 14, 21, 31, 43 e 57 dias.
+O **artigo** é usado nas frases do jogo ("A Capi ficou orgulhosa!", "O Bicudo ficou orgulhoso!"). Desde a v1.7 só as tarefas dão estrelas. No ritmo de ~60 por dia (o pacote de 7 tarefas mais o bônus), os limiares caem em ≈ 5, 10, 17, 25, 37, 50 e 67 dias.
 
 ### 8.2 Caixas
 
-| Nível | Sequência | Estrelas | Comum | Incomum | Raro | Épico | Extra |
+| Nível | Sequência | Moedas | Comum | Incomum | Raro | Épico | Extra |
 |---|---|---|---|---|---|---|---|
 | Papelão | 1–2 | 10–20 | 80% | 20% | — | — | — |
 | Madeira | 3–6 | 15–30 | 60% | 30% | 10% | — | — |
@@ -513,6 +535,38 @@ Todas obrigatórias, de segunda a sábado (domingo é folga no padrão).
 - Você é demais!
 - Ajudante de primeira!
 
+### 8.6 Itens da Loja (22)
+
+Só a Loja vende estes; não saem nas caixas nem contam no "X de 24". O número ao lado da comida é quanto ela soma na amizade.
+
+| ID | Nome | Tipo | Moedas |
+|---|---|---|---|
+| `carrot_treat` | Cenoura | Comida (+3) | 8 |
+| `corn_treat` | Espiga de milho | Comida (+4) | 10 |
+| `cheese_bread` | Pão de queijo | Comida (+6) | 15 |
+| `fish_treat` | Peixinho | Comida (+6) | 15 |
+| `ice_pop` | Picolé | Comida (+8) | 20 |
+| `acai_bowl` | Tigela de açaí | Comida (+10) | 25 |
+| `party_cake` | Bolo de festa | Comida (+20) | 45 |
+| `hibiscus` | Flor de hibisco | Cabeça | 40 |
+| `flower_lei` | Colar de flores | Pescoço | 50 |
+| `cowboy_hat` | Chapéu de vaqueiro | Cabeça | 80 |
+| `bunny_ears` | Orelhas de coelho | Cabeça | 90 |
+| `rainbow_scarf` | Cachecol arco-íris | Pescoço | 90 |
+| `pet_backpack` | Mochilinha | Costas | 100 |
+| `headphones` | Fone de ouvido | Cabeça | 110 |
+| `flying_cape` | Capa voadora | Costas | 130 |
+| `star_medal` | Medalha de estrela | Pescoço | 140 |
+| `pirate_hat` | Chapéu de pirata | Cabeça | 150 |
+| `wizard_hat` | Chapéu de mago | Cabeça | 170 |
+| `dino_spikes` | Espinhos de dinossauro | Costas | 180 |
+| `gold_crown` | Coroa de ouro | Cabeça | 260 |
+| `angel_wings` | Asas de anjo | Costas | 300 |
+| `rocket_pack` | Foguete nas costas | Costas | 350 |
+
+A Loja também vende os itens das caixas que não são figurinhas (RN-25). Uma criança que joga um pouco todo dia junta de 60 a 90 moedas: uma roupa simples por dia, uma das mais caras em 4 ou 5 dias.
+
+
 ---
 
 ## 9. Checklist de testes no aparelho
@@ -536,12 +590,12 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 
 **Sequência e caixa**
 - [ ] Dia completo libera a caixa do nível certo (testar 1, 3, 7, 14 e 30 dias).
-- [ ] Estrelas da caixa sempre dentro da faixa.
+- [ ] Moedas da caixa sempre dentro da faixa.
 - [ ] Domingo (folga) não quebra a sequência.
 - [ ] Dia perdido zera a sequência e mantém o recorde.
 - [ ] Caixa não aberta continua lá no dia seguinte, com o mesmo nível.
 - [ ] "O que pode sair?" mostra as mesmas chances do sorteio.
-- [ ] Item repetido vira estrelas e avisa.
+- [ ] Item repetido vira moedas e avisa.
 
 **Pets e itens**
 - [ ] Pet desbloqueia exatamente no limiar; cena aparece uma vez.
@@ -549,6 +603,19 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 - [ ] Onça só desbloqueia com 4.000 estrelas e recorde ≥ 7.
 - [ ] Trocar companheiro reflete na Casa na hora.
 - [ ] Equipar acessório e fundo aparece na Casa.
+- [ ] O pet usa chapéu, algo no pescoço e algo nas costas ao mesmo tempo.
+
+**Moedas e Loja**
+- [ ] Fim de jogo mostra as moedas e o contador sobe; as estrelas não mudam.
+- [ ] Depois de 60 moedas de jogos no dia, dá para jogar sem ganhar mais.
+- [ ] Comprar desconta o preço certo e o item aparece na mochila.
+- [ ] Sem moedas, a Loja diz quantas faltam e não vende.
+
+**Família**
+- [ ] O nome da família aparece em "Quem vai jogar?" e na área dos pais.
+- [ ] Criança criada antes entra com o código e leva estrelas, moedas, pets, itens e tarefas.
+- [ ] Código errado ou sem internet: nada muda no aparelho.
+- [ ] Tarefa com 60 letras salva, abre para editar e aparece inteira na Casa.
 
 **Dados e robustez**
 - [ ] Fechar o navegador no meio de uma ação não perde progresso.
@@ -566,14 +633,14 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 
 | Tela | Nome | Requisitos | Ver. |
 |---|---|---|---|
-| T1 | Boas-vindas | RF-PER-01 | v0.1 |
-| T2 | Quem vai jogar? | RF-PER-05, RF-APR-05 | v0.1 |
+| T1 | Boas-vindas | RF-PER-01, RF-PER-09 | v0.1, v1.7 |
+| T2 | Quem vai jogar? | RF-PER-05, RF-PER-09, RF-PER-10, RF-APR-05 | v0.1, v1.7 |
 | T3 | Nome | RF-PER-02, RF-PER-03 | v0.1 |
 | T4 | Menina ou Menino | RF-PER-02 | v0.1 |
 | T5 | Visual | RF-PER-02 | v0.1 |
 | T6 | Pet inicial | RF-PER-02, RF-PET-01 | v0.1 |
 | T7 | Confirmação | RF-PER-02 | v0.1 |
-| T8 | Casa | RF-TAR-03 a 06, RF-PTS-03, RF-CX-02, RF-PET-05, RF-SEQ-04 | v0.1 |
+| T8 | Casa | RF-TAR-03 a 06, RF-PTS-03, RF-CX-02, RF-PET-05, RF-SEQ-04, RF-PER-09, RF-MOE-01 | v0.1, v1.7 |
 | T9 | Tarefa aprovada | RF-APR-03, RF-PTS-04, RF-PET-05 | v0.1 |
 | T10 | Caixa liberada | RF-SEQ-02, RF-CX-01, RF-CX-03 | v0.1 |
 | T11 | Item revelado | RF-CX-03, RF-CX-04, RF-CX-06, RF-ITM-04 | v0.1 |
@@ -587,27 +654,28 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | T19 | PIN | RF-PAI-01, RF-PER-04 | v0.1 |
 | T20 | Aprovar tarefas | RF-APR-01 a 04 | v0.1 |
 | T21 | Editar tarefa | RF-TAR-01, RF-TAR-02 | v0.1 |
-| T22 | Painel dos pais | RF-PAI-02 a 05, RF-DAD-02 a 05, RF-SEQ-01 | v0.1 / v0.2 |
+| T22 | Área dos pais (6 abas) | RF-PAI-02 a 07, RF-PER-06 a 10, RF-DAD-02 a 05, RF-SEQ-01 | v0.1 a v1.7 |
 | T23 | Brincar | RF-JOG-01, RF-JOG-06 | v1.5 |
-| T24 | Jogo | RF-JOG-01 a 05 | v1.5 |
+| T24 | Jogo | RF-JOG-01 a 05, RF-MOE-02 | v1.5, v1.7 |
+| T25 | Loja | RF-MOE-03, RF-MOE-04 | v1.7 |
 
 ---
 
 ## 11. Premissas, restrições e fora de escopo
 
 **Premissas**
-- A família usa um aparelho compartilhado; pais e crianças estão no mesmo lugar para aprovar.
+- A família usa um aparelho compartilhado ou, com a família online, um aparelho para cada um.
 - Um adulto faz a configuração inicial.
 - O relógio do aparelho está correto na maior parte do tempo.
 
 **Restrições**
-- Sem servidor: os dados existem só naquele navegador e aparelho.
+- Os dados ficam no navegador do aparelho. Com a família online, uma cópia criptografada fica no servidor, que não consegue ler o conteúdo.
 - Limite de armazenamento do `localStorage` (≈ 5 MB por site).
 - Publicação no itch.io como projeto HTML (zip com `index.html`).
 
 **Fora de escopo**
-- Contas, login e sincronização entre aparelhos.
-- Compras, moeda paga, anúncios.
+- Contas com e-mail e senha (a família online usa só um código).
+- Compras com dinheiro, moeda paga, anúncios.
 - Notificações push e lembretes fora do app.
 - Ranking ou comparação entre irmãos.
 - Chat ou qualquer comunicação entre usuários.
@@ -638,3 +706,4 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | 1.0 | 16/12/2026 | Welington | Primeira versão, a partir do GDD v0.2. |
 | 1.5 | 17/12/2026 | Welington | Figuras nas tarefas (RF-TAR-08), animações (RF-V1-08) e a área Brincar com 6 jogos (RF-JOG-01 a 06). |
 | 1.6 | 22/12/2026 | Welington | Visual refeito: pets animados (RF-V1-04), cenários que mudam com a hora do dia, figuras próprias nas tarefas (RF-TAR-08), telas das crianças e dos pais, e os 6 jogos com cenário próprio e controles novos. O limite de tamanho passa a ser medido no arquivo único (RNF-07). |
+| 1.7 | 22/12/2026 | Welington | Estrelas só das tarefas; moedas de brincar e a Loja, com 22 itens novos e até 3 acessórios no pet (RF-MOE-01 a 05, RN-23 a 25). Menu dos pais em 6 abas (RF-PAI-07). Nome da família (RF-PER-10) e entrada na família de quem já joga (RF-PER-09). Nome da tarefa com até 60 letras (RN-21). Meta de tamanho de 700 KB (RNF-07). Ícone novo. |
