@@ -39,9 +39,15 @@ async (page) => {
     if (ea[0]) Engine.approve(S, ea[0]);
     S.tasks.slice(0, 2).map(tk => Engine.markDone(S, L, tk.id));
     Ps.forEach(P => {
-      for (const id of Object.keys(P.inventory)) { const slot = Engine.slotOf(id); if (slot && !P.equipped[slot]) Engine.equip(P, id); }
       Engine.takeCelebrations(P); P.celebrations = []; P.tutorialDone = true;
     });
+    // clothes and scenery chosen by hand: the prizes of the boxes are a draw, and these pictures have to come out the same every time
+    [['bow', 'party_hat', 'yellow_kerchief', 'butterfly_wings', 'bg_beach'], ['cap', 'headphones', 'plaid_bandana', 'bg_backyard'], ['straw_hat', 'bowtie', 'angel_wings']].forEach((list, i) => {
+      const P = Ps[i];
+      for (const slot of Object.keys(P.equipped)) Engine.unequip(P, slot);
+      list.forEach(id => { Engine.give(P, id); Engine.equip(P, id); });
+    });
+    Engine.setHome(Ps[2], Ps[2].activePet, 'house');
     // each pet at home, with its things (RF-CAS)
     const home = (P, list) => list.forEach(([id, x, y, flip]) => { Engine.give(P, id); Engine.placeItem(P, P.activePet, id, x, y, flip); });
     home(A, [['light_string', 50, 88], ['tent', 20, 17], ['picnic_rug', 50, 5], ['fountain', 84, 16], ['play_ball', 90, 3]]);
@@ -99,7 +105,7 @@ async (page) => {
   await p.evaluate(() => { Play.stop(); go('game', { id: 'park' }); }); await p.waitForTimeout(1300);
   await shot('p20-park', () => Park.visit('carousel'), 1900);
   await p.evaluate(() => { Play.stop(); Fishing.hard = false; go('game', { id: 'fishing' }); }); await p.waitForTimeout(1300);
-  await shot('p21-fishing', () => { Fishing.st.n = 2; Fishing.next(); $('#fs-n').textContent = '2/6'; const f = Fishing.water().find(x => x.x > 60 && x.x < 150 && x.y > Fishing.st.sea + 70) || Fishing.water()[0]; Fishing.cast(f.x, f.y); }, 420);
+  await shot('p21-fishing', () => { Fishing.st.n = 2; Fishing.next(); Fishing.st.lanes.forEach(l => { l.fish = []; }); Fishing.stock(); $('#fs-n').textContent = '2/6'; const f = Fishing.water().find(x => x.x > 60 && x.x < 150 && x.y > Fishing.st.sea + 70) || Fishing.water()[0]; Fishing.cast(f.x, f.y); }, 420);
   await p.evaluate(() => { Play.stop(); go('game', { id: 'race' }); }); await p.waitForTimeout(1500);
   await shot('p23-race', () => { const g = Race.st.g, f = g.track.fences[1]; [f - 24, f + 26, f - 62, f - 4].forEach((x, i) => Object.assign(g.run[i], { x, v: 90, next: x > f ? 2 : 1 })); Race.tap(); }, 230);
   await p.evaluate(() => { Play.stop(); S.profiles[0].games = { ...S.profiles[0].games, boxes: 13 }; Boxes.stage = 14; go('game', { id: 'boxes' }); });
