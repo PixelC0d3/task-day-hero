@@ -25,8 +25,7 @@ async function syncNow() {
     if (state !== S) return; // the data was replaced meanwhile (import, erase)
     Store.save(S);
     if (r.gone && was !== 'gone') toast(t('family.status.gone'), 6000); // once; the family page keeps saying it
-    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if ((r.changed || ui.screen === 'family') && !typing && !ui.modal && !ui.celeb && !ui.box) render();
+    if ((r.changed || ui.screen === 'family') && !isTyping() && !ui.modal && !ui.celeb && !ui.box) render();
   } catch (e) {
     if (S && S.cloud) S.cloud.error = 'server';
   } finally {

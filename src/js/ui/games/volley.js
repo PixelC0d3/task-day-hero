@@ -8,7 +8,8 @@ const VB = { W: 320, G: 240, NET: 160, NET_TOP: 180, PR: 28, BR: 9, WIN: 5, FALL
 const VB_HOME = [VB.W * 0.22, VB.W * 0.78];
 /* ball: its speed, and how much it grows on each turn of the rally. walk: the steps of the rival. miss: the chance of the rival going to the
  * wrong place, and how much it grows on each turn. smash: the chance of a jump with a low and fast ball. help: the kid's pet reaches farther,
- * takes some steps to the ball by itself and always sends it forward, and the rival plays high, near the kid, and better when the kid is ahead. */
+ * takes some steps to the ball by itself and always sends it forward, and the rival plays high, near the kid, and better when the kid is ahead.
+ * It is for who tries the arrows: jumping alone does not win, and until the kid is ahead the pet does not walk away from a ball that comes. */
 const VB_LEVELS = {
   easy: { ball: 0.85, faster: 0, walk: 2.4, miss: 0.1, tired: 0.08, smash: 0, help: 1 },
   hard: { ball: 1.15, faster: 0.045, walk: 3.6, miss: 0.025, tired: 0.018, smash: 0.3, help: 0 },
@@ -89,8 +90,12 @@ const Volley = {
     // the kid's pet
     const me = s.p[0], to = Volley.falls(VB.G - VB.PR);
     me.vx = (s.keys.left ? -3.4 : 0) + (s.keys.right ? 3.4 : 0);
-    s.tried = s.keys.left || s.keys.right || s.keys.jump ? 0 : (s.tried == null ? 999 : s.tried + 1);
-    if (L.help && s.tried < 120 && b.vy > 0 && to < VB.NET && Math.abs(to - 6 - me.x) > 5) me.vx += Math.sign(to - 6 - me.x) * (1.2 + 0.6 * Math.max(0, -Volley.lead()));
+    s.tried = s.keys.left || s.keys.right ? 0 : (s.tried == null ? 999 : s.tried + 1);
+    if (L.help && s.tried < 120 && b.vy > 0 && to < VB.NET) {
+      const gap = to - 6 - me.x, stay = Volley.lead() < 1;
+      if (stay && me.vx * gap < 0) me.vx *= 0.2;
+      if (Math.abs(gap) > 5) me.vx += Math.sign(gap) * (1.2 + 0.6 * Math.max(0, -Volley.lead())); else if (stay) me.vx = 0;
+    }
     if (s.keys.jump && me.y >= VB.G) { me.vy = -8.6; Volley.dust(me.x, 5); }
     Volley.ai(to);
     for (let i = 0; i < 2; i++) {

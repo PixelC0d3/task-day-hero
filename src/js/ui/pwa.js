@@ -14,13 +14,24 @@ const Pwa = {
 };
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext || !Pwa.installable()) return;
-  const hadController = !!navigator.serviceWorker.controller;
+  let had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg => {
     // the browser only looks for a new sw.js on navigation: an app left open looks again when it comes back
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
-  // a new version took over: the update modal reloads into it (update.js)
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { Update.target = 'reload'; offerUpdate(); } });
+  // a new version took over: the update modal reloads into it (update.js); on the first visit it is only this same version
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    if (!had) { had = true; return; }
+    let v = null;
+    for (let i = 0; i < 10 && !v; i++) { // the copy of before goes away a moment after the new one takes over
+      await new Promise(done => setTimeout(done, 300));
+      v = await savedVersion();
+      if (v && !newerVersion(v, APP.build)) v = null;
+    }
+    Update.version = v;
+    Update.target = 'reload';
+    offerUpdate();
+  });
 }
 /** The itch.io copy cannot be installed (inside the itch.io page the browser would install that page): the button opens
  * the app where it installs (APP.home) in a new tab, and hands it everyone's progress when it asks (postMessage, only to

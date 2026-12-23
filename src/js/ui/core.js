@@ -59,6 +59,8 @@ function openModal(html, { locked = false, bare = false } = {}) {
   const f = $('#layer [autofocus]');
   if (f) f.focus();
 }
+/** Someone is in a field: what redraws or reopens the app waits. */
+const isTyping = () => !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 function closeModal() { ui.modal = null; ui.modalLocked = false; renderLayer(); }
 ACTIONS['modal-close'] = () => closeModal();
 /** What just opened ignores taps for a moment: a quick one was meant for what was there before. */
