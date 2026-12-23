@@ -9,7 +9,8 @@ const TOUR_STEPS = [
   ['coins', '#hud .coins'],
   ['goal', '.casa .goal'],
   ['box', '#box-slot .boxbtn'],
-  ['streak', '#hud .hud2'],
+  ['streak', '#hud .hud2 .stats'],
+  ['decor', '#to-decor'],
   ['nav', '.nav'],
   ['bye', null],
 ];

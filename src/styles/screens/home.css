@@ -3,7 +3,7 @@
 .casa>div{min-width:0}
 .col-l{display:contents}
 .front{position:relative;border-bottom:4px solid var(--rim)}
-.front .scene{--ps:6;height:304px}
+.front .scene,#decor-scene{--ps:6;height:304px}
 #hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + var(--sat)) 12px 0 8px;pointer-events:none}
 #hud>*{pointer-events:auto}
 .hud{display:flex;align-items:center;gap:4px}
@@ -11,7 +11,9 @@
 .hud .nm{display:block;padding-left:4px;font-size:18px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;text-shadow:var(--ol),2px 2px var(--ink),-2px 2px var(--ink),0 4px var(--ink)}
 .hud .stats{display:flex;line-height:0}
 .front .pill{--ln:var(--ink);--c:#FFF1D0;margin:6px 4px}
-.hud2{display:inline-flex;flex-direction:column;align-items:flex-start;margin-top:6px}
+.hud2{display:flex;align-items:flex-start;justify-content:space-between;margin-top:6px}
+#hud .hud2{pointer-events:none}
+#hud .hud2>*{pointer-events:auto}
 .front button.pill{min-height:26px;position:relative}
 .front button.pill::after{content:"";position:absolute;inset:-12px -14px}
 .front .stats .pill::after{inset:-14px -4px -12px}
@@ -50,6 +52,8 @@
 .notice{display:flex;align-items:center;gap:10px;margin-top:14px;--c:#EAF8DF;--hi:#EAF8DF;--lo:#BFE0A6}
 .notice.shield{--c:#E2F1FC;--hi:#E2F1FC;--lo:#A9CFEB}
 .notice.shop{--c:#FFF1C9;--hi:#FFF1C9;--lo:#F2C14E}
+.notice .col{gap:0}
+.notice .col .btn{width:auto}
 .casa #pot-slot{order:5;margin-top:12px}
 .casa .choices{max-width:none}
 .task.fx-done .ico .tico{animation:fx-hop .6s ease}
@@ -57,16 +61,17 @@
 @keyframes fx-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
 @keyframes fx-wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:379px){#hud{padding-right:6px}.hud{gap:0}.hud .who{margin-right:3px}.hud .nm{padding-left:3px}.hud .pill{gap:4px;margin:6px 3px;padding:0 4px}}
-@media (max-width:379px),(max-height:699px){.front .scene{--ps:4;height:232px}.quest{padding:8px 6px}.boxbtn{gap:8px}.boxbtn .boxopen{padding:8px 8px 12px;gap:10px;margin-right:0}}
-@media (min-width:640px){.front .scene{--ps:8;height:384px}.casa{max-width:760px}}
+@media (max-width:379px),(max-height:699px){.front .scene,#decor-scene{--ps:4;height:232px}.quest{padding:8px 6px}.boxbtn{gap:8px}.boxbtn .boxopen{padding:8px 8px 12px;gap:10px;margin-right:0}}
+@media (min-width:640px){.front .scene,#decor-scene{--ps:8;height:384px}.casa{max-width:760px}}
 @media (min-width:760px){.front{margin:16px 10px 0;border:4px solid var(--rim)}#msg-slot,.casa #pot-slot,.col-r{margin-left:12px;margin-right:12px}.quest{margin-left:16px;margin-right:16px}}
 @media (min-width:1000px){
   .casa{max-width:1160px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;padding:20px 24px 24px}
   .col-l{display:block;position:sticky;top:20px}
   .front{margin:0}
-  .front .scene{height:380px}
+  .front .scene,#decor-scene{height:380px}
   #msg-slot,.casa #pot-slot,.col-r{margin-left:2px;margin-right:2px}
   .quest{margin-left:6px;margin-right:6px}
   .sec-t{margin-top:0}
 }
 .sec-t .sub{margin-left:auto}
+@media (max-height:479px){#decor-scene{--ps:4;height:232px}}

@@ -45,7 +45,7 @@ SCREENS['parents-lock'] = {
 ACTIONS['view-kids'] = () => { ui.pinPrompt = null; ui.pad = null; go('players'); };
 
 /* Parents ⇄ kids. Entering remembers the kid whose house was open, and leaving goes back to it. */
-const KID_SCREENS = ['home', 'play', 'shop', 'streak', 'bag', 'pets', 'pet', 'trophies'];
+const KID_SCREENS = ['home', 'play', 'shop', 'streak', 'bag', 'pets', 'pet', 'decor', 'trophies'];
 function rememberKid() { ui.returnKid = KID_SCREENS.includes(ui.screen) ? ui.profileId : null; }
 function panelExitLabel() {
   return deviceMode() === 'parents' && !(ui.parentSession && ui.parentSession.keep) ? icon('lock_s') + t('device.lock') : t('device.toKids');

@@ -43,7 +43,22 @@
 .petcard small{padding:0 8px;font-weight:700;color:var(--muted)}
 .petcard .bar{width:calc(100% - 28px)}
 .legend{--ln:#A8690B;--lo:#F2B632}
-.petstage{--ps:8;height:240px}
+.petstage{height:288px}
+.lvcard{margin-bottom:12px}
+.lvcard>small:last-child{display:block;margin-top:6px;color:var(--muted)}
+/* decorating (T26) */
+.decor .topbar{margin-bottom:6px}
+#decor-scene .actors{pointer-events:none}
+#decor-scene .thing{cursor:grab;touch-action:none}
+#decor-scene .thing::after{content:"";position:absolute;inset:min(0px,calc((var(--hw)*var(--ps)*1px - 48px)/2)) -6px;min-height:48px}
+#decor-scene .now>.sp{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 3px rgba(46,29,41,.4))}
+#decor-scene .up{cursor:grabbing;animation:none}
+#decor-bar{min-height:72px;margin-top:10px;padding:6px 10px;gap:4px}
+#decor-bar small{display:block;color:var(--muted);font-weight:700;line-height:1.2}
+#decor-bar .ibtn{min-width:64px}
+#decor-scene .thing:focus-visible{outline-offset:2px}
+#decor-tray .sale{grid-template-rows:68px auto}
+#decor-tray [aria-pressed=true]{--c:var(--teal-soft);--hi:#fff;--ln:var(--ink)}
 .petpage>div>.btn{margin-bottom:12px}
 .treats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sub+.treats{margin-top:6px}
@@ -59,8 +74,8 @@
 .trophy.on .ti{--c:#FFD45E;--ln:#A8690B}
 .trophy.on small{color:#8A5A00;font-weight:800}
 .trophy-list{display:grid;gap:6px}
-@media (max-width:379px){.petstage{--ps:6;height:200px}}
+@media (max-width:379px){.petstage{--ps:4;height:220px}}
 @media (max-height:479px){.preview-box .scene{--ps:4;height:200px}}
 @media (min-width:760px){.awning{margin:0 -4px calc(-40px - var(--sat))}.scr-shop .bag-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.pet-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.nextboxes{grid-template-columns:repeat(8,1fr)}}
 @media (min-width:1000px){.pet-grid{grid-template-columns:repeat(5,1fr)}}
-@media (min-width:900px){.cols,.petpage{display:grid;grid-template-columns:1fr 1fr}.cols>.full{grid-column:1/-1}.petpage{gap:20px;align-items:start}.petstage{height:320px}}
+@media (min-width:900px){.cols,.petpage{display:grid;grid-template-columns:1fr 1fr}.cols>.full{grid-column:1/-1}.petpage{gap:20px;align-items:start}.petstage{--ps:8;height:384px}}

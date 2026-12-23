@@ -20,7 +20,7 @@ SCREENS.pets = {
       const st = P.pets[sp.id], mine = sp.id === P.activePet, name = '<b class="pf t-m">' + t('pet.' + sp.id) + '</b>', gold = sp.legendary ? ' legend' : '';
       if (!st) return '<div class="card petcard locked' + gold + '">' + petPlate(sp.id, petFigure(sp.id, null, 4, 'sil') + '<span class="pill">' + icon('star_s') + formatNumber(sp.cost) + '</span>') + name + petProgress(P, sp) + '</div>';
       return '<button class="card petcard' + (mine ? ' active' : '') + gold + '" data-act="pet-open" data-pet="' + sp.id + '">' +
-        petPlate(sp.id, petFigure(sp.id, mine && Engine.petWear(P), 4)) + name + hearts(st.friendship) + (mine ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</button>';
+        petPlate(sp.id, petFigure(sp.id, mine && Engine.petWear(P), 4) + levelPill(P, sp.id)) + name + hearts(st.friendship) + (mine ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</button>';
     }).join('');
     return kidShell('pets', '<div class="page wide">' + kidHead(P, 'backyard', t('nav.pets'), icon('paw_s') + t('pets.count', { a: PETS.filter(sp => P.pets[sp.id]).length, b: PETS.length })) +
       '<div class="pet-grid">' + cards + '</div></div>');
@@ -35,12 +35,13 @@ SCREENS.pet = {
     if (!st) return SCREENS.pets.render(); // a pet not adopted (or none): the album
     const lv = Engine.friendLevel(st.friendship);
     const nextAt = FRIENDSHIP.levels[lv] != null ? FRIENDSHIP.levels[lv] : FRIENDSHIP.max;
-    const isActive = sp.id === P.activePet;
+    const isActive = sp.id === P.activePet, home = Engine.homeOf(P, sp.id);
     return kidShell('pets', '<div class="page wide petpage"><div><div class="topbar"><button class="ibtn" data-act="nav" data-s="pets" data-back aria-label="' + t('common.back') + '">' + icon('back') + '</button>' +
       '<h1 class="pf t-l grow">' + t('pet.' + sp.id) + '</h1>' + (isActive ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</div>' +
-      '<div class="scene framed petstage">' + Scenery.html(sp.id === 'rosinha' ? 'amazon' : 'backyard') + '<div class="actors">' + petFigure(sp.id, isActive && Engine.petWear(P), 'var(--ps)') + '</div></div>' +
-      '<p class="b center mt mb">' + t('species.' + sp.id) + ' · ' + t('personality.' + sp.id) + '</p>' + (isActive ? '' : '<button class="btn sky" data-act="pet-adopt" data-pet="' + sp.id + '">' + icon('paw') + t('celeb.adopt') + '</button>') + '</div>' +
-      '<div><div class="card"><div class="row between"><b>' + t('pets.friendship') + ' · ' + t('pets.level', { n: lv }) + '</b>' + hearts(st.friendship) + '</div>' +
+      '<div class="scene framed petstage">' + Scenery.html(home.scene) + homeThings(home.items, home.scene) + '<div class="actors">' + petFigure(sp.id, isActive && Engine.petWear(P), 'var(--ps)') + '</div></div>' +
+      '<p class="b center mt mb">' + t('species.' + sp.id) + ' · ' + t('personality.' + sp.id) + '</p><button class="btn gold" data-act="decor-open" data-pet="' + sp.id + '" data-s="pet">' + icon('brush') + t('decor.btn') + '</button>' + (isActive ? '' : '<button class="btn sky" data-act="pet-adopt" data-pet="' + sp.id + '">' + icon('paw') + t('celeb.adopt') + '</button>') + '</div>' +
+      '<div><div class="card lvcard"><b class="lvn">' + t('level.n', { n: Engine.levelOf(P, sp.id) }) + '</b>' + levelBar(P, sp.id) + '<small>' + t('level.how', { Pet: t('pet.' + sp.id) }) + '</small></div>' +
+      '<div class="card"><div class="row between"><b>' + t('pets.friendship') + ' · ' + t('pets.level', { n: lv }) + '</b>' + hearts(st.friendship) + '</div>' +
       '<div class="bar"><b style="width:' + st.friendship + '%"></b></div><small class="sub">' + (st.friendship >= FRIENDSHIP.max ? t('pets.friend.max') : t('pets.friend.next', { n: nextAt - st.friendship })) + '</small>' +
       petCareHtml(P, sp.id) + '</div>' +
       '<p class="fact mt"><b>' + t('celeb.fact') + '</b> ' + t('fact.' + sp.id) + '</p></div></div>');

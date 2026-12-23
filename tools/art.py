@@ -1353,7 +1353,9 @@ def sheet_preview(out, k, only=None):
 
 if __name__ == '__main__':
     sys.modules['art'] = sys.modules['__main__']
-    import props  # noqa: F401  (the pictures of the scenes and of the games register themselves)
+    import props  # noqa: F401  (the pictures of the scenes, of the homes and of the games register themselves)
+    import homes  # noqa: F401
+    import park  # noqa: F401
     args = sys.argv[1:]
     if args[:1] == ['--preview']:
         print(sheet_preview(args[1], int(args[2]) if len(args) > 2 else 4, args[3:]))

@@ -4,7 +4,7 @@
 /* [id, picture, its items, the shelf of the shop with more of them] */
 const BAG_TABS = [
   ['acc', () => icon('hat'), it => it.type === 'avatar' || it.type === 'pet', 'pet'],
-  ['bg', () => icon('image'), it => it.type === 'background', 'background'],
+  ['bg', () => icon('image'), it => it.type === 'background' || it.type === 'decor', 'background'],
   ['treat', () => sprite('bone_treat', 4), it => it.type === 'treat', 'treat'],
   ['sticker', () => icon('sticker'), it => it.type === 'sticker'],
   ['voucher', () => icon('ticket'), null],
@@ -50,7 +50,7 @@ ACTIONS['bag-tab'] = d => { ui.bagTab = d.t; render(); };
 /* Preview: the item in use at the kid's house, with all that the kid and the companion already wear (RF-ITM-03). Food: with who will eat it. */
 function itemPreview(P, it) {
   const slot = Engine.slotOf(it.id);
-  if (slot) return houseScene(Object.assign({}, P, { activePet: it.pet || P.activePet, equipped: Object.assign({}, P.equipped, { [slot]: it.id }) }), { id: 'pv', cls: 'framed' });
+  if (slot) return houseScene(Object.assign({}, P, { activePet: it.pet || P.activePet, equipped: Object.assign({}, P.equipped, { [slot]: it.id }) }), { id: 'pv', cls: 'framed', bg: it.scene });
   return itemIcon(it.id, 6) + (it.type === 'treat' ? petFigure(P.activePet, Engine.petWear(P), 6, '', 'happy') : '');
 }
 /** The sheet of an item. mode: shop = with its price, new = just bought, none = in the backpack. */
@@ -63,6 +63,7 @@ function itemSheet(id, mode) {
   if (price && miss <= 0) btns = btn('shop-buy', t('shop.buy') + '<span class="row">' + icon('coin') + price + '</span>', 'gold');
   else if (price) btns = Engine.gamesOpen(S, P, Dates.today()).open ? btn('game-exit', icon('games') + t('nav.play'), 'teal') : '';
   else if (food) btns = treatButton(P, it);
+  else if (it.type === 'decor' && has) btns = btn('decor-put', icon('brush') + t('decor.place'), 'gold');
   else if (slot && has) btns = Engine.isEquipped(P, id) ? btn('bag-unequip', t('bag.remove'), '') : it.pet && it.pet !== P.activePet ? '<p class="sub">' + t('bag.onlyFor', { Pet: petWithArticle(it.pet, false) }) + '</p>' : btn('bag-equip', t('box.use'), 'gold');
   openModal('<div class="ctr">' + (mode === 'new' ? '<p class="pf t-l popin">' + t('shop.got') + '</p>' : '') + '<div class="preview-box">' + itemPreview(P, it) + '</div><h2 class="pf t-m">' + t('item.' + id) + '</h2><p>' + rarityChip(it.rarity) + ' <span class="sub">' + t('itemtype.' + it.type) + '</span></p>' +
     (food ? '<p class="b">' + t('bag.treat', { n: P.inventory[id] || 0, f: it.friendship }) + '</p>' : '') +

@@ -210,6 +210,126 @@ const SCENES = {
       fireflies(p, t);
     },
   },
+  /* the habitats of the pets (RF-CAS-01) */
+  lagoon: {
+    sky: [46],
+    moon: 0.5,
+    still(p) {
+      const { w, h } = p, y = h - 27, far = y - 19, c = Math.round(w / 2);
+      p.o(w * 0.16, far + 2, 48, 18, '#A9DBA2'); p.o(w * 0.84, far + 2, 60, 13, '#93CE93');
+      for (let i = 0, x = -8; x < w; i++, x += 15) p.o(x, far, 10, 5 + i * 5 % 7, i % 2 ? '#6FB286' : '#82C08F');
+      p.b(far, y + 3, ['#4AA6CF', '#63BCDD', '#86D2E8']); p.r(0, far, w, 1, '#D8F4FB');
+      p.s('lily', c - 46, y - 3); p.s('lily', c + 22, y - 7, true); if (w > 150) p.s('lily', c + 62, y - 1);
+      grass(p, y, ['#B4E07C', '#7FC45C', '#589F49']);
+      p.s('reeds', -7, y + 13); p.s('reeds', 9, y + 8, true); p.s('reeds', w - 21, y + 11, true);
+      p.s('rock', w - 46, y + 8); p.s('flower', w - 14, h - 2);
+    },
+    live(p, t) {
+      const y = p.h - 27, night = dayPart() === 'night';
+      for (let i = 0; i < 8; i++) p.r(32 + (PetPlay.chance(8, i) * p.w + t / 340) % (p.w - 84), y - 15 + i * 2, 5 + i % 3 * 2, 1, night ? '#7F9BD8' : '#C4EEF7');
+      if (night) fireflies(p, t);
+    },
+    air(p, t) { fair(p, t, [p.w - 24, 13, 7], [[24, 280, 50]]); },
+  },
+  forest: {
+    sky: [27, ['#A6E0CF', '#C9EDD0', '#EAF7D2']],
+    still(p) {
+      const { w, h } = p, y = h - 27, c = Math.round(w / 2);
+      for (let i = -1; i < w / 20 + 1; i++) p.o(i * 20 + 4, y - 34 - i % 2 * 7, 17, 20, '#9BD3A6');
+      p.r(c - 14, 0, 30, y, '#8D8AA6'); p.r(c - 14, 0, 3, y, '#A9A6BF'); p.r(c - 8, 0, 18, y, '#BDEBF5');
+      for (let i = -1; i < w / 24 + 1; i++) if (Math.abs(i * 24 + 12 - c) > 24) { p.r(i * 24 + 10, 0, 5, y, '#6A8F6A'); p.o(i * 24 + 12, y - 40 + i % 2 * 9, 15, 13, '#63A874'); }
+      for (const x of [c - 26, c + 26]) p.o(x, y - 1, 16, 12, '#5D9F6C');
+      for (let x = c - 19; x < c + 22; x += 9) p.o(x, y, 6, 4, x % 2 ? '#7E7A99' : '#9B97B3');
+      grass(p, y, ['#A6D468', '#64AC4D', '#437F3F']);
+      p.s('tree', -20, y + 9); p.s('tree', w - 32, y + 6, true);
+      for (let i = 0; i < 4; i++) { const x = [8, 26, w - 34, w - 14][i]; for (let k = 0; k < 12 + i * 5 % 9; k++) p.r(x + Math.round(Math.sin(k / 3)), k * 2, 1, 2, '#3F7F48'); p.o(x, 25 + i * 10 % 18, 2, 2, ['#FF8FB4', '#FFD84F'][i % 2]); }
+      p.s('fern', -9, h + 2); p.s('mushrooms', w - 22, h - 4);
+    },
+    live(p, t) {
+      const y = p.h - 27, c = Math.round(p.w / 2), night = dayPart() === 'night';
+      for (let i = 0; i < 14; i++) p.r(c - 7 + i * 5 % 16, (t / 26 + i * 37) % (y - 4), 1, 6, night ? '#8FA6DC' : i % 3 ? '#FFFFFF' : '#7CC9E6');
+      p.o(c + 1, y - 2, 12 + Math.floor(t / 240) % 2, 3, night ? '#A9BCEB' : '#F2FCFF');
+      if (night) fireflies(p, t);
+    },
+  },
+  caatinga: {
+    sky: [30, ['#8FD0EA', '#C9E8E4', '#FBE6B4']],
+    moon: 0.6,
+    still(p) {
+      const { w, h } = p, y = h - 30, c = Math.round(w / 2);
+      for (const [x, rw, rh, a] of [[c - 84, 78, 26, '#E3B083'], [c + 6, 96, 20, '#E3B083'], [c - 36, 56, 13, '#D69B6C']]) for (let k = 0; k < rh; k++) p.r(x + k * 0.5, y - k, rw - k, 1, k > rh - 3 ? '#F2C79A' : k % 7 === 3 ? '#CF9264' : a);
+      p.r(0, y, w, h - y, '#E9BE7D'); p.r(0, y, w, 1, '#FBE3AE');
+      for (let i = 0; i < w / 5; i++) p.r(PetPlay.chance(2, i) * w, y + 3 + PetPlay.chance(4, i) * 26, 3, 1, i % 2 ? '#CF9C5B' : '#F8D9A0');
+      const dry = (x, base, k) => { for (let i = -3; i < 4; i++) for (let j = 0; j < 9 - Math.abs(i); j++) p.r(x + i * j * 0.24 * k, base - j, 1, 1, i % 2 ? '#A5713F' : '#8A5A34'); };
+      p.s('mandacaru', -3, y + 13); p.s('mandacaru', w - 33, y + 5, true);
+      for (const [x, at] of [[15, 13], [w - 17, 5]]) { p.o(x, y + at, 13, 2, '#CF9C5B'); p.o(x, y + at + 1, 13, 2, '#E9BE7D'); }
+      p.s('rock', w - 44, y + 12); p.s('rock', c - 56, y + 2);
+      for (const [x, at, k] of [[36, 5, 1.6], [w - 50, 1, 1.4], [w - 9, 27, 1.8]]) dry(x, y + at, k);
+    },
+    live(p, t) { if (dayPart() === 'night') fireflies(p, t); },
+    air(p, t) { fair(p, t, [p.w * 0.6, 17, 10], [[20, 420, 90]]); },
+  },
+  cerrado: {
+    sky: [30],
+    still(p) {
+      const { w, h } = p, y = h - 30, c = Math.round(w / 2);
+      for (const [x, rw, rh, a, b] of [[-20, 96, 24, '#B9B3D6', '#D3CDEA'], [c + 8, 130, 18, '#A6B9C9', '#C3D3DE']]) for (let k = 0; k < rh; k++) p.r(x - (rh - k) * 0.7, y - k, rw + (rh - k) * 1.4, 1, k === rh - 1 ? b : a);
+      p.o(w * 0.4, y + 3, 80, 9, '#C9CF7A');
+      grass(p, y, ['#EDE48C', '#C7C660', '#95984A']);
+      for (let i = 0; i < w / 4; i++) { const x = PetPlay.chance(13, i) * w, at = y + 3 + PetPlay.chance(14, i) * 6; for (let k = -1; k < 2; k++) p.r(x + k * 2, at - 5 + Math.abs(k), 1, 5, k ? '#D9CF72' : '#F2E9A0'); }
+      p.s('ipe', -16, y + 11); p.s('mound', w - 35, y + 8); if (w > 150) p.s('mound', w - 62, y + 3, true);
+      for (const [x, at] of [[3, 28], [w - 15, 25], [w - 27, 29]]) p.s('flower', x, y + at);
+    },
+    live(p, t) {
+      if (dayPart() === 'night') return fireflies(p, t);
+      for (let i = 0; i < 5; i++) { const k = (t / 40 + i * 61) % (p.h + 20); p.r(18 + i * 9 + Math.sin(k / 9 + i) * 7, p.h - 74 + k * 0.62, 2, 1, i % 2 ? '#FFD84F' : '#F5B02E'); }
+    },
+    air(p, t) { fair(p, t, [p.w - 26, 15, 8], [[26, 300, 40], [42, 420, 120]]); },
+  },
+  river: {
+    sky: [60],
+    moon: 0.5,
+    high: 66, // over the trees of the other bank
+    still(p) {
+      const { w, h } = p, y = h - 26, far = y - 34, c = Math.round(w / 2);
+      for (let i = -1; i < w / 13 + 1; i++) p.o(i * 13 + 3, far, 11, 7 + i * 5 % 9, i % 2 ? '#5F9F78' : '#76B488');
+      p.b(far, h, ['#4E9FBE', '#62B4CC', '#7CC6D6', '#8FD2DC']); p.r(0, far, w, 1, '#D3F1F2');
+      for (const x of [4, 22, 44]) p.r(x, y - 22, 3, 19, '#7A5236'); // the house on stilts
+      p.s('fs_cabin', -12, y - 18); p.r(-2, y - 19, 58, 3, '#C48A57'); p.r(-2, y - 16, 58, 1, '#734630');
+      p.s('palm', w - 38, y + 2);
+      p.o(w - 12, y + 3, 34, 6, '#F4DCA2'); p.o(w - 12, y + 5, 36, 6, '#E4C27C');
+      p.r(0, y + 7, w, h, '#F4DCA2'); p.r(0, y + 6, w, 1, '#FFF4D0'); p.r(0, y + 13, w, h, '#EACB8A');
+      for (let i = 0; i < w / 6; i++) p.r(PetPlay.chance(2, i) * w, y + 10 + PetPlay.chance(4, i) * 15, 2, 1, i % 2 ? '#D9B068' : '#FFF0C4');
+      p.s('lily', c - 6, y - 14); p.s('shell', w - 16, h - 3);
+    },
+    live(p, t) {
+      const y = p.h - 26, night = dayPart() === 'night', f = Math.round(Math.sin(t / 900) * 1.6);
+      for (let i = 0; i < 11; i++) p.r(i < 4 ? 62 + (i * 29 + t / 260) % (p.w - 108) : (PetPlay.chance(6, i) * p.w + t / 260) % (p.w - 40), y - 30 + i * 3, 6 + i % 3 * 2, 1, night ? '#7F9BD8' : '#BFEAF0');
+      p.r(0, y + 5 + f, p.w, 1, night ? '#A9BCEB' : '#FFFFFF');
+    },
+    air(p, t) { fair(p, t, [p.w * 0.62, 14, 7], [[24, 300, 70]]); },
+  },
+  pantanal: {
+    sky: [42, ['#7CC4EC', '#C3E3E6', '#FCDDA6']],
+    moon: 0.56,
+    still(p) {
+      const { w, h } = p, y = h - 28, far = y - 15, c = Math.round(w / 2);
+      for (let i = -1; i < w / 17 + 1; i++) p.o(i * 17 + 5, far + 1, 13, 5 + i * 7 % 8, i % 2 ? '#7FB07E' : '#97C28C');
+      for (const x of [c - 34, c + 37]) { p.r(x, far - 24, 2, 25, '#7A6248'); for (const [dx, dy] of [[-6, -1], [-4, -5], [0, -7], [4, -5], [6, -1]]) p.o(x + 1 + dx, far - 24 + dy, 3, 2, '#5E9A5E'); }
+      p.b(far, y + 3, ['#5DB1CF', '#7CC6DB', '#A5DDE6']); p.r(0, far, w, 1, '#EAF8F5');
+      for (const [x, rw] of [[c - 30, 26], [c + 34, 34]]) { p.o(x, y - 5, rw / 2, 2, '#8CC063'); p.r(x - rw / 2 + 3, y - 7, rw - 6, 1, '#BFE07E'); }
+      grass(p, y, ['#CFE07A', '#93BE54', '#6A9743']);
+      p.s('jabiru', 3, y + 4); p.s('reeds', -12, y + 14); p.s('reeds', w - 20, y + 12, true); p.s('ipe', w - 42, y + 2, true);
+      p.s('lily', c - 22, y - 1, true);
+    },
+    live(p, t) {
+      const y = p.h - 28, night = dayPart() === 'night';
+      for (let i = 0; i < 6; i++) p.r(30 + (PetPlay.chance(5, i) * p.w + t / 380) % (p.w - 72), y - 12 + i * 2, 5 + i % 3 * 2, 1, night ? '#7F9BD8' : '#D9F3F3');
+      if (night) return fireflies(p, t);
+      for (let i = 0; i < 3; i++) { const x = (t / 60 + i * 13) % (p.w + 80) - 30, at = 15 + i % 2 * 5 + i * 2, up = Math.floor(t / 220 + i) % 2; p.r(x - 3, at - up, 3, 1, '#5B5268'); p.r(x + 1, at - up, 3, 1, '#5B5268'); p.r(x, at, 1, 1, '#5B5268'); }
+    },
+    air(p, t) { fair(p, t, [p.w * 0.5, 20, 9], [[28, 360, 20]]); },
+  },
 };
 
 const Scenery = {
@@ -227,7 +347,7 @@ const Scenery = {
       if (typeof s.sky === 'function') s.sky(sky, y);
       else if (s.sky) {
         sky.b(0, h - s.sky[0], part === 'day' && s.sky[1] || SKY[part]);
-        if (part === 'night') { twinkle(sky, 0, 24, h * 0.5, 4); if (h > 70) moon(sky, s.moon ? w * s.moon : w - 42, Math.min(46, h - 50)); }
+        if (part === 'night') { twinkle(sky, 0, 24, h * 0.5, 4); if (h > 70) moon(sky, s.moon ? w * s.moon : w - 42, Math.min(46, h - (s.high || 50))); }
         if (tint) { land.ctx.globalCompositeOperation = 'source-atop'; land.r(0, 0, w, h, tint); }
       }
       const both = [sky.ctx.canvas, land.ctx.canvas];

@@ -84,7 +84,7 @@ GameRules.fishing = {
 /* In pixels of the art and seconds. V = running, FALL and JUMP = the jump, HIGH = how high a fence is. */
 const RACE = { LEN: 3300, V: 100, FALL: 470, JUMP: 168, HIGH: 13, WAKE: 0.42 };
 /* rival: how fast they run, and how often they hit a fence. gap = the shortest way between two fences. */
-const RACE_LEVELS = { easy: { rival: 0.86, miss: 0.34, gap: 190 }, hard: { rival: 0.985, miss: 0.12, gap: 135 } };
+const RACE_LEVELS = { easy: { rival: 0.925, miss: 0.3, gap: 190 }, hard: { rival: 0.985, miss: 0.12, gap: 135 } };
 GameRules.race = {
   /** The track, the same for everyone: fences, the pool and the treats that hang over the lane of the kid. */
   track(hard, rnd) {

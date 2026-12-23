@@ -21,7 +21,7 @@ SCREENS.shop = {
     if (!P) return '';
     return kidShell('shop', '<div class="page wide"><div class="awning"><span class="pill" aria-label="' + t('home.coins', { n: P.coins }) + '">' + icon('coin_s') + formatNumber(P.coins) + '</span></div>' +
       kidHead(P, 'shop', t('nav.shop'), t('shop.note'), 'happy') + tabRow('shop-tab', SHOP_TABS, tab, 'shop.tab.') +
-      '<div class="bag-grid">' + Engine.shop(tab).map(it => shopCell(P, it)).join('') + '</div></div>');
+      (tab === 'background' ? ['decor', 'background'] : [tab]).map((type, i, all) => (all.length > 1 ? '<h2 class="sec mt">' + t('decor.tab.' + type) + '</h2>' : '') + '<div class="bag-grid">' + Engine.shop(type).map(it => shopCell(P, it)).join('') + '</div>').join('') + '</div>');
   },
 };
 ACTIONS['shop-tab'] = d => { ui.shopTab = d.t; go('shop'); };

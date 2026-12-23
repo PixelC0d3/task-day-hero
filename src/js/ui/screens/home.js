@@ -5,8 +5,9 @@
 function hud(P) {
   return '<div id="hud"><div class="hud"><button class="who" data-act="switch-player" aria-label="' + t('nav.switch') + '" title="' + t('nav.switch') + '">' + faceBadge(P) + '</button>' +
     '<div class="grow"><span class="nm pf">' + esc(P.name) + '</span><span class="stats"><button class="pill" data-act="nav" data-s="pets" aria-label="' + t('home.stars', { n: P.starsTotal }) + ' · ' + t('nav.pets') + '">' + icon('star_s') + '<span id="hud-stars">' + formatNumber(P.starsTotal) + '</span></button><button class="pill coins" data-act="nav" data-s="shop" aria-label="' + t('home.coins', { n: P.coins }) + ' · ' + t('nav.shop') + '">' + icon('coin_s') + '<span id="hud-coins">' + formatNumber(P.coins) + '</span></button></span></div>' +
-    '<span id="hud-extra"></span>' + muteButton() + lockButton() + '</div><div class="hud2"><button class="pill" data-act="nav" data-s="streak" aria-label="' + t('home.streak', { n: P.streak }) + '">' + icon('fire_s') + P.streak + '</button>' +
-    (P.shields ? '<span class="pill">' + icon('shield_s') + P.shields + '</span>' : '') + '</div></div>';
+    '<span id="hud-extra"></span>' + muteButton() + lockButton() + '</div><div class="hud2"><div class="stats"><button class="pill" data-act="nav" data-s="streak" aria-label="' + t('home.streak', { n: P.streak }) + '">' + icon('fire_s') + P.streak + '</button>' +
+    (P.shields ? '<span class="pill">' + icon('shield_s') + P.shields + '</span>' : '') + '<button class="pill" data-act="pet-open" data-pet="' + P.activePet + '" aria-label="' + petWithArticle(P.activePet, true) + ' · ' + t('level.n', { n: Engine.levelOf(P, P.activePet) }) + '">' + icon('paw_s') + t('level.short', { n: Engine.levelOf(P, P.activePet) }) + '</button></div>' +
+    '<button class="ibtn tx" id="to-decor" data-act="decor-open" data-pet="' + P.activePet + '">' + icon('brush') + t('decor.btn') + '</button></div></div>';
 }
 /** Required tasks of today marked by the kid and not checked by the parents yet. */
 const waitingToday = P => S.log.filter(e => e.profile === P.id && e.date === Dates.today() && e.status === 'done' && e.required).length;
@@ -42,6 +43,9 @@ function noticesHtml(P) {
     t('notice.' + n.type, { n: n.coins, Pet: petWithArticle(P.activePet, true), _g: petG(P.activePet) }) +
     '</span><button class="btn sm' + (n.type === 'shop' ? ' gold" data-s="shop' : '') + '" data-act="notice-ok" data-id="' + n.id + '">' + t(n.type === 'shop' ? 'nav.shop' : 'common.ok') + '</button></div>').join('');
 }
+/** What is new, once, for who played before this version (RF-V1-11). */
+const newsHtml = P => (P.news !== 'park' ? '' : '<div class="notice card shop" role="status">' + icon('balloon') + '<span class="grow">' + t('news.park') + '</span><span class="col"><button class="btn sm gold" data-act="news-ok" data-s="play">' + t('nav.play') + '</button><button class="btn sm" data-act="news-ok">' + t('common.ok') + '</button></span></div>');
+ACTIONS['news-ok'] = d => { currentProfile().news = null; commit(); if (d.s) go(d.s); };
 ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); if (d.s) go(d.s); };
 SCREENS.home = {
   after() {
@@ -64,7 +68,7 @@ SCREENS.home = {
     const tasks = list.length ? list.map(tk => taskRow(P, tk, today)).join('') :
       '<div class="empty">' + icon('hand') + '<p>' + (S.tasks.some(tk => tk.profiles.includes(P.id)) ? t('home.nothing') : t('home.empty')) + '</p></div>';
     const goal = goalBox(info, waitingToday(P)), box = boxButton(P), pot = potCard();
-    return kidShell('home', '<div class="casa"><div class="col-l"><div class="front">' + houseScene(P, { missing: Engine.isMissing(S, P) }) + hud(P) + '</div><div id="msg-slot">' + noticesHtml(P) + '</div>' +
+    return kidShell('home', '<div class="casa"><div class="col-l"><div class="front">' + houseScene(P, { missing: Engine.isMissing(S, P) }) + hud(P) + '</div><div id="msg-slot">' + newsHtml(P) + noticesHtml(P) + '</div>' +
       (goal || box ? '<div class="quest card">' + goal + '<div id="box-slot">' + box + '</div></div>' : '') + '<div id="pot-slot">' + pot + (S.familyName ? '' : enterCard()) + '</div></div><div class="col-r"><div class="sec-t"><h2 class="pf t-m grow">' + t('home.today') +
       '</h2><span class="sub">' + t('weekday.full.' + Dates.weekday(today)) + '</span><button class="ibtn" data-act="tour" aria-label="' + t('tour.help') + '" title="' + t('tour.help') + '">' + icon('help') + '</button></div><div class="tasks" id="tasks">' + tasks + '</div></div></div>');
   },

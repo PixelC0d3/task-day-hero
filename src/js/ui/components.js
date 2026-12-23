@@ -39,15 +39,42 @@ function petWithArticle(id, capital) {
   const a = PET[id].gender === 'f' ? 'a' : 'o';
   return (capital ? a.toUpperCase() : a) + ' ' + name;
 }
-/** The house: scenery, character and companion (its life is in house.js). --ps scales with the screen size. */
+/** The home of the companion: scenery, what the kid put there, character and pet (its life is in house.js). --ps scales with the screen size. opts.bg: another scenery, to try it. */
 function houseScene(P, opts) {
   opts = opts || {};
-  const bg = P.equipped && ITEM[P.equipped.background], scene = bg ? bg.scene : 'house', pet = P.activePet;
+  const home = Engine.homeOf(P, P.activePet), scene = opts.bg || home.scene, pet = P.activePet;
   const night = scene === 'night' || dayPart() === 'night';
-  return '<div class="scene ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' + Scenery.html(scene) + '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
+  return '<div class="scene ' + (opts.cls || '') + '" id="' + (opts.id || 'scene') + '">' + Scenery.html(scene) + homeThings(home.items, scene) + '<div class="actors">' + avatarFigure(P, 'var(--ps)') +
     '<span class="petwrap' + (opts.missing ? ' missing' : '') + '"' + (opts.id ? ' data-still="1"' : ' id="petwrap" data-act="pet-poke"') + ' data-night="' + (night ? 1 : 0) + '" title="' + t('home.petPoke') + '">' +
     petFigure(pet, Engine.petWear(P), 'var(--ps)', '', opts.missing ? 'sad' : 'idle') + sprite('zzz', 'var(--ps)', 'zz') +
     (opts.missing ? '<span class="miss-bubble">' + t('pets.missing.bubble') + '</span>' : '') + '</span></div></div>';
+}
+
+/* what gives light, or has its own */
+const LIT = ['lamp', 'campfire', 'light_string', 'fish_tank'];
+/** Where something of a home goes (RF-CAS-02): the middle in % of the width, the base in pixels of the art. The rugs stay under everything; what is far stays behind the characters. */
+const thingPlace = (id, x, y) => '--x:' + x + ';--y:' + y + ';--hw:' + SPRITE[id].w / 2 + ';z-index:' + { rug: 1, air: 2, floor: y > 8 ? 34 - y : 60 - y }[ITEM[id].place];
+/** The things of a home over its scenery. Out in the dark they lose their colors, like the land. now = the one the kid is moving; it makes them buttons (decor.js). */
+function homeThings(items, scene, now) {
+  const dim = scene === 'night' || (SCENES[scene].sky && dayPart() === 'night'), edit = now !== undefined;
+  return items.map(([id, x, y, flip]) => {
+    const cls = 'thing ' + ITEM[id].place + (dim && !LIT.includes(id) ? ' dim' : '') + (flip ? ' flip' : '') + (['balloons', 'kite'].includes(id) ? ' bob' : '') + (id === now ? ' now' : ''), pic = sprite(id, 'var(--ps)');
+    return edit ? '<button class="' + cls + '" data-act="decor-pick" data-i="' + id + '" style="' + thingPlace(id, x, y) + '" aria-pressed="' + (id === now) + '" aria-label="' + t('decor.item', { item: t('item.' + id) }) + '">' + pic + '</button>' :
+      '<span class="' + cls + '" style="' + thingPlace(id, x, y) + '">' + pic + '</span>';
+  }).join('');
+}
+
+/* ---------- levels of the pets (RF-NIV) ---------- */
+const levelPill = (P, petId) => '<span class="pill lv">' + t('level.short', { n: Engine.levelOf(P, petId) }) + '</span>';
+/** The bar of XP and what is missing for the next level. */
+function levelBar(P, petId) {
+  const { level, into, need } = Engine.petLevel((P.pets[petId] || {}).xp);
+  return '<span class="bar xp"><b style="width:' + (need ? Math.round(into / need * 100) : 100) + '%"></b></span><small class="sub">' + (need ? t('level.next', { n: need - into, m: level + 1 }) : t('level.max')) + '</small>';
+}
+/** What a new level brings: its coins and the toy of the park that opens with it. */
+function levelNews(P, up, coins) {
+  const toy = PARK_TOYS.find(x => x.level === up && Engine.bestLevel(P) === up);
+  return (coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: coins }) + '</p>' : '') + (toy ? '<p class="b">' + icon('balloon') + ' ' + t('level.toy', { toy: t('toy.' + toy.id) }) + '</p>' : '');
 }
 
 /** A big option: picture (an icon or ready-made HTML), title and a line of text. attrs = its data-act and data-*; on = chosen or not. */
@@ -178,6 +205,7 @@ function itemIcon(id, scale, cls) {
   const it = ITEM[id];
   if (!it) return '';
   if (it.type === 'background') return '<span class="bgthumb ' + (scale > 5 ? 'lg ' : '') + (cls || '') + '" aria-hidden="true">' + Scenery.html(it.scene, scale > 5 ? 2 : 1, 'still') + '</span>';
+  if (it.type === 'decor') { const s = SPRITE[id], room = scale > 5 ? [250, 190] : [96, 66]; scale = 2 * Math.max(1, Math.min(scale - 1, Math.floor(room[0] / s.w), Math.floor(room[1] / s.h))); }
   if (it.type === 'sticker') return '<span class="sticker' + (it.gold ? ' gold' : '') + ' ' + (cls || '') + '" aria-hidden="true">' + (PET[it.art] ? '<i class="sp pet-' + it.art + '" style="--s:' + scale + '"></i>' : sprite(it.art, scale)) + '</span>';
   return sprite(id, scale, cls);
 }
