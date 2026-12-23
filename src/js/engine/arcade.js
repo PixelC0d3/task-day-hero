@@ -70,9 +70,9 @@ GameRules.fishing = {
     if (o.sum) o.have += fish.n;
     return GameRules.fishing.left(o) ? 'ok' : 'done';
   },
-  /** The next fish to appear. Most of them are of use, so nobody waits long: the ones in the water already count. */
+  /** The next fish to appear. Most of them are of use, so nobody waits long: the ones in the water already count (a boot does not). */
   fish(o, hard, water, rnd) {
-    const left = GameRules.fishing.left(o), good = f => (hard ? f.n <= left : GameRules.fishing.left(o, f.kind) > 0), useful = !water.some(good) || (rnd || Math.random)() < 0.55;
+    const left = GameRules.fishing.left(o), good = f => !f.boot && (hard ? f.n <= left : GameRules.fishing.left(o, f.kind) > 0), useful = !water.some(good) || (rnd || Math.random)() < 0.55;
     const f = { kind: FISH[gameRand(rnd, FISH.length)], n: 1 + gameRand(rnd, 9) };
     if (useful && hard) f.n = 1 + gameRand(rnd, Math.min(9, left));
     if (useful && !hard) { const w = o.want.filter(x => GameRules.fishing.left(o, x.kind) > 0); if (w.length) f.kind = w[gameRand(rnd, w.length)].kind; }

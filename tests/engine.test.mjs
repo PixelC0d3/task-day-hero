@@ -917,9 +917,11 @@ test('RF-NIV-01/02: XP makes levels with coins; the games give it up to the limi
   assert.deepEqual(lv(999999), { level: 20, into: 0, need: 0 }, 'the last level');
   assert.deepEqual([lv(-5).level, lv('x').level, lv(undefined).level], [1, 1, 1]);
   const coins = P.coins;
-  assert.deepEqual(plain(T.Engine.addXp(P, 'capi', 71)), { xp: 71, level: 3, up: 3, coins: 30 }, 'two levels at once, the coins of both');
+  assert.deepEqual(plain(T.Engine.addXp(P, 'capi', 71)), { xp: 71, level: 3, up: 3, coins: 30, toys: ['trampoline', 'splash'] }, 'two levels at once, the coins and the toys of both');
   assert.equal(P.coins, coins + 30);
-  assert.deepEqual(plain(T.Engine.addXp(P, 'pintada', 10)), { xp: 0, level: 1, up: 0, coins: 0 }, 'a pet the kid does not have');
+  assert.deepEqual(plain(T.Engine.addXp(P, 'pintada', 10)), { xp: 0, level: 1, up: 0, coins: 0, toys: [] }, 'a pet the kid does not have');
+  assert.deepEqual(plain(T.Engine.addXp(P, 'caramelo', 30)).toys, [], 'a second pet that reaches level 2 opens nothing new');
+  P.pets.caramelo.xp = 0;
   assert.equal(T.Engine.bestLevel(P), 3);
   // the games
   let total = 0;
@@ -931,6 +933,12 @@ test('RF-NIV-01/02: XP makes levels with coins; the games give it up to the limi
   T.at('2026-12-17T10:00');
   assert.equal(T.Engine.gameXp(P, 'mingau', 'race', 1).xp, 0, 'without a result there is nothing');
   assert.equal(T.Engine.gameXp(P, 'mingau', 'race', { value: 1 }).xp, 15, 'a new day');
+  // the trophies of the games come also after the XP of the day is over
+  T.Engine.gameXp(P, 'mingau', 'checkers', { win: true });
+  P.coinDay.xp = 60;
+  P.games = { race: { w: 5, l: 0, d: 0 } };
+  assert.equal(T.Engine.gameXp(P, 'mingau', 'race', { value: 1 }).xp, 0);
+  assert.ok(P.achievements.racer);
   // a task
   T.at('2026-12-16T10:00');
   P.activePet = 'caramelo';
@@ -948,6 +956,7 @@ test('RF-CAS-01/02: each pet has its home; what is bought serves all of them; po
   for (const sp of T.PETS) assert.ok(sp.habitat, sp.id);
   assert.equal(E.homeOf(P, 'capi').scene, 'lagoon');
   assert.equal(E.homeOf(P, 'mingau').scene, 'house');
+  assert.deepEqual(plain(E.homeOf({ activePet: 'bolinha', equipped: {} }, 'bolinha')), { bg: null, scene: 'caatinga', items: [] }, 'a kid still being created');
   // what every kid has
   assert.equal(E.placeItem(P, 'capi', 'pet_bowl', 30, 12), true);
   assert.equal(E.placeItem(P, 'capi', 'sofa', 50, 12), false, 'not bought yet');
@@ -1013,7 +1022,7 @@ test('RF-PAR-01/02: a toy gives XP and a coin once a day; the levels of the pets
   const T = loadEngine(), { P } = withProfile(T), E = T.Engine;
   T.at('2026-12-16T10:00');
   const coins = P.coins;
-  assert.deepEqual(plain(E.playToy(P, 'capi', 'swing')), { xp: 3, level: 1, up: 0, coins: 0, coin: 1 });
+  assert.deepEqual(plain(E.playToy(P, 'capi', 'swing')), { xp: 3, level: 1, up: 0, coins: 0, toys: [], coin: 1 });
   assert.equal(E.playToy(P, 'capi', 'swing'), null);
   assert.deepEqual([P.coins, P.pets.capi.xp, plain(E.parkToday(P))], [coins + 1, 3, ['swing']]);
   assert.equal(E.playToy(P, 'capi', 'carousel'), null, 'closed');

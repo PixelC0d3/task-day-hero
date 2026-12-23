@@ -56,7 +56,7 @@ const CELEBRATIONS = {
     '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next" data-back>' + t('celeb.later') + '</button></div>',
   // c.xp: a new level of the pet (RF-NIV-02); without it, one more heart of friendship. The versions before 1.9 know only the second one, and show it for both.
   level: (P, c) => c.xp ? '<h2 class="pf t-l" id="celeb-t">' + t('level.title') + '</h2>' + celebStage(P, c.pet, '<span class="plus lvup pf">' + t('level.short', { n: c.xp }) + '</span>', { cls: 'prize' }) +
-    '<p class="b big">' + t('level.up', { Pet: petWithArticle(c.pet, true), n: c.xp }) + '</p>' + levelNews(P, c.xp, c.coins) + '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>' :
+    '<p class="b big">' + t('level.up', { Pet: petWithArticle(c.pet, true), n: c.xp }) + '</p>' + levelNews(c) + '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>' :
     '<h2 class="pf t-l" id="celeb-t">' + t('celeb.level', { n: c.level }) + '</h2>' + celebStage(P, c.pet) +
     '<p class="b big">' + t('celeb.level.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><p>' + hearts(FRIENDSHIP.levels[c.level - 1]) + '</p>' +
     '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>',

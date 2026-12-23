@@ -14,18 +14,19 @@ Engine.petLevel = xp => {
 Engine.levelOf = (P, petId) => Engine.petLevel((P.pets[petId] || {}).xp).level;
 /** The highest level among the pets of the kid: it opens the toys of the park, whoever the companion is. */
 Engine.bestLevel = P => Math.max(1, ...Object.values(P.pets).map(p => Engine.petLevel(p.xp).level));
-/** Gives XP to a pet, and the coins of each level it reaches. up = the new level, or 0. */
+/** Gives XP to a pet, and the coins of each level it reaches. up = the new level, or 0; toys = the ones of the park that it opens. */
 Engine.addXp = (P, petId, n) => {
-  const ps = P.pets[petId], xp = ps ? Math.max(0, Math.round(n) || 0) : 0, before = Engine.levelOf(P, petId);
+  const ps = P.pets[petId], xp = ps ? Math.max(0, Math.round(n) || 0) : 0, before = Engine.levelOf(P, petId), best = Engine.bestLevel(P);
   if (xp) ps.xp = (ps.xp || 0) + xp;
   const level = Engine.levelOf(P, petId), coins = Engine.earnCoins(P, (level - before) * PET_LEVELS.coins);
   if (xp) Engine.checkAchievements(P);
-  return { xp, level, up: level > before ? level : 0, coins };
+  return { xp, level, up: level > before ? level : 0, coins, toys: PARK_TOYS.filter(x => x.level > best && x.level <= level).map(x => x.id) };
 };
 /** The end of a game: as much XP as the game is worth in coins, up to the limit of the day. */
 Engine.gameXp = (P, petId, id, result) => {
   const day = coinDay(P), got = Engine.addXp(P, petId, Math.min(Engine.gameWorth(id, result), XP.gamesPerDay - (day.xp || 0)));
   P.coinDay = Object.assign({}, coinDay(P), { xp: (day.xp || 0) + got.xp });
+  if (!got.xp) Engine.checkAchievements(P); // the trophies of the games come also after the limit of the day
   return got;
 };
 
@@ -43,9 +44,9 @@ function normalizeHome(h) {
   const items = (h && Array.isArray(h.items) ? h.items : []).filter(x => Array.isArray(x) && ITEM[x[0]] && ITEM[x[0]].type === 'decor' && !seen[x[0]] && (seen[x[0]] = 1));
   return { bg, items: items.slice(0, HOME_RULES.max).map(x => homeItem(...x)) };
 }
-/** { bg, scene, items } of a pet, without what the kid does not have. */
+/** { bg, scene, items } of a pet, without what the kid does not have. P may be a kid still being created, with no pets. */
 Engine.homeOf = (P, petId) => {
-  const h = (P.pets[petId] || {}).home || { bg: null, items: [] }, own = h.bg === 'house' || (h.bg && Engine.owns(P, h.bg)) ? h.bg : null;
+  const h = ((P.pets || {})[petId] || {}).home || { bg: null, items: [] }, own = h.bg === 'house' || (h.bg && Engine.owns(P, h.bg)) ? h.bg : null;
   return { bg: own, scene: own === 'house' ? 'house' : own ? ITEM[own].scene : PET[petId].habitat, items: h.items.filter(x => Engine.owns(P, x[0])) };
 };
 /** The versions before the homes had one background only, P.equipped.background: it stays as the one of the companion. */

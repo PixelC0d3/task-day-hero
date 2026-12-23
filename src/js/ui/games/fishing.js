@@ -37,7 +37,7 @@ const Fishing = {
     // the lanes of the fish, from just under the raft to the sand
     const y0 = s.sea + 27, y1 = H - 24, n = Math.max(2, Math.min(7, Math.floor((y1 - y0) / 21) + 1));
     s.lanes = Array.from({ length: n }, (_, i) => Object.assign(s.lanes[i] || { fish: [], way: i % 2 ? 1 : -1, v: 13 + Math.random() * 13, gap: 0 }, { y: Math.round(y0 + (y1 - y0) * i / (n - 1)) }));
-    if (old) for (const f of Fishing.water()) f.x *= W / old.w;
+    if (old) for (const l of s.lanes) for (const f of l.fish) { f.x *= W / old.w; f.y = l.y; } // the phone was turned
     if (s.hook.way === 'idle') Fishing.rest();
   },
   water: () => Fishing.st.lanes.flatMap(l => l.fish),
@@ -186,7 +186,7 @@ const Fishing = {
     ctx.drawImage(s.land, 0, 0);
     for (let i = 0; i < 9; i++) { const u = calm ? chance(41, i) : (now / (5200 + i * 700) + chance(41, i)) % 1, bx = chance(42, i) * w + Math.sin(u * 9 + i) * 3, by = h - 12 - u * (h - y - 16); p.o(bx, by, 2, 2, 'rgba(213,251,240,.5)'); p.r(bx - 1, by - 1, 1, 1, '#FFFFFF'); }
     for (const l of s.lanes) for (const f of l.fish) Fishing.fish(p, f, f.x, f.y + (calm ? 0 : Math.sin(now / 500 + f.ph) * 1.5), l.way > 0, now);
-    if (s.pick && s.water && hook.way === 'idle') { const f = s.pick; for (const a of [-1, 1]) for (const b of [-1, 1]) { p.r(f.x + a * 17 - (a > 0 ? 5 : 0), f.y + b * 12, 6, 2, '#FFE27A'); p.r(f.x + a * 17, f.y + b * 12 - (b > 0 ? 4 : 0), 2, 6, '#FFE27A'); } }
+    if (hook.way === 'idle' && Fishing.water().includes(s.pick)) { const f = s.pick; for (const a of [-1, 1]) for (const b of [-1, 1]) { p.r(f.x + a * 17 - (a > 0 ? 5 : 0), f.y + b * 12, 6, 2, '#FFE27A'); p.r(f.x + a * 17, f.y + b * 12 - (b > 0 ? 4 : 0), 2, 6, '#FFE27A'); } }
     // the raft, with the sail behind everyone
     const deck = y - 10 + bob;
     p.s('fs_sail', s.raft + 42, y + 4 + bob);

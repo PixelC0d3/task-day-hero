@@ -12,10 +12,12 @@ const MINI = {
 };
 const Boxes = {
   st: null,
-  stage: 0,
+  stage: 0, // the one on the screen, or the next one; `who` = the kid it belongs to
+  who: null,
   minis: {},
   best: P => Math.min((P.games && P.games.boxes) || 0, BOX_STAGES.length),
   start(root, ctx) {
+    if (Boxes.who !== ctx.P.id) Object.assign(Boxes, { who: ctx.P.id, stage: 0 });
     const last = BOX_STAGES.length, best = Boxes.best(ctx.P), n = Boxes.stage = Math.max(1, Math.min(Boxes.stage || best + 1, best + 1, last));
     const s = Boxes.st = { root, ctx, n, best, g: GameRules.boxes.start(n - 1), cv: null, c: null, from: null, k: 1, queue: [], parts: [], over: false, land: null, push: false, step: 0 };
     root.innerHTML = '<canvas class="gcv"></canvas>' + gameBar('<button class="ibtn prev" data-act="bx-stage" data-v="-1" aria-label="' + t('game.stage.prev') + '"' + (n > 1 ? '' : ' disabled') + '>' + icon('left') + '</button><span class="cnt"><b class="pf t-m">' + t('game.stage', { n }) + '</b></span><button class="ibtn" data-act="bx-stage" data-v="1" aria-label="' + t('game.stage.next') + '"' + (n <= best && n < last ? '' : ' disabled') + '>' + icon('right') + '</button>') +

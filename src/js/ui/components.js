@@ -71,15 +71,14 @@ function levelBar(P, petId) {
   const { level, into, need } = Engine.petLevel((P.pets[petId] || {}).xp);
   return '<span class="bar xp"><b style="width:' + (need ? Math.round(into / need * 100) : 100) + '%"></b></span><small class="sub">' + (need ? t('level.next', { n: need - into, m: level + 1 }) : t('level.max')) + '</small>';
 }
-/** What a new level brings: its coins and the toy of the park that opens with it. */
-function levelNews(P, up, coins) {
-  const toy = PARK_TOYS.find(x => x.level === up && Engine.bestLevel(P) === up);
-  return (coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: coins }) + '</p>' : '') + (toy ? '<p class="b">' + icon('balloon') + ' ' + t('level.toy', { toy: t('toy.' + toy.id) }) + '</p>' : '');
+/** What a new level brings: its coins and the toys of the park that open with it. */
+function levelNews({ coins, toys }) {
+  return (coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: coins }) + '</p>' : '') + (toys || []).map(id => '<p class="b">' + icon('balloon') + ' ' + t('level.toy', { toy: t('toy.' + id) }) + '</p>').join('');
 }
 
 /** A new level, over the screen of now (the park). got = what Engine.addXp gave. */
 function levelUp(P, petId, got) {
-  openModal('<div class="celeb" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' + CELEBRATIONS.level(P, { pet: petId, xp: got.up, coins: got.coins }).replace('"celeb-next"', '"modal-close"') + '</div></div>', { locked: true, bare: true });
+  openModal('<div class="celeb" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' + CELEBRATIONS.level(P, { pet: petId, xp: got.up, coins: got.coins, toys: got.toys }).replace('"celeb-next"', '"modal-close"') + '</div></div>', { locked: true, bare: true });
   Sound.play('unlock');
   holdTaps(700); // the last taps were for the toy
 }
