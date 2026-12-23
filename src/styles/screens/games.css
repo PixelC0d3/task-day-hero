@@ -13,6 +13,27 @@
 .playlock{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;text-align:center}
 .playlock .bar{width:calc(100% - 4px);max-width:320px}
 
+/* the groups of the list, and the park above them */
+.sec-g{margin:18px 6px 8px}
+.gpic .new{position:absolute;right:6px;top:4px;--c:#FFE36A;color:var(--ink)}
+.gpark{width:calc(100% - 8px)}
+.gpark .gpic{height:184px}
+.gpark .pill{position:absolute;right:8px;top:6px;--ln:var(--ink)}
+.gpark small{padding:0 10px}
+.walkers{position:absolute;left:104px;bottom:6px;display:flex;align-items:flex-end;flex-direction:row-reverse}
+.xpgain{color:#1D5FA6}
+.gcoins{flex-wrap:wrap;gap:4px 14px}
+.lvline{margin:10px 4px;padding:8px 10px;background:#CDE8FD;box-shadow:0 0 0 2px var(--ink)}
+.lvline>*+*{margin-top:4px}
+/* the park: its toys, in buttons */
+.ptoys{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%;max-width:560px;margin-top:auto}
+.ptoy{position:relative;flex-direction:column;justify-content:flex-start;gap:3px;min-height:70px;padding:4px 1px 8px;font:800 12px/1.1 ui-rounded,system-ui,sans-serif;text-transform:none;letter-spacing:0;word-spacing:0;margin:3px 4px!important}
+.ptoy .pill{position:absolute;right:-2px;top:-6px;min-height:18px;padding:0 3px;gap:2px;font-size:12px}
+.ptoy .eq{left:-2px;top:-4px}
+.ptoy.shut>.ic{filter:grayscale(1) opacity(.45)}
+#pk-tip{animation:hop 1.2s steps(6) infinite}
+@media (min-width:760px),(orientation:landscape){.ptoys{grid-template-columns:repeat(8,1fr);max-width:1040px}}
+
 /* the game page: scenery on the whole screen, the game on top. --ps/2 = pixels of the screen per pixel of the art */
 .gamepage{--ps:4;position:fixed;left:0;right:0;top:0;bottom:0;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (min-width:570px) and (min-height:690px){.gamepage{--ps:6}}

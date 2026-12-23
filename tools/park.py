@@ -378,3 +378,70 @@ def _(a):
     fill(a, a.limb([(13.6, 1.6), (7.4, 8.4)], 1.5), 'orange')
     fill(a, a.limb([(8, 7.4), (6.4, 9.4)], 1.9), 'gray')
     fill(a, a.blob([(7, 8), (8.4, 10.6), (6, 14), (1, 14.6), (3, 12), (3.4, 9)], 6), 'pink')
+
+
+# ================================================================ the buttons of the toys
+@ui('t_swing', 26, 20)
+def _(a):
+    for x, s in ((4, 1), (20, -1)):
+        fill(a, a.limb([(x, 2), (x - s * 2.4, 17)], 1), 'teal')
+        fill(a, a.limb([(x, 2), (x + s * 2.4, 16)], .8), 'teal')
+    fill(a, a.limb([(2.4, 2), (21.6, 2)], 1.5), 'red')
+    for x in (9, 15):
+        fill(a, a.limb([(x, 3), (x, 12)], .4), '#8A6A5A')
+    fill(a, rect(a, 7.4, 11.4, 16.8, 13.8), 'gold')
+
+
+@ui('t_slide', 26, 20)
+def _(a):
+    for x in (3, 7.4):
+        fill(a, a.limb([(x, 2), (x, 17)], .9), 'blue')
+    for y in (6, 10, 14):
+        fill(a, a.limb([(3, y), (7.4, y)], .6), 'gold')
+    fill(a, a.limb([(7, 4), (13, 7), (17, 14), (23, 15)], 1.9), 'red')
+
+
+@ui('t_sandbox', 26, 20)
+def _(a):
+    fill(a, a.limb([(17, 1.6), (20, 9)], .9), 'wood')
+    fill(a, a.blob([(18, 8), (22.6, 8), (23, 14), (20.4, 16.6), (17.4, 13)], 5), 'blue')
+    fill(a, a.limb([(3, 6), (7.6, 1.6), (12.4, 6)], .6), 'gray')
+    fill(a, a.ell(7.6, 6, 5.4, 3), 'sand')
+    fill(a, a.poly([(1.6, 6), (13.8, 6), (12, 16.6), (3.4, 16.6)]), 'red')
+
+
+@ui('t_seesaw', 28, 18)
+def _(a):
+    fill(a, a.poly([(12.6, 7), (17.4, 14.8), (7.8, 14.8)]), 'purple')
+    fill(a, a.limb([(1.6, 11.4), (23.6, 4)], 1.5), 'gold')
+    for x, y in ((4, 7), (21, 1.8)):
+        fill(a, a.limb([(x, y), (x, y + 3)], .7), 'red')
+
+
+@ui('t_trampoline', 26, 20)
+def _(a):
+    for x in (4, 19):
+        fill(a, a.limb([(x, 11), (x, 17)], .8), 'gray')
+    fill(a, a.ell(11.6, 12, 11, 3.6), 'blue')
+    fill(a, a.ell(11.6, 11.6, 7.6, 1.8), 'dark')
+    fill(a, a.poly([(11.6, .4), (16, 5), (13.2, 5), (13.2, 8.6), (10, 8.6), (10, 5), (7.2, 5)]), 'gold')
+
+
+@ui('t_splash', 24, 20)
+def _(a):
+    fill(a, rect(a, 8.6, 8, 12.4, 17), 'cream')
+    cap = fill(a, a.blob([(.6, 8.4), (4, 2), (10.5, .4), (17, 2), (20.4, 8.4), (10.5, 9.8)], 6), 'red')
+    for x, y in ((5.6, 5), (11, 3), (15.6, 6)):
+        fill(a, a.ell(x, y, 1.5, 1.3), '#FFFFFF', inside=cap)
+    for x, y in ((2.6, 12), (5.6, 14.6), (15.6, 12), (18.6, 15)):
+        fill(a, a.ell(x, y, 1, 1.6), 'blue')
+
+
+@ui('t_carousel', 26, 20)
+def _(a):
+    for x in (4, 11, 18):
+        fill(a, a.limb([(x, 7), (x, 14)], .7), 'gold')
+    fill(a, a.ell(11.4, 15, 10.4, 2.4), 'purple')
+    roof = fill(a, a.poly([(11.4, .4), (22.4, 8), (.4, 8)]), 'pale')
+    for x in (.4, 9.2, 18):
+        fill(a, a.poly([(11.4, .4), (x + 4.6, 8), (x, 8)]), 'red', inside=roof)

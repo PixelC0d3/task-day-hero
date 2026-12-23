@@ -1,12 +1,15 @@
 'use strict';
 /* Play area (RF-JOG-01): simple games with the kid's companion. They give coins for the shop (RF-MOE-02); stars come only from tasks.
  * Each game file registers itself in GAME[id] = { id, start(root, ctx), fit?(), own?, action? } and draws only inside `root`.
- * fit: the screen changed its size. own: the game paints its own scenery. action: the time only runs after "Go!". */
+ * fit: the screen changed its size. own: the game paints its own scenery. action: the time only runs after "Go!".
+ * free: there is no end to it, nor a record (the park): Back leaves at once. */
 
 const GAME = {};
-const GAME_ORDER = ['bubbles', 'memory', 'ttt', 'blocks', 'volley', 'checkers'];
+/* the list of the games, in two groups: to think and to move */
+const GAME_GROUPS = { think: ['boxes', 'snake', 'fishing', 'memory', 'ttt', 'checkers'], move: ['race', 'bubbles', 'volley', 'blocks'] };
+const GAME_NEW = ['boxes', 'snake', 'fishing', 'race'];
 /** How each game keeps its record (Engine.recordGame): wins, best score or fewest moves. */
-const GAME_RECORD = { ttt: 'win', checkers: 'win', volley: 'win', blocks: 'high', bubbles: 'high', memory: 'low' };
+const GAME_RECORD = { ttt: 'win', checkers: 'win', volley: 'win', race: 'win', blocks: 'high', bubbles: 'high', boxes: 'high', snake: 'high', fishing: 'high', memory: 'low' };
 
 function gameRecordText(P, id) {
   const g = P.games || {};
@@ -15,8 +18,18 @@ function gameRecordText(P, id) {
     const best = [6, 8, 10].map(n => g['memory' + n]).filter(Boolean);
     return best.length ? t('play.fewest', { n: Math.min(...best) }) : '';
   }
+  if (id === 'boxes') return g[id] ? t('play.stage', { a: Math.min(g[id], BOX_STAGES.length), b: BOX_STAGES.length }) : '';
   return g[id] ? t('play.best', { n: formatNumber(g[id]) }) : '';
 }
+/** A game in the list. */
+function gameCard(P, id) {
+  const rec = gameRecordText(P, id);
+  return '<button class="card gcard" data-act="game-open" data-g="' + id + '"><span class="gpic g-' + id + '"><span class="gsc">' + Scenery.html('g_' + id, 2, 'still') + '</span>' + sprite('g_' + id, 4) + (!rec && GAME_NEW.includes(id) && !(P.games || {})[id] ? '<span class="tag new">' + t('play.new') + '</span>' : '') + '</span>' +
+    '<b class="pf">' + t('game.' + id) + '</b><small>' + (rec ? icon('cup_s') + rec : t('game.' + id + '.hint')) + '</small></button>';
+}
+/** The gate of the park (RF-PAR-01), with the two on their way. */
+const parkCard = P => '<button class="card gcard gpark" data-act="game-open" data-g="park"><span class="gpic">' + Scenery.html('g_park', 2) + '<span class="walkers">' + avatarFigure(P, 4) + petFigure(P.activePet, Engine.petWear(P), 4, 'flip') + '</span>' +
+  '<span class="pill">' + icon('balloon') + Engine.parkToday(P).length + '/' + PARK_TOYS.length + '</span></span><b class="pf t-l">' + t('park.title') + '</b><small>' + t('park.sub', { Pet: petWithArticle(P.activePet, false) }) + '</small></button>';
 
 SCREENS.play = {
   render() {
@@ -30,14 +43,10 @@ SCREENS.play = {
         '<div class="bar"><b style="width:' + (open.goal ? Math.round(open.marked / open.goal * 100) : 0) + '%"></b></div><p class="sub">' + t('play.locked.count', { a: open.marked, b: open.goal }) + '</p>' +
         '<button class="btn gold" data-act="nav" data-s="home">' + t('play.locked.go') + '</button></div>');
     }
-    const cards = GAME_ORDER.filter(id => GAME[id]).map(id => {
-      const rec = gameRecordText(P, id);
-      return '<button class="card gcard" data-act="game-open" data-g="' + id + '"><span class="gpic g-' + id + '"><span class="gsc">' + Scenery.html('g_' + id, 2, 'still') + '</span>' + sprite('g_' + id, 4) + '</span>' +
-        '<b class="pf">' + t('game.' + id) + '</b><small>' + (rec ? icon('cup_s') + rec : t('game.' + id + '.hint')) + '</small></button>';
-    }).join('');
+    const cards = Object.entries(GAME_GROUPS).map(([group, ids]) => '<h2 class="pf t-m sec-g">' + t('play.' + group) + '</h2><div class="gcards">' + ids.filter(id => GAME[id]).map(id => gameCard(P, id)).join('') + '</div>').join('');
     const c = Engine.coinsToday(P);
     return page(t('play.sub', { Pet }), 'happy', '<div class="card row coinday">' + icon('coin') + '<span class="grow"><b>' + t(c.today < c.max ? 'play.coins' : 'play.coins.full') + '</b><span class="bar"><b style="width:' + c.today / c.max * 100 +
-      '%"></b></span></span>' + (c.today < c.max ? '<b>' + t('home.goal', { a: c.today, b: c.max }) + '</b>' : '') + '</div><div class="gcards">' + cards + '</div><p class="sub ctr mt">' + t('play.note') + '</p>');
+      '%"></b></span></span>' + (c.today < c.max ? '<b>' + t('home.goal', { a: c.today, b: c.max }) + '</b>' : '') + '</div>' + parkCard(P) + cards + '<p class="sub ctr mt">' + t('play.note') + '</p>');
   },
 };
 ACTIONS['game-open'] = d => go('game', { id: d.g });
@@ -106,21 +115,21 @@ const Play = {
   pause() {
     openModal('<div class="ctr"><h2 class="pf t-l">' + t('game.pause') + '</h2><button class="btn gold mt" data-act="modal-close" autofocus>' + t('game.resume') + '</button><button class="btn mt" data-act="game-exit" data-back>' + t('game.leave') + '</button></div>');
   },
-  /** The end of a game. win: true, false or null (draw). big: the result, label: what it counts. */
-  end(id, ctx, { win, value, title, big, label, text }) {
+  /** The end of a game. win: true, false or null (draw). big: the result, label: what it counts, again: the words of the first button. */
+  end(id, ctx, { win, value, title, big, label, text, again }) {
     const P = ctx.P, kind = GAME_RECORD[id], key = id === 'memory' ? 'memory' + value.pairs : id;
-    const record = kind === 'win' ? Engine.recordGame(P, key, win ? 'w' : win === false ? 'l' : 'd', 'win') : Engine.recordGame(P, key, kind === 'low' ? value.moves : value, kind);
-    const got = Engine.gameCoins(P, id, { win, value });
+    const record = kind === 'win' ? Engine.recordGame(P, key, win ? 'w' : win === false ? 'l' : 'd', 'win') : Engine.recordGame(P, key, kind === 'low' ? value.moves : value.stage || value, kind);
+    const got = Engine.gameCoins(P, id, { win, value }), xp = Engine.gameXp(P, ctx.pet, id, { win, value });
     const best = kind === 'low' ? t('play.fewest', { n: P.games[key] }) : gameRecordText(P, id);
     save();
     Sound.play(win === false ? 'pop' : 'approve');
     openModal('<div class="celeb gameend' + (win === false ? ' lost' : '') + '" role="dialog" aria-modal="true" aria-labelledby="ge-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' +
       '<h2 class="pf t-l" id="ge-t">' + title + '</h2><div class="celeb-stage">' + Scenery.html('g_' + id, 3) + avatarFigure(P, 6, { state: win === false ? 'idle' : 'cheer' }) +
       petFigure(ctx.pet, ctx.acc, 6, '', win === false ? (id === 'volley' ? 'idle' : 'happy') : 'party') + '</div>' +
-      (got.coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: got.coins }) + '</p>' : '') + (got.today < got.max ? '' : '<small class="b">' + t('play.coins.full') + '</small>') +
+      (got.coins || xp.xp ? '<p class="pf t-m row ctr gcoins">' + (got.coins ? icon('coin') + '+' + t('home.coins', { n: got.coins }) : '') + (xp.xp ? '<span class="xpgain">+' + xp.xp + ' XP</span>' : '') + '</p>' : '') + (xp.up ? '<div class="lvline"><p class="pf t-m">' + t('level.up', { Pet: ctx.Pet, n: xp.up }) + '</p>' + levelNews(P, xp.up, xp.coins) + '</div>' : '') + (got.today < got.max ? '' : '<small class="b">' + t('play.coins.full') + '</small>') +
       (big != null ? '<p class="gresult pf">' + (label ? '<small>' + label + '</small>' : '') + big + '</p>' : '') + (text || win === false ? '<p class="b big">' + (text || t('game.lost')) + '</p>' : '') +
       (record ? '<p class="rec pf">' + icon('trophy') + t('game.record') + '</p>' : best ? '<p class="sub best">' + icon('cup_s') + best + '</p>' : '') +
-      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><div class="row gap"><button class="btn" data-act="game-exit" data-back>' + t('game.exit') + '</button><button class="btn toshop" data-act="game-shop" aria-label="' + t('nav.shop') + ' · ' + t('home.coins', { n: P.coins }) + '">' + icon('shop') + '<span>' + t('nav.shop') + '<small>' + formatNumber(P.coins) + icon('coin_s') + '</small></span></button></div></div></div>',
+      '<button class="btn gold" data-act="game-again" autofocus>' + (again || t('game.again')) + '</button><div class="row gap"><button class="btn" data-act="game-exit" data-back>' + t('game.exit') + '</button><button class="btn toshop" data-act="game-shop" aria-label="' + t('nav.shop') + ' · ' + t('home.coins', { n: P.coins }) + '">' + icon('shop') + '<span>' + t('nav.shop') + '<small>' + formatNumber(P.coins) + icon('coin_s') + '</small></span></button></div></div></div>',
     { locked: true, bare: true });
     holdTaps(900); // the last taps of the game do not skip the result
     if (win !== false) setTimeout(() => burst($('#layer .gameend .celeb-stage'), 24), 200);

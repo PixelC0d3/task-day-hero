@@ -81,7 +81,8 @@ def pack(pictures, width, order):
 def smallest(pictures):
     """The sheet weighs more or less depending on who is beside whom: tries a few ways and keeps the best."""
     orders = [sorted(pictures, key=lambda n: (-(pictures[n].height // step), -pictures[n].width, n)) for step in (1, 2, 4)]
-    tries = [pack(pictures, w, o) for o in orders for w in range(96, 321, 16)]
+    widest = max(im.width for im in pictures.values())  # narrower than that, it would be cut
+    tries = [pack(pictures, w, o) for o in orders for w in range(-(-widest // 16) * 16, 401, 16)]
     return min(((sheet, at, webp(sheet)) for sheet, at in tries), key=lambda r: len(r[2]))
 
 

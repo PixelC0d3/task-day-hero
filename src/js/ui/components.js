@@ -77,6 +77,13 @@ function levelNews(P, up, coins) {
   return (coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: coins }) + '</p>' : '') + (toy ? '<p class="b">' + icon('balloon') + ' ' + t('level.toy', { toy: t('toy.' + toy.id) }) + '</p>' : '');
 }
 
+/** A new level, over the screen of now (the park). got = what Engine.addXp gave. */
+function levelUp(P, petId, got) {
+  openModal('<div class="celeb" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div><div class="celeb-card">' + CELEBRATIONS.level(P, { pet: petId, xp: got.up, coins: got.coins }).replace('"celeb-next"', '"modal-close"') + '</div></div>', { locked: true, bare: true });
+  Sound.play('unlock');
+  holdTaps(700); // the last taps were for the toy
+}
+
 /** A big option: picture (an icon or ready-made HTML), title and a line of text. attrs = its data-act and data-*; on = chosen or not. */
 const choiceCard = (pic, title, text, attrs, on) => '<button class="card choice" ' + attrs + (on == null ? '' : ' aria-pressed="' + on + '"') + '>' + (pic[0] === '<' ? pic : icon(pic)) + '<span class="grow"><b>' + title + '</b>' + text + '</span></button>';
 /** A pet on a plate of its own color: album, first pet. */

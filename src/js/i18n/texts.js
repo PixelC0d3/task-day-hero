@@ -413,7 +413,7 @@ const TEXTS = {
   'decor.tab.decor': ['Enfeites', 'Things'], 'decor.tab.background': ['Cenários', 'Scenery'], 'decor.tip': ['Toque em um enfeite para colocar na casa.', 'Tap something to put it in the home.'],
   'decor.drag': ['Arraste para mudar de lugar.', 'Drag it to another place.'], 'decor.item': ['{item}: arraste, ou use as setas do teclado', '{item}: drag it, or use the arrow keys'],
   'decor.turn': ['Virar', 'Flip'], 'decor.take': ['Guardar', 'Put away'], 'decor.done': ['Pronto', 'Done'], 'decor.full': ['A casa está cheia! Guarde um enfeite antes.', 'The home is full! Put something away first.'], 'decor.place': ['Pôr na casa', 'Put in the home'],
-  'park.title': ['Parque', 'Park'], 'park.sub': ['Balanço, escorregador, carrossel… brinque com {Pet}!', 'Swing, slide, carousel… play with {Pet}!'], 'park.today': ['{a} de {b} brinquedos hoje', '{a} of {b} toys today'],
+  'game.park': ['Parque', 'Park'], 'park.title': ['Parque', 'Park'], 'park.sub': ['Balanço, escorregador, carrossel… brinque com {Pet}!', 'Swing, slide, carousel… play with {Pet}!'], 'park.today': ['{a} de {b} brinquedos hoje', '{a} of {b} toys today'],
   'park.locked': ['Abre quando um pet chegar ao nível {n}.', 'Opens when a pet reaches level {n}.'], 'park.tap': ['Toque para brincar!', 'Tap to play!'], 'park.all': ['Vocês brincaram em tudo hoje!', 'You played with everything today!'],
   'toy.swing': ['Balanço', 'Swing'], 'toy.slide': ['Escorregador', 'Slide'], 'toy.ball': ['Jogar bola', 'Fetch'], 'toy.sandbox': ['Caixa de areia', 'Sandbox'], 'toy.seesaw': ['Gangorra', 'Seesaw'],
   'toy.trampoline': ['Pula-pula', 'Trampoline'], 'toy.splash': ['Chafariz', 'Splash fountain'], 'toy.carousel': ['Carrossel', 'Carousel'],

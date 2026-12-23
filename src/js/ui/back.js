@@ -21,7 +21,7 @@ const Back = {
     if (ui.modal && !ui.modalLocked) return closeModal;
     if (layer) return Back.stay;
     if (['boot', 'welcome', 'players', 'parents-lock'].includes(at)) return null;
-    if (at === 'game') return Play.pause;
+    if (at === 'game') return GAME[ui.params.id].free ? ACTIONS['game-exit'] : Play.pause;
     // the house and the panel are the first screen of some devices (device.js)
     if (at === 'home') return deviceMode() === 'kid' && S.pinHash && hostedKids().length === 1 ? null : ACTIONS['switch-player'];
     if (at === 'panel') return deviceMode() === 'parents' && S.parentsNoPin ? null : ACTIONS['panel-exit'];

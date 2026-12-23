@@ -35,6 +35,21 @@ Object.assign(SCENES, {
     },
     live(p, t) { for (let i = 0; i < 3; i++) balloon(p, t, i); },
   },
+  /* the gate of the park, for its card */
+  g_park: {
+    sky: p => p.b(0, p.h - 26, SKY.day),
+    air(p, t) { fair(p, t, [p.w * 0.36, 13, 7], [[26, 260, 40], [44, 360, 150]]); },
+    still(p) {
+      const { w, h } = p, y = h - 20;
+      p.o(w * 0.5, y, 70, 22, '#A9DBA2'); p.o(w * 0.92, y, 60, 26, '#93CE93');
+      p.s('tree', w - 40, y - 1); p.row('fence', y + 1);
+      grass(p, y, ['#B4E07C', '#83C95C', '#5FA848']);
+      p.r(0, y + 9, w, h, '#A9845A'); p.r(0, y + 10, w, h, '#EED6A4');
+      for (let x = Math.max(96, w - 136); x < w; x += 170) p.s('pk_slide', x, y + 6);
+      p.s('pk_gate', 4, y + 12);
+    },
+    live(p, t) { for (let i = 0; i < 3; i++) balloon(p, t, i); },
+  },
   /* bath time: the bubbles come out of the tub */
   g_bubbles: {
     still(p) {

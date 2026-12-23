@@ -19,8 +19,8 @@ const PET_STEPS = {
 /* without motion (prefers-reduced-motion): one good frame of each state */
 const PET_STILL = { idle: 0, happy: 3, sad: 0, sleep: 0, party: 1, walk: 0, eat: 1, act: 0, blink: 1, card: 0 };
 const PET_CLOSE = { sad: 'idle', sleep: 'idle', party: 'happy', walk: 'idle', happy: 'idle', eat: 'happy', act: 'idle', blink: 'idle', card: 'idle' };
-/* kid: rest, breathe, blink, cheer. The hat goes with the head. */
-const KID_STEPS = { idle: [[0, 0, 640], [1, 0, 560]], cheer: [[3, -4, 90], [3, -6, 110], [3, -4, 90], [0, 0, 120], [3, 0, 160]] };
+/* kid: rest, breathe, blink, cheer (up = the arms up, still). The hat goes with the head. */
+const KID_STEPS = { idle: [[0, 0, 640], [1, 0, 560]], walk: [[0, -1, 130], [1, 0, 130], [0, -2, 130], [1, 0, 130]], cheer: [[3, -4, 90], [3, -6, 110], [3, -4, 90], [0, 0, 120], [3, 0, 160]] };
 const KID_HEAD = [0, 1, 0, -1];
 
 /** What a pet has on, in drawing order (RF-ITM-03). worn = null, one id or a list; what it always wears (Capi's orange) comes off when there is a hat. */
@@ -63,8 +63,8 @@ const PetPlay = {
   },
   at(have, st, t) { const s = this.loop(PET_STEPS[st], t); return [have[st][0] + s[0], s[1]]; },
   kidPose(state, t, seed) {
-    if (calmMotion()) return [state === 'cheer' ? 3 : 0, 0];
-    if (state === 'cheer') return this.loop(KID_STEPS.cheer, t);
+    if (calmMotion() || state === 'up') return [state === 'cheer' || state === 'up' ? 3 : 0, 0];
+    if (state === 'cheer' || state === 'walk') return this.loop(KID_STEPS[state], t);
     const at = t + seed * 211, k = Math.floor(at / 3100);
     if (at - k * 3100 - this.chance(seed, k) * 2400 >= 0 && at - k * 3100 - this.chance(seed, k) * 2400 < 130) return [2, 0];
     return this.loop(KID_STEPS.idle, at);
@@ -120,6 +120,15 @@ const PetPlay = {
     let last = 0;
     const step = t => { requestAnimationFrame(step); if (t - last < 45) return; last = t; this.tick(this.now()); };
     requestAnimationFrame(step);
+  },
+  bodies: {},
+  /** Draws a kid with what is on the head in a canvas, with the feet at (x, y). */
+  kid(ctx, P, state, t, x, y) {
+    const look = P.look || LOOK_PRESETS[P.avatar], key = JSON.stringify(look), it = P.equipped && ITEM[P.equipped.head], [f, dy] = this.kidPose(state, t, this.seed(P.name || 'kid'));
+    const body = this.bodies[key] || (this.bodies[key] = Looks.compose(look)), left = Math.round(x) - 20, top = Math.round(y) - 43 + dy, hat = back => it && !!it.back === back && Pixels.draw(ctx, it.id, left - SPRITE[it.id].ax, top + (back ? 0 : KID_HEAD[f]) - SPRITE[it.id].ay);
+    hat(true);
+    ctx.drawImage(body, 0, f * 44, 40, 44, left, top, 40, 44);
+    hat(false);
   },
   /** Draws a pet in a canvas, with its feet at (x, y). flip = looking right; frame = one frame of the sheet. */
   draw(ctx, id, state, t, x, y, o) {
