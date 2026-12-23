@@ -14,6 +14,11 @@
 .hud2{display:flex;align-items:flex-start;justify-content:space-between;margin-top:6px}
 #hud .hud2{pointer-events:none}
 #hud .hud2>*{pointer-events:auto}
+.hud2 .bubble{margin:6px 4px;padding:3px 10px;font-size:15px;line-height:20px;color:var(--ink)}
+.hud2 .bubble::after{left:auto;right:10px}
+.hud2 .bubble::before{content:"";position:absolute;inset:-14px -4px -12px}
+@media (min-width:640px){.hud2 .bubble{display:none}}
+@media (max-width:639px){.front .miss-bubble,.hud2 .bubble+.pill{display:none}}
 .front button.pill{min-height:26px;position:relative}
 .front button.pill::after{content:"";position:absolute;inset:-12px -14px}
 .front .stats .pill::after{inset:-14px -4px -12px}
