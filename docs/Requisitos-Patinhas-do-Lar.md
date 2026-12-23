@@ -4,8 +4,8 @@
 |---|---|
 | Projeto | Patinhas do Lar — tarefas de casa com pets brasileiros |
 | Documento | Levantamento de requisitos |
-| Versão | 1.7 |
-| Data | 22/12/2026 |
+| Versão | 1.8 |
+| Data | 23/12/2026 |
 | Autor | Welington |
 | Base | GDD v0.2 (22 telas, T1–T22) |
 | Plataforma | Web (HTML5), publicado no itch.io |
@@ -131,13 +131,14 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | ID | Requisito | Critério de aceite | Ver. | Telas |
 |---|---|---|---|---|
 | RF-TAR-01 | Pais criam, editam, reordenam e excluem tarefas com: nome (1–60 caracteres), ícone (emoji de uma lista), estrelas (Fácil 5, Média 10, Desafio 20 ou valor livre de 1 a 50), dias da semana, perfis, obrigatória (sim/não) e confiança (sim/não). | Salvar exige nome, ao menos 1 dia e ao menos 1 perfil. Excluir uma tarefa não apaga estrelas já ganhas. | v0.1 | T21 |
-| RF-TAR-02 | Oferecer modelos de tarefas por idade (3–5, 6–8, 9–12 e 13+ anos), das mais simples às mais complexas, em três grupos (cuidar de mim, ajudar em casa, escola e estudos), marcáveis em lista com caixinhas para uma ou mais crianças, no primeiro uso e depois. | Adicionar cria as tarefas marcadas (tarefas de escola de segunda a sexta; faxinas no sábado); um modelo que a família já tem ganha as crianças que faltam, sem cópia; nada é adicionado se alguma criança passar de 20 tarefas num dia (RN-21). | v1.4 | T21 |
+| RF-TAR-02 | Oferecer modelos de tarefas por idade (3–5, 6–8, 9–12 e 13+ anos), das mais simples às mais complexas, em três grupos (cuidar de mim, ajudar em casa, escola e estudos), marcáveis em lista com caixinhas, no primeiro uso e depois. Cada criança tem a própria lista e a própria idade; “Todos” marca para todas de uma vez. | Trocar de criança mantém o que já foi marcado, e o rodapé diz quantas tarefas cada uma vai ganhar. Adicionar cria as tarefas marcadas (tarefas de escola de segunda a sexta; faxinas no sábado); um modelo que a família já tem ganha as crianças que faltam, sem cópia; nada é adicionado se alguma criança passar de 20 tarefas num dia (RN-21). | v1.4, v1.8 | T21 |
 | RF-TAR-03 | Mostrar na Casa as tarefas do dia do perfil (filtradas pelo dia da semana), com ícone, nome, estrelas e status. | Ordem definida pelos pais. Tarefas aprovadas descem para o fim da lista. | v0.1 | T8 |
 | RF-TAR-04 | A criança marca "Feito!". A tarefa vai para "aguardando aprovação" ou, se tiver confiança, é aprovada na hora. | Enquanto aguarda, a criança pode desfazer o "Feito!". | v0.1 | T8 |
 | RF-TAR-05 | Cada tarefa pode ser concluída uma vez por dia por perfil. | Depois de aprovada, o botão fica desabilitado até o dia seguinte. | v0.1 | T8 |
 | RF-TAR-06 | Mostrar o progresso da meta do dia ("X de Y"). | O contador atualiza a cada aprovação. | v0.1 | T8 |
 | RF-TAR-07 | Mostrar à criança o recado do "tenta de novo". | O recado aparece na tarefa até ela marcar "Feito!" de novo. | v0.2 | T8 |
 | RF-TAR-08 | Cada tarefa mostra uma figura em pixel art, a partir do emoji escolhido (arte própria: desenhos em `tools/task_art.py`, folha gerada por `tools/task_icons.py`). Emoji sem figura continua como emoji. | A figura é igual em qualquer aparelho; na Casa ela aparece grande (56 px), num quadrado colorido conforme o estado. | v1.5 | T8, T20, T21 |
+| RF-TAR-09 | Escolher as tarefas de cada criança: na aba Tarefas, tocar no nome de uma criança mostra todas as tarefas da família com caixinhas. | Um toque dá ou tira a tarefa só daquela criança, e já fica salvo. Se ela passaria de 20 tarefas num dia (RN-21), nada muda e um aviso diz o dia. Uma tarefa criada nessa lista já vem marcada só para ela. No formulário dá para marcar qualquer combinação de crianças. Com uma criança só, os nomes não aparecem. | v1.8 | T21 |
 
 ### 3.3 Aprovação (APR)
 
@@ -258,6 +259,8 @@ Formato: **ID · requisito · critério de aceite · versão · telas**.
 | RF-V1-06 | Versão em inglês. | v1.0 |
 | RF-V1-07 | Eventos sazonais com caixas temáticas (Natal, Festa Junina, Dia das Crianças). | Futuro |
 | RF-V1-08 | Animações curtas: a tarefa marcada pula e solta confete, o pet pula com um coração (também ao tocar nele), a aprovação dos pais solta confete e a barra da meta brilha quando completa. Respeitam “reduzir movimento” do sistema. | v1.5 |
+| RF-V1-09 | O “Voltar” do sistema (botão ou gesto do Android, seta do navegador) anda dentro do app: fecha a janela aberta, pausa o jogo (outro Voltar sai dele) ou faz o mesmo que o Voltar da tela; na Casa, vai para “Quem vai jogar?”. Só fecha o app na primeira tela do aparelho. Não abre a área dos pais, e sair dela por ele pede o PIN de novo. Num passo sem volta (criar o PIN, janela travada), avisa antes de fechar. Dentro da página do itch.io, o Voltar é da página. | v1.8 |
+| RF-V1-10 | Abertura com o ícone, o nome e uma barra enquanto o app carrega, na mesma cor da tela de abertura do sistema. Quando o ícone muda, quem já tinha o app instalado vê uma vez, no Início dos pais, como trocar o ícone antigo no próprio aparelho; o passo a passo também fica em Ajustes → Sobre o app. | v1.8 |
 
 ### 3.14 Brincar (JOG)
 
@@ -653,10 +656,10 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | T18 | Detalhe do pet | RF-PET-02, RF-PET-06, RF-PET-07 | v0.2 |
 | T19 | PIN | RF-PAI-01, RF-PER-04 | v0.1 |
 | T20 | Aprovar tarefas | RF-APR-01 a 04 | v0.1 |
-| T21 | Editar tarefa | RF-TAR-01, RF-TAR-02 | v0.1 |
-| T22 | Área dos pais (6 abas) | RF-PAI-02 a 07, RF-PER-06 a 10, RF-DAD-02 a 05, RF-SEQ-01 | v0.1 a v1.7 |
+| T21 | Tarefas e editar tarefa | RF-TAR-01, RF-TAR-02, RF-TAR-09 | v0.1, v1.8 |
+| T22 | Área dos pais (6 abas) | RF-PAI-02 a 07, RF-PER-06 a 10, RF-DAD-02 a 05, RF-SEQ-01, RF-V1-10 | v0.1 a v1.8 |
 | T23 | Brincar | RF-JOG-01, RF-JOG-06 | v1.5 |
-| T24 | Jogo | RF-JOG-01 a 05, RF-MOE-02 | v1.5, v1.7 |
+| T24 | Jogo | RF-JOG-01 a 05, RF-MOE-02, RF-V1-09 (pausa) | v1.5, v1.7, v1.8 |
 | T25 | Loja | RF-MOE-03, RF-MOE-04 | v1.7 |
 
 ---
@@ -707,3 +710,4 @@ Critério de aceite do MVP: todos os itens marcados no celular das crianças, us
 | 1.5 | 17/12/2026 | Welington | Figuras nas tarefas (RF-TAR-08), animações (RF-V1-08) e a área Brincar com 6 jogos (RF-JOG-01 a 06). |
 | 1.6 | 22/12/2026 | Welington | Visual refeito: pets animados (RF-V1-04), cenários que mudam com a hora do dia, figuras próprias nas tarefas (RF-TAR-08), telas das crianças e dos pais, e os 6 jogos com cenário próprio e controles novos. O limite de tamanho passa a ser medido no arquivo único (RNF-07). |
 | 1.7 | 22/12/2026 | Welington | Estrelas só das tarefas; moedas de brincar e a Loja, com 22 itens novos e até 3 acessórios no pet (RF-MOE-01 a 05, RN-23 a 25). Menu dos pais em 6 abas (RF-PAI-07). Nome da família (RF-PER-10) e entrada na família de quem já joga (RF-PER-09). Nome da tarefa com até 60 letras (RN-21). Meta de tamanho de 700 KB (RNF-07). Ícone novo. |
+| 1.8 | 23/12/2026 | Welington | Tarefas escolhidas para cada criança, nos modelos e na lista (RF-TAR-02, RF-TAR-09). O Voltar do Android anda dentro do app e pausa os jogos (RF-V1-09). Abertura com o ícone novo e aviso de como trocar o ícone antigo (RF-V1-10). |

@@ -32,11 +32,11 @@ tempo. São moedas do jogo: nada custa dinheiro. Os jogos dão até 60 moedas po
 ![Loja, pets e mochila](docs/itch/img/02-collect.png)
 
 **Para os pais:** uma aba para cada assunto. **Início** mostra o que pede aprovação e o dia de cada criança;
-**Tarefas**, a lista, os modelos e as regras do dia; **Prêmios**, o Pote da Família e os vales; **Família**, o nome,
+**Tarefas**, a lista de cada criança, os modelos e as regras do dia; **Prêmios**, o Pote da Família e os vales; **Família**, o nome,
 as crianças e os outros aparelhos; **Relatório**, os gráficos; **Ajustes**, o resto. O relatório mostra 7, 30 ou 90 dias: tarefas feitas e previstas por dia, o calendário
 da sequência, a conclusão por criança e por dia da semana e as tarefas mais feitas e mais esquecidas.
 
-![Início dos pais, aprovar tarefas e prêmios](docs/itch/img/03-parents.png)
+![Início dos pais, as tarefas de cada criança e a aprovação](docs/itch/img/03-parents.png)
 
 No PC e no tablet, o menu fica na lateral:
 
@@ -77,6 +77,15 @@ Jekyll), e o app instalado mostra a modal **Versão nova!**.
 - **iPhone e iPad (Safari):** botão **Instalar o app**, que mostra o passo a passo:
   Compartilhar → *Adicionar à Tela de Início*.
 
+**O “Voltar” do Android** anda dentro do app: fecha a janela aberta, pausa o jogo e volta uma tela por vez; só na primeira
+tela ele fecha o app (`src/js/ui/back.js`).
+
+**O ícone não mudou depois de atualizar?** O ícone e a tela de abertura do sistema são do dia da instalação; a janela
+**Versão nova!** troca o app, não o ícone. No PC, abra o menu ⋮ da janela do app → *Revisar atualização do app* e aceite.
+No Android, o Chrome troca sozinho em alguns dias, com o app fechado, na tomada e no Wi-Fi. No iPhone, só instalando de
+novo: faça antes um backup, porque remover o app apaga os dados. O app mostra esse passo a passo em Área dos pais →
+Ajustes → Sobre o app. Para desenhar outro ícone, veja `tools/icons.py`: ele diz onde trocar o nome dos arquivos.
+
 **Vindo do itch.io:** dentro da página do itch o navegador instalaria a página do itch, não o app. Lá, o botão
 **Instalar o app** abre o endereço do Pages numa aba nova e entrega a ela o progresso de todo mundo, por
 mensagem entre as duas abas (sem limite de tamanho, e nada fica no endereço ou no histórico). A aba nova
@@ -100,7 +109,7 @@ ou ligue a [família online](#família-online-opcional).
 
 O primeiro acesso pergunta quem usa o aparelho. **Sou pai ou mãe** cria a família nesta ordem: o nome da família, o PIN dos pais e a
 pergunta de segurança, as crianças, as tarefas (60 modelos por idade, de 3 a 13+ anos, marcados numa lista) e onde
-as crianças jogam. **Sou criança** entra na família com
+as crianças jogam. As tarefas podem ser as mesmas para todos ou diferentes para cada criança. **Sou criança** entra na família com
 o código que aparece no celular dos pais, ou começa sem ele e entra depois. O fluxo completo, com as telas e as setas, está em
 [docs/design](docs/design/README.md).
 

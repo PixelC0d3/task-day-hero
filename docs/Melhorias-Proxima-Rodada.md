@@ -1,11 +1,11 @@
 # Melhorias para a próxima rodada
 
-Lista do que ficou para depois das versões **1.6.0** (reforma visual) e **1.7.0** (Loja, menu dos pais e entrada na família). São **9 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
+Lista do que ficou para depois das versões **1.6.0** (reforma visual), **1.7.0** (Loja, menu dos pais e entrada na família) e **1.8.0** (tarefas para cada criança, Voltar do Android e abertura nova). São **8 itens**, do mais importante para o menos importante. Nenhum deles impediu a publicação.
 As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado em aparelho de verdade, e por isso os dois primeiros itens são de conferência.
 
 ## Antes de começar
 
-- Abrir o app: `npm start`. Testes: `npm test` (69). Verificação geral: `npm run check`. Montar: `npm run build`.
+- Abrir o app: `npm start`. Testes: `npm test` (70). Verificação geral: `npm run check`. Montar: `npm run build`.
 - `sw.js` é gerado pelo `npm run build`; não edite à mão.
 - Toda mudança vale em português e inglês, nos tamanhos 360×640, 390×844, 820×1180 e 1280×800.
 - Skills: use sempre `context-economy` antes de capturas de tela e arquivos grandes. `frontend-design` é do catálogo oficial de plugins e está desligada: ligue em `/plugin` antes de usar.
@@ -17,22 +17,23 @@ As medidas vieram do Chrome num computador, com toque emulado. Nada foi testado 
 | 1 | Testar em iPhone, iPad e Android de verdade | Alta | M | context-economy, run |
 | 2 | Testar a Família online com o servidor real | Alta | M | context-economy, run, security-review, auditoria-seguranca |
 | 3 | Atualização tocada logo depois de publicar | Média | P | context-economy, run, code-review |
-| 4 | "Voltar" do Android fecha o app | Média | M | context-economy, run, code-review |
-| 5 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
-| 6 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
-| 7 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
-| 8 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
-| 9 | Detalhes de composição | Baixa | P | context-economy, run |
+| 4 | Aceitar nomes mais compridos ("Maria Eduarda") | Média | M | context-economy, run, code-review |
+| 5 | Equilibrar o vôlei no Fácil | Média | M | context-economy, run, code-review |
+| 6 | Celular deitado (precisa de decisão do dono) | Média | M | context-economy, run, frontend-design |
+| 7 | Figura da esponja lembra queijo | Baixa | P | context-economy, run |
+| 8 | Detalhes de composição | Baixa | P | context-economy, run |
 
 Tamanho: P = pequeno, M = médio, G = grande.
 
 ## 1. Testar em iPhone, iPad e Android de verdade
 
-- **O que acontece:** nunca foram testados o Safari, o som, a instalação e o teclado do celular. A atualização da 1.5.0 para a 1.6.0 num app instalado foi provada no site de verdade, mas só no Chrome do computador: um toque no OK, e estrelas, pets e tarefas iguais. Em criar e editar tarefa, o teclado pode empurrar a barra do Salvar para cima do campo.
+- **O que acontece:** nunca foram testados o Safari, o som, a instalação e o teclado do celular. O Voltar (1.8.0) foi provado no Chrome 159 do computador, com o voltar do próprio navegador (que pula as telas abertas sem um toque da pessoa), mas não com o botão ou o gesto de um Android. A atualização da 1.5.0 para a 1.6.0 num app instalado foi provada no site de verdade, mas só no Chrome do computador: um toque no OK, e estrelas, pets e tarefas iguais. Em criar e editar tarefa, o teclado pode empurrar a barra do Salvar para cima do campo.
 - **Onde:** `.foot` em `src/styles/screens/start.css`, `src/js/ui/screens/parents/tasks.js`, `src/js/ui/sound.js`, `src/js/ui/pwa.js`.
 - **Sugestão:** seguir a lista abaixo em cada aparelho. Se a barra cobrir o campo, soltá-la (`position:static`) enquanto um campo estiver em uso.
 - **Pronto quando:** iPhone, iPad e Android passam em tudo:
   - instalar o app e abrir sem internet;
+  - no Android, o Voltar passa por jogo (pausa), Brincar, Casa e "Quem vai jogar?", fecha uma janela aberta, não abre a área dos pais e só então fecha o app;
+  - o ícone antigo é trocado pelo caminho que o app mostra em Ajustes → Sobre o app;
   - receber a versão seguinte pela janela "Versão nova!", com os mesmos dados;
   - ouvir o som depois do primeiro toque;
   - escrever o nome da tarefa vendo o campo;
@@ -59,16 +60,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** PWA e service worker, cache de CDN.
 
-## 4. "Voltar" do Android fecha o app
-
-- **O que acontece:** no app instalado, o botão ou o gesto de voltar do Android fecha o app em qualquer tela, em vez de ir para a tela anterior. Já era assim na 1.6.0. Nada se perde, porque tudo é salvo a cada ação, mas a criança precisa abrir de novo e escolher o rosto. Foi visto no Chrome do computador, que não tem o botão do Android: falta confirmar no aparelho.
-- **Onde:** `go`, `openModal` e `closeModal` em `src/js/ui/core.js`. O app não usa o histórico do navegador (`history.pushState`).
-- **Sugestão:** guardar uma entrada no histórico ao sair da primeira tela e tratar o `popstate`: com janela aberta, fecha a janela (menos as travadas); sem janela, faz o mesmo que o botão Voltar daquela tela; na Casa, vai para "Quem vai jogar?"; em "Quem vai jogar?", deixa o app fechar. Durante um jogo, pausa em vez de sair. A área dos pais nunca pode ser aberta por voltar: depois de trancada, continua pedindo o PIN.
-- **Pronto quando:** num Android de verdade, voltar passa por jogo, Brincar, Casa e "Quem vai jogar?" sem fechar o app antes da hora, fecha uma janela aberta e não abre a área dos pais.
-- **Skill do Claude Code:** context-economy, run, code-review.
-- **Conhecimento:** histórico do navegador, PWA no Android.
-
-## 5. Aceitar nomes mais compridos ("Maria Eduarda")
+## 4. Aceitar nomes mais compridos ("Maria Eduarda")
 
 - **O que acontece:** o cadastro aceita 12 letras e "Maria Eduarda" tem 13: vira "Maria Eduard". Além disso, na Casa em 360×640, nomes cheios de M e W ainda terminam em reticências (medida informada por quem fez a tela, não repetida na revisão).
 - **Onde:** `nameMax` em `src/js/config.js`; a validação em `src/js/engine/engine.js`; os campos em `src/js/ui/screens/wizard.js` e `src/js/ui/screens/parents/settings.js` (`#pf-name`); `.hud .nm` em `src/styles/screens/home.css`.
@@ -77,7 +69,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** CSS responsivo, regras de negócio do app.
 
-## 6. Equilibrar o vôlei no Fácil
+## 5. Equilibrar o vôlei no Fácil
 
 - **O que acontece**, em simulações de 200 a 300 partidas:
   - Quem só aperta pular ganha 100% (média 5,0 a 0,3), mesmo com um toque a cada 2,5 s. O pet anda sozinho por 2 s depois de qualquer botão.
@@ -89,7 +81,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, code-review.
 - **Conhecimento:** equilíbrio de jogo infantil, simulação em Node (carregar `volley.js` sem tela, com funções vazias no lugar de som e desenho).
 
-## 7. Celular deitado (precisa de decisão do dono)
+## 6. Celular deitado (precisa de decisão do dono)
 
 - **O que acontece**, em 844×390:
   - As celebrações e o fim de cada jogo abrem com os botões fora da tela; é preciso rolar.
@@ -104,7 +96,7 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run, frontend-design (ligar em `/plugin`).
 - **Conhecimento:** CSS responsivo, manifesto de PWA.
 
-## 8. Figura da esponja lembra queijo
+## 7. Figura da esponja lembra queijo
 
 - **O que acontece:** a esponja amarela com furos melhorou com a espuma, mas ainda pode ser lida como queijo.
 - **Onde:** folha `art/tasks.png`, usada por `tools/task_icons.py` e `tools/sprites.py`.
@@ -113,15 +105,14 @@ Tamanho: P = pequeno, M = médio, G = grande.
 - **Skill do Claude Code:** context-economy, run.
 - **Conhecimento:** pixel art.
 
-## 9. Detalhes de composição
+## 8. Detalhes de composição
 
 - **O que acontece:**
   - Prêmio da caixa do tipo fundo, em 360: o "+12" encosta no topo da miniatura.
   - À noite, em 360 e 390, a lua fica logo atrás da laranja da Capi em "Entrar na família" e no passo 1 do assistente.
   - Em Bloquinhos, no celular, a ponta da capa voadora sai pela borda da tela, porque não sobra espaço ao lado do tabuleiro.
   - Tablet em pé: "Entrar na família" e "Quem vai jogar?" deixam mais de metade da tela vazia.
-  - Capa e topo da página do itch.io: os pets são os novos, mas o fundo é um degradê liso. Um cenário do app mostraria melhor o jogo.
-- **Onde:** `prizeStage` em `src/js/ui/screens/box.js` e `.celeb-stage.item .plus` em `src/styles/components.css`; `moon` e `written` em `src/js/ui/scenery.js`; `.pcard` e `.khead` nos estilos; `tools/itch_images.py` para a capa e o topo.
+- **Onde:** `prizeStage` em `src/js/ui/screens/box.js` e `.celeb-stage.item .plus` em `src/styles/components.css`; `moon` e `written` em `src/js/ui/scenery.js`; `.pcard` e `.khead` nos estilos.
 - **Sugestão:** baixar a miniatura uns 10 px, contar o pet inteiro como área ocupada ao escolher o lugar da lua, e aumentar a cena e os cartões no tablet.
 - **Pronto quando:** o "+12" não toca na miniatura, a lua não encosta na Capi, e a parte vazia no tablet fica abaixo de 40% da altura.
 - **Skill do Claude Code:** context-economy, run.

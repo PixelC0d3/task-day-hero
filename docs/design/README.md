@@ -1,12 +1,12 @@
 # Task Day Hero · pasta do designer
 
-Material para redesenhar as telas do app (versão 1.7.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
+Material para redesenhar as telas do app (versão 1.8.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
 
 | Arquivo | O que é |
 |---|---|
 | [`fluxo.html`](fluxo.html) | Página com o fluxo das telas e as setas. Abra no navegador; clique numa tela para ver o print grande. |
 | [`fluxo.png`](fluxo.png) | A mesma página como imagem, para colar no Figma ou num quadro. |
-| [`telas/`](telas/) | 46 prints de celular (390 × 844 pt, salvos em 2×). |
+| [`telas/`](telas/) | 49 prints de celular (390 × 844 pt, salvos em 2×). |
 
 ![Fluxo das telas](fluxo.png)
 
@@ -25,9 +25,10 @@ O modo é escolhido sozinho quando faz sentido: quem entra com o código como cr
 ## Os fluxos (com setas)
 
 As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anterior.
+O Voltar do Android e a seta do navegador andam dentro do app: fecham a janela aberta, pausam o jogo (31b), fazem o mesmo que o Voltar de cada tela e, na primeira tela do aparelho, fecham o app.
 
 **1 · Criar a família** (celular dos pais, primeiro uso)
-01 Boas-vindas → *Sou pai ou mãe* → 02 Família nova ou existente → *Criar uma família nova* → 03 Criar família → *Criar o PIN* → 04 PIN (duas vezes) → 05 Pergunta de segurança → 06 Crianças (vazio) → *+ Adicionar uma criança* → 07 Nome → 08 Visual → 09 Pet → 10 Pronta → 11 Lista de crianças → *Próximo* → 12 Modelos de tarefas → *Adicionar as marcadas* → 13 Onde as crianças vão jogar?
+00 Abertura → 01 Boas-vindas → *Sou pai ou mãe* → 02 Família nova ou existente → *Criar uma família nova* → 03 Criar família → *Criar o PIN* → 04 PIN (duas vezes) → 05 Pergunta de segurança → 06 Crianças (vazio) → *+ Adicionar uma criança* → 07 Nome → 08 Visual → 09 Pet → 10 Pronta → 11 Lista de crianças → *Próximo* → 12 Modelos de tarefas → *Adicionar as marcadas* → 13 Onde as crianças vão jogar?
 
 **2 · Um aparelho para todos**
 13 → *Aqui, neste aparelho* → 14 Dicas → 15 Quem vai jogar? → *toca no rostinho* → 16 Casa da criança → *Pais* → 17 PIN → 18 Aprovar (se há tarefas esperando) → 19 Início dos pais → *Crianças* ⇢ 16
@@ -41,8 +42,8 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 **5 · Área dos pais: uma aba para cada assunto**
 19 Início → *Tarefas* → 27 → *Prêmios* → 39 → *Família* → 40 → *Relatório* → 41 → *Ajustes* → 42
 
-**6 · Modelos de tarefas**
-27 Tarefas → *Modelos* → 28 Modelos → *Adicionar as marcadas* ⇢ 27
+**6 · As tarefas de cada criança e os modelos**
+27 Tarefas → *toca no nome da criança* → 27b Tarefas de uma criança → *Modelos* → 28 Modelos → *Adicionar as marcadas* ⇢ 27b
 
 **7 · Brincar, ganhar moedas e vestir o pet**
 16 Casa da criança → *Brincar* → 29 Brincar → *toca num jogo* → 32 Bloquinhos (ou outro jogo) → *fim da partida* → 35 Fim de jogo → *Loja* → 36 Loja → *toca num item* → 37 Comprar → 38 Pet vestido
@@ -57,6 +58,7 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 
 | # | Print | Tela | Para que serve | Código |
 |---|---|---|---|---|
+| 00 | [print](telas/00-abertura.png) | Abertura | Ícone, nome e barra enquanto o app carrega, na cor da tela de abertura do sistema | `index.html`, `.boot` em `src/styles/screens/start.css` |
 | 01 | [print](telas/01-boas-vindas.png) | Boas-vindas | Pergunta quem usa o aparelho: pai/mãe ou criança | `src/js/ui/screens/welcome.js` |
 | 02 | [print](telas/02-familia-nova-ou-existente.png) | Família nova ou existente | Criar uma família ou entrar numa que já existe | `src/js/ui/device.js` |
 | 03 | [print](telas/03-criar-familia.png) | Vamos criar a família | Pede o nome da família e explica o PIN | `src/js/ui/screens/setup.js` |
@@ -68,7 +70,7 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 | 09 | [print](telas/09-crianca-pet.png) | Criança: primeiro pet | Escolhe o bichinho | `wizard.js` |
 | 10 | [print](telas/10-crianca-pronta.png) | Criança pronta | Fim do assistente | `wizard.js` |
 | 11 | [print](telas/11-criancas-lista.png) | Lista de crianças | Adicionar outra ou seguir | `setup.js` |
-| 12 | [print](telas/12-modelos-de-tarefas.png) · [inteira](telas/12b-modelos-de-tarefas-inteira.png) | Modelos de tarefas | 60 tarefas prontas para marcar, separadas por idade e por grupo | `src/js/ui/screens/parents/templates.js` |
+| 12 | [print](telas/12-modelos-de-tarefas.png) · [inteira](telas/12b-modelos-de-tarefas-inteira.png) | Modelos de tarefas | 60 tarefas prontas para marcar, separadas por idade e por grupo; “Todos” marca para todas as crianças, e cada nome abre a lista de uma | `src/js/ui/screens/parents/templates.js` |
 | 13 | [print](telas/13-onde-jogam.png) | Onde as crianças vão jogar? | Escolhe o modo do aparelho | `setup.js` |
 | 14 | [print](telas/14-dicas.png) | Dicas para os pais | Ensina a trocar entre a visão das crianças e a dos pais | `setup.js` |
 | 15 | [print](telas/15-quem-vai-jogar.png) | Quem vai jogar? | Visão das crianças num aparelho só | `src/js/ui/screens/players.js` |
@@ -85,10 +87,12 @@ As setas cheias levam à próxima tela; as tracejadas voltam para uma tela anter
 | 25 | [print](telas/25-quem-joga-aqui.png) | Quem joga aqui? | Escolhe a criança deste aparelho | `family.js` |
 | 26 | [print](telas/26-celular-da-crianca.png) | Celular da criança | Abre direto na casa dela | `home.js` |
 | 27 | [print](telas/27-tarefas.png) | Aba Tarefas | Lista, modelos e regras do dia (meta e folga) | `parents/tasks.js` |
-| 28 | [print](telas/28-modelos-no-painel.png) | Modelos de tarefas | Os mesmos modelos, a qualquer hora | `parents/templates.js` |
+| 27b | [print](telas/27b-tarefas-de-uma-crianca.png) | Tarefas de uma criança | Todas as tarefas com caixinhas: um toque dá ou tira só dela; o lápis edita | `parents/tasks.js` |
+| 28 | [print](telas/28-modelos-no-painel.png) | Modelos de tarefas | Os mesmos modelos, a qualquer hora; aqui, a lista de uma criança | `parents/templates.js` |
 | 29 | [print](telas/29-brincar.png) | Brincar | Os 6 jogos, com o pet e o recorde de cada um | `src/js/ui/games/play.js` |
 | 30 | [print](telas/30-brincar-depois-das-tarefas.png) | Primeiro as tarefas | A área trancada até a criança marcar as tarefas do dia | `games/play.js` |
 | 31 | [print](telas/31-jogo-da-velha.png) | Jogo da velha | O rosto da criança contra o pet; rodadas na mesma tela | `games/ttt.js` |
+| 31b | [print](telas/31b-pausa.png) | Pausa | Aparece com o Voltar do Android; outro Voltar sai do jogo | `games/play.js`, `src/js/ui/back.js` |
 | 32 | [print](telas/32-bloquinhos.png) | Bloquinhos | Peças que caem; botões, gestos ou teclado | `games/blocks.js` |
 | 33 | [print](telas/33-damas.png) | Damas | Regras brasileiras; só brilham as peças que podem jogar | `games/checkers.js` |
 | 34 | [print](telas/34-pais-jogos.png) | Pais: quando jogar | Sempre, depois das tarefas ou desligados | `games/play.js` |

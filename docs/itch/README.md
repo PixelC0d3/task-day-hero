@@ -117,7 +117,7 @@ editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arras
    | `[IMAGEM: 01-kids.png]` | `img/01-kids.png`: quem vai jogar, o dia da criança, a caixa abrindo |
    | `[IMAGEM: 04-play.png]` | `img/04-play.png`: a área Brincar e os jogos |
    | `[IMAGEM: 02-collect.png]` | `img/02-collect.png`: loja, pets, mochila |
-   | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: início dos pais, aprovar tarefas, prêmios |
+   | `[IMAGEM: 03-parents.png]` | `img/03-parents.png`: início dos pais, tarefas de cada criança, aprovar |
 
 4. Salve em **Save & view page**.
 
@@ -129,9 +129,11 @@ editor guarda cada imagem no próprio itch (`img.itch.zone`) quando ela é arras
 | **Screenshots** (coluna da direita), nesta ordem | `img/screenshots/01-home.png` … `08-pc-home.png` |
 
 As capturas de celular mostram uma família de exemplo (Ana, Leo e Bia) montada pelo próprio motor do app, em
-inglês. Para refazer tudo depois de mudar o app:
+inglês, sempre numa quarta-feira comum às 10 h: cenário de dia e nenhum evento, como o Natal, nas imagens que ficam
+na página o ano todo. Para refazer tudo depois de mudar o app:
 
 1. `node tools/serve.mjs 5199` e rode [`tools/itch-shots.js`](../../tools/itch-shots.js) com o Playwright
    (instruções no cabeçalho dele): grava as capturas em `.playwright-mcp/shots`.
-2. `npm run itch:images` monta capa, topo, banners e capturas em `img/` (Python 3 com Pillow).
+2. `npm run itch:images` monta capa, topo, banners e capturas em `img/` (Python 3 com Pillow). A capa e o topo saem do
+   próprio app: cenário, letras e pets.
 3. `npm run itch:preview` refaz a prévia.
