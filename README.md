@@ -13,7 +13,8 @@ sem internet. Português do Brasil e inglês.
 
 Cada tarefa tem uma figura em pixel art, igual em qualquer aparelho, e as ações têm animações curtas:
 a tarefa marcada pula e solta confete, o pet pula com um coração (também quando a criança toca nele)
-e a aprovação dos pais solta confete.
+e a aprovação dos pais solta confete. Os pets são animados: respiram, piscam, comem, dançam e pulam de
+alegria. Na Casa, o companheiro anda de dia e dorme à noite, e o cenário acompanha a hora do dia.
 
 **Para brincar:** a área Brincar tem 6 jogos simples em que o pet da criança joga junto: estoura bolhas,
 memória, jogo da velha, bloquinhos, vôlei dos bichos e damas (regras brasileiras). Tem nível fácil e
@@ -41,7 +42,9 @@ As capturas mostram uma família de exemplo e são as mesmas da página do itch.
 
 - Jogar: <https://pixelcodes.itch.io/task-day-hero>
 - Requisitos: [docs/Requisitos-Patinhas-do-Lar.md](docs/Requisitos-Patinhas-do-Lar.md)
-- Game design: [docs/GDD-Patinhas-do-Lar.html](docs/GDD-Patinhas-do-Lar.html)
+- Game design (a ideia original, de antes do app): [docs/GDD-Patinhas-do-Lar.html](docs/GDD-Patinhas-do-Lar.html)
+- Telas, fluxo e regras visuais: [docs/design](docs/design/README.md)
+- Próxima rodada: [docs/Melhorias-Proxima-Rodada.md](docs/Melhorias-Proxima-Rodada.md)
 
 Não há dependências nem build obrigatório: é HTML, CSS e JavaScript puros. O Node (18+)
 só é usado nos testes e nas ferramentas; o Python 3 com Pillow, só para gerar arte.
@@ -167,7 +170,8 @@ cloud/                  servidor da família online (Cloudflare Worker + D1), op
 tools/                  servidor local, checagens, build, geradores de sprites e ícones
   studio/               Pixel Studio: editor de pixel art e animações (só no desenvolvimento)
 tests/                  testes do motor e do Pixel Studio
-docs/                   requisitos, GDD e a página do itch.io (docs/itch: guia, descrição e imagens)
+docs/                   requisitos, GDD, telas e regras visuais (docs/design), melhorias da próxima rodada
+                        e a página do itch.io (docs/itch: guia, descrição e imagens)
 ```
 
 ## Trocar a arte
