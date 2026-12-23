@@ -68,8 +68,7 @@ SCREENS.report = {
 
     const filters = '<div class="rfil"><div class="seg" role="group" aria-label="' + t('report.period') + '">' +
       REPORT_PERIODS.map(d => '<button data-act="report-days" data-n="' + d + '" aria-pressed="' + (d === n) + '">' + t('report.days', { n: d }) + '</button>').join('') + '</div>' +
-      (S.profiles.length > 1 ? '<div class="kchips" role="group" aria-label="' + t('report.who') + '"><button class="chip kchip" data-act="report-kid" data-id="all" aria-pressed="' + (kid === 'all') + '">' + t('report.all') + '</button>' +
-        S.profiles.map(P => '<button class="chip kchip" data-act="report-kid" data-id="' + P.id + '" aria-pressed="' + (kid === P.id) + '">' + faceBadge(P) + '<span>' + esc(P.name) + '</span></button>').join('') + '</div>' : '') + '</div>';
+      (S.profiles.length > 1 ? kidChips('report-kid', kid) : '') + '</div>';
 
     const closed = T.daysDone + T.daysMissed + T.daysShield;
     const kpi = (label, value, sub) => '<div class="card kpi"><small>' + label + '</small><b>' + value + '</b><small>' + sub + '</small></div>';

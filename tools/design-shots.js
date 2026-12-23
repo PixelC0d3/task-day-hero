@@ -6,9 +6,11 @@
 // E a kid who already plays enters the family.
 async (page) => {
   const browser = page.context().browser();
+  // the scenery follows the clock: a time zone where it is 10 in the morning right now, so that the pictures are always in daylight
+  const gap = (34 - new Date().getUTCHours()) % 24, timezoneId = 'Etc/GMT' + (gap > 12 ? '+' + (24 - gap) : '-' + gap);
   const D = 'docs/design/telas/';
   const out = { errs: [], shots: [] };
-  const mk = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR' }); const p = await c.newPage(); p.on('pageerror', e => out.errs.push(String(e))); return { c, p }; };
+  const mk = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId }); const p = await c.newPage(); p.on('pageerror', e => out.errs.push(String(e))); return { c, p }; };
   const screen = (p, s) => p.waitForFunction(s => typeof ui !== 'undefined' && ui.screen === s, s, { timeout: 15000 });
   const shot = async (p, name, full) => { await p.evaluate(() => { const el = document.querySelector('#toast'); if (el) el.classList.remove('on'); }); await p.waitForTimeout(350); await p.screenshot({ path: D + name + '.png', fullPage: !!full }); out.shots.push(name); };
   const pin = async p => { for (const k of '1234') await p.click('[data-act="pin-key"][data-k="' + k + '"]'); await p.waitForTimeout(700); };
@@ -30,7 +32,13 @@ async (page) => {
   };
   const newFamily = async (p, kids, shots) => {
     await p.goto('http://localhost:5199/'); await screen(p, 'welcome');
-    if (shots) await shot(p, '01-boas-vindas');
+    if (shots) {
+      // the opening is only HTML: without scripts it stays on the screen
+      const still = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, javaScriptEnabled: false }), o = await still.newPage();
+      await o.goto('http://localhost:5199/'); await o.waitForTimeout(500);
+      await o.screenshot({ path: D + '00-abertura.png' }); out.shots.push('00-abertura'); await still.close();
+      await shot(p, '01-boas-vindas');
+    }
     await p.click('[data-act="start-parent"]'); await screen(p, 'start-parent');
     if (shots) await shot(p, '02-familia-nova-ou-existente');
     await p.click('[data-act="family-new"]'); await screen(p, 'setup');
@@ -90,10 +98,19 @@ async (page) => {
   await A.p.click('.sheet [data-act="modal-close"]');
   await A.p.evaluate(() => go('tasks')); await screen(A.p, 'tasks');
   await shot(A.p, '27-tarefas');
+  // the list of one kid (RF-TAR-09): a tap takes a task away from Leo only; then it goes back
+  await A.p.locator('[data-act="task-kid"]').nth(2).click();
+  await A.p.locator('[data-act="task-give"]').nth(1).click(); await A.p.waitForTimeout(200);
+  await A.p.evaluate(() => scrollTo(0, 0));
+  await shot(A.p, '27b-tarefas-de-uma-crianca');
+  await A.p.locator('[data-act="task-give"]').nth(1).click(); await A.p.waitForTimeout(200);
   await A.p.click('[data-act="go-templates"]'); await screen(A.p, 'templates');
-  await A.p.click('[data-act="tpl-age"][data-a="9-12"]');
-  await A.p.click('[data-act="tpl-toggle"][data-id="a9.dishes"]');
-  await A.p.click('[data-act="tpl-toggle"][data-id="a9.sweep"]');
+  // each kid with their own ticks (RF-TAR-02): three for Ana, then two for Leo, one of them the same
+  for (const [kid, ids] of [[1, ['room', 'bathroom', 'dishes']], [2, ['room', 'fold']]]) {
+    await A.p.locator('[data-act="tpl-who"]').nth(kid).click();
+    await A.p.click('[data-act="tpl-age"][data-a="9-12"]');
+    for (const id of ids) await A.p.click('[data-act="tpl-toggle"][data-id="a9.' + id + '"]');
+  }
   await A.p.evaluate(() => scrollTo(0, 0));
   await shot(A.p, '28-modelos-no-painel');
   // D · games (RF-JOG-01..06): the parents' choice, the locked area, the list and some games
@@ -109,6 +126,9 @@ async (page) => {
   await A.p.evaluate(() => { go('game', { id: 'ttt' }); Ttt.play(4, 'x'); });
   await A.p.waitForTimeout(1100);
   await shot(A.p, '31-jogo-da-velha');
+  await A.p.evaluate(() => Play.pause()); // the system's Back
+  await shot(A.p, '31b-pausa');
+  await A.p.click('.sheet [data-act="modal-close"]');
   await A.p.evaluate(() => { Play.stop(); go('game', { id: 'blocks' }); });
   await A.p.waitForTimeout(2500);
   await shot(A.p, '32-bloquinhos');

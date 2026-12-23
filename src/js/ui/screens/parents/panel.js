@@ -17,9 +17,15 @@ function parentShell(active, inner) {
 }
 /** Top of every parents' page: back (or the way out, to the kids) and the title; one very long word (a family's name) gets smaller letters. */
 function parentHeader(title, backAct) {
-  return '<header class="phead card">' + (backAct ? '<button class="ibtn" data-act="' + backAct + '" aria-label="' + t('common.back') + '">' + icon('back') + '</button>' : icon('parent')) +
+  return '<header class="phead card">' + (backAct ? '<button class="ibtn" data-act="' + backAct + '" data-back aria-label="' + t('common.back') + '">' + icon('back') + '</button>' : icon('parent')) +
     '<h1 class="pf t-m grow' + (/\S{10}/.test(title) ? ' tight' : '') + '">' + title + '</h1>' + (backAct ? '' : '<button class="btn sm" data-act="panel-exit">' + panelExitLabel() + '</button>') + '</header>';
 }
+/** Everyone, or the list of one kid: the chips on top of the report, the tasks and the templates. note(id) goes after the name. */
+const kidChips = (act, on, note) => '<div class="kchips" role="group" aria-label="' + t('report.who') + '">' + [null, ...S.profiles].map(P => '<button class="chip kchip" data-act="' + act + '" data-id="' + (P ? P.id : 'all') +
+  '" aria-pressed="' + (on === (P ? P.id : 'all')) + '">' + (P ? faceBadge(P) + '<span>' + esc(P.name) + '</span>' + (note ? note(P.id) : '') : t('report.all')) + '</button>').join('') + '</div>';
+/** A task with a box to tick, the whole row as the button. state: 'true', 'false' or 'mixed' (only some of the kids). */
+const tickRow = (state, pic, name, note, attrs, cls, end) => '<button class="tplrow grow ' + (cls || '') + '" role="checkbox" aria-checked="' + state + '" ' + attrs + '><span class="box" aria-hidden="true">' + (state === 'true' ? icon('check_s') : '') + '</span>' +
+  taskArt(pic) + '<span class="grow"><b>' + name + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</span>' + (end || '') + '</button>';
 /** A block of a parents' page. */
 const panelCard = (pic, title, body, cls) => '<section class="card' + (cls ? ' ' + cls : '') + '"><h2 class="ct">' + (pic ? icon(pic) : '') + title + '</h2>' + body + '</section>';
 /** The lines registered for a tab (and a group of it). */

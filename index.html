@@ -27,7 +27,8 @@
 </head>
 <body>
 <div id="devbar" hidden></div>
-<main id="app"></main>
+<!-- the opening: it is on the screen while the scripts and the pictures load, and main.js takes it away -->
+<main id="app"><div class="boot"><img src="assets/icons/hero-192.png" alt=""><h1 class="pf logo">Task<br>Day Hero</h1><span class="bar" aria-hidden="true"><b></b></span></div></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Este app precisa de JavaScript. / This app needs JavaScript.</noscript>
@@ -60,6 +61,7 @@
 <script src="src/js/core/sync.js"></script>
 <script src="src/js/core/bring.js"></script>
 <script src="src/js/ui/core.js"></script>
+<script src="src/js/ui/back.js"></script>
 <script src="src/js/ui/sprites.js"></script>
 <script src="src/js/ui/looks.js"></script>
 <script src="src/js/ui/petplay.js"></script>

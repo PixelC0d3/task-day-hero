@@ -28,14 +28,16 @@ const TEMPLATE = Object.fromEntries(TASK_TEMPLATES.map(x => [x.id, x]));
 Engine.templateTask = (S, id) => { const x = TEMPLATE[id]; return x ? S.tasks.find(tk => tk.title === t('tpl.' + id)) || null : null; };
 /** True when every given profile already has the template. */
 Engine.templateAdded = (S, id, profileIds) => { const tk = Engine.templateTask(S, id); return !!tk && profileIds.every(p => tk.profiles.includes(p)); };
-/** Adds the ticked templates for the profiles. A template the family already has gets the missing profiles instead
- * of a copy. Throws { pid, day } when a profile would go over 20 tasks on a weekday (RN-21). Returns how many were added. */
-Engine.addTemplates = (S, ids, profileIds) => {
-  const plan = ids.map(id => TEMPLATE[id]).filter(Boolean).map(x => {
+/** Adds the ticked templates, each kid with their own: picks = { profile id: [template ids] }. A template the family already has
+ * gets the missing kids instead of a copy. Throws { pid, day } when a kid would go over 20 tasks on a weekday (RN-21).
+ * Returns how many tasks were added or got one more kid. */
+Engine.addTemplates = (S, picks) => {
+  const kids = S.profiles.map(P => P.id).filter(id => picks[id]);
+  const plan = TASK_TEMPLATES.map(x => {
     const tk = Engine.templateTask(S, x.id);
-    return { x, tk, pids: profileIds.filter(p => Engine.profile(S, p) && !(tk && tk.profiles.includes(p))) };
+    return { x, tk, pids: kids.filter(id => picks[id].includes(x.id) && !(tk && tk.profiles.includes(id))) };
   }).filter(p => p.pids.length);
-  for (const pid of profileIds) for (let day = 0; day < 7; day++) {
+  for (const pid of kids) for (let day = 0; day < 7; day++) {
     const now = S.tasks.filter(tk => tk.profiles.includes(pid) && tk.days.includes(day)).length;
     const extra = plan.filter(p => p.pids.includes(pid) && (p.tk ? p.tk.days : p.x.days).includes(day)).length;
     if (extra && now + extra > RULES.maxTasksPerDay) { const e = new Error('limit'); e.limit = { pid, day }; throw e; }
@@ -46,6 +48,15 @@ Engine.addTemplates = (S, ids, profileIds) => {
     else S.tasks.push({ id: makeId('t'), title: t('tpl.' + p.x.id), icon: p.x.icon, stars: p.x.stars, days: p.x.days.slice(), profiles: p.pids.slice(), required: true, trusted: false, order: ++order });
   }
   return plan.length;
+};
+/** Gives a task to one kid, or takes it away (RF-TAR-09). Returns { pid, day } when the kid would go over 20 tasks on a weekday
+ * (RN-21) and then changes nothing; null when it is done. */
+Engine.giveTask = (S, id, pid, on) => {
+  const tk = S.tasks.find(x => x.id === id);
+  if (!tk || !Engine.profile(S, pid) || tk.profiles.includes(pid) === !!on) return null;
+  const over = on ? Engine.dayOverflow(S, [pid], tk.days, tk.id) : null;
+  if (!over) tk.profiles = S.profiles.map(P => P.id).filter(x => (x === pid ? on : tk.profiles.includes(x)));
+  return over;
 };
 
 /* ---------- today's tasks and the day goal (RF-TAR-03, RF-TAR-06, RN-04, RN-05) ---------- */
@@ -140,7 +151,8 @@ Engine.undoDone = (S, P, taskId) => {
 };
 
 /* ---------- editing tasks (RF-TAR-01, RN-21) ---------- */
-Engine.blankTask = S => ({ id: null, title: '', icon: TASK_ICONS[0], stars: DIFFICULTY.medium, days: PACK_DAYS.slice(), profiles: S.profiles.map(P => P.id), required: true, trusted: false });
+/** A new task: for one kid when the list of that kid is open, or for everyone. */
+Engine.blankTask = (S, pid) => ({ id: null, title: '', icon: TASK_ICONS[0], stars: DIFFICULTY.medium, days: PACK_DAYS.slice(), profiles: Engine.profile(S, pid) ? [pid] : S.profiles.map(P => P.id), required: true, trusted: false });
 /** Name 1–60, stars 1–50, at least 1 day and 1 profile, and at most 20 tasks per day per profile. */
 Engine.validateTask = (S, d) => {
   const errors = {};

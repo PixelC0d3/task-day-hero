@@ -38,6 +38,7 @@ const slim = code => {
 export function bundle() {
   const html = indexHtml()
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>/* ' + href + ' */\n' + inlineUrls(slim(read(href)), href) + '</style>')
+    .replace(/<img src="(assets\/[^"]+)"/g, (m, p) => '<img src="data:' + MIME[extname(p)] + ';base64,' + readFileSync(join(ROOT, p)).toString('base64') + '"')
     .replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>/* ' + src + ' */\n' + inlineAssets(slim(read(src))).replace(/<\/script/gi, '<\\/script') + '</script>')
     .replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\n?/g, '');
   // the build stamp (src/js/probe.js): a hash of everything, so any change is a new version for the update check

@@ -36,7 +36,7 @@ SCREENS.pet = {
     const lv = Engine.friendLevel(st.friendship);
     const nextAt = FRIENDSHIP.levels[lv] != null ? FRIENDSHIP.levels[lv] : FRIENDSHIP.max;
     const isActive = sp.id === P.activePet;
-    return kidShell('pets', '<div class="page wide petpage"><div><div class="topbar"><button class="ibtn" data-act="nav" data-s="pets" aria-label="' + t('common.back') + '">' + icon('back') + '</button>' +
+    return kidShell('pets', '<div class="page wide petpage"><div><div class="topbar"><button class="ibtn" data-act="nav" data-s="pets" data-back aria-label="' + t('common.back') + '">' + icon('back') + '</button>' +
       '<h1 class="pf t-l grow">' + t('pet.' + sp.id) + '</h1>' + (isActive ? '<span class="tag">' + t('pets.companion') + '</span>' : '') + '</div>' +
       '<div class="scene framed petstage">' + Scenery.html(sp.id === 'rosinha' ? 'amazon' : 'backyard') + '<div class="actors">' + petFigure(sp.id, isActive && Engine.petWear(P), 'var(--ps)') + '</div></div>' +
       '<p class="b center mt mb">' + t('species.' + sp.id) + ' · ' + t('personality.' + sp.id) + '</p>' + (isActive ? '' : '<button class="btn sky" data-act="pet-adopt" data-pet="' + sp.id + '">' + icon('paw') + t('celeb.adopt') + '</button>') + '</div>' +

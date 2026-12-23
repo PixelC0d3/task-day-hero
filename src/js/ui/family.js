@@ -70,7 +70,7 @@ SCREENS['family-join'] = {
     '<label class="lbl" for="join-code">' + t('family.code.title') + '</label>' +
     '<input class="field code" id="join-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" value="' + esc(ui.joinCode || '') + '">' +
     '<p class="err" id="join-err" role="alert">' + esc(ui.joinError || '') + '</p>' +
-    '<div class="row gap mt2"><button class="btn" data-act="join-back">' + t('common.back') + '</button>' +
+    '<div class="row gap mt2"><button class="btn" data-act="join-back" data-back>' + t('common.back') + '</button>' +
     '<button class="btn teal grow" data-act="join-go"' + (Family.busy ? ' disabled' : '') + '>' + (Family.busy ? t('join.wait') : t('join.go')) + '</button></div>' +
     // a kid can also start alone and enter the family later, with everything (RF-PER-09)
     (ui.joinRole === 'kid' && !(S && S.profiles.length) ? '<button class="btn ghost mt" data-act="wizard-start">' + t('join.later') + '</button>' : '') +
@@ -116,7 +116,7 @@ SCREENS['family-bring'] = {
     }).join('');
     return '<div class="page">' + capiHead(t('bring.title'), J.familyName ? esc(J.familyName) : t('bring.sub'), 1) + '<div class="col">' + kids + '</div><ul class="card tips mt"><li>' + t('bring.goes') + '</li><li>' + t('bring.changes') + '</li></ul>' +
       '<p class="err mt mb" role="alert">' + esc(ui.joinError || '') + '</p><div class="grow"></div><button class="btn teal" data-act="bring-go"' + (Family.busy ? ' disabled' : '') + '>' + t(Family.busy ? 'join.wait' : 'bring.go') + '</button>' +
-      '<button class="btn ghost mt" data-act="join-back"' + (Family.busy ? ' disabled' : '') + '>' + t('common.cancel') + '</button></div>';
+      '<button class="btn ghost mt" data-act="join-back" data-back' + (Family.busy ? ' disabled' : '') + '>' + t('common.cancel') + '</button></div>';
   },
 };
 ACTIONS['bring-as'] = d => {
@@ -172,16 +172,18 @@ ACTIONS['pick-done'] = () => { adoptJoined('kid'); go(startScreen()); };
 ACTIONS['pick-parent'] = () => { ui.joinPick = []; adoptJoined('parent'); go(startScreen()); };
 ACTIONS['pick-new'] = () => { adoptJoined('kid'); ACTIONS['wizard-start'](); };
 
-/* An invitation link (…/#join=CODE) opens the entry screen with the code filled in. */
+/* An invitation link (…/#join=CODE) opens the entry screen with the code filled in, also when the app is already open. */
 function joinFromLink() {
   const m = /^#join=([0-9A-Za-z-]+)$/.exec(location.hash);
   if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState({ step: Back.at }, '', location.pathname + location.search);
   if (!Cloud.available()) return;
+  if (ui.modal && !ui.modalLocked) closeModal();
   if (S && S.cloud) return toast(t('family.link.busy'), 6000);
   const enter = () => { Object.assign(ui, { joinCode: m[1], joinError: '', joinRole: 'kid', joinFrom: null }); go('family-join'); };
   bringing() ? parentsFirst(enter) : enter();
 }
+window.addEventListener('hashchange', joinFromLink);
 
 /* ---------- the Family tab of the parents: name, kids, online family ---------- */
 /** One kid: the numbers, where they play and what the parents can do. */

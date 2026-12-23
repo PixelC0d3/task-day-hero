@@ -49,7 +49,7 @@ ACTIONS['install-go'] = () => {
 /** Opened by the itch.io install button: asks that copy for the progress and offers to bring it. */
 function importFromItch() {
   if (location.hash !== '#from-itch') return;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   const from = window.opener;
   if (!from) return;
   const onMessage = e => {
@@ -87,7 +87,7 @@ function refreshInstallSlot() {
   if (slot) slot.innerHTML = installButton();
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); Pwa.deferred = e; refreshInstallSlot(); });
-window.addEventListener('appinstalled', () => { Pwa.deferred = null; refreshInstallSlot(); toast(t('pwa.installed')); });
+window.addEventListener('appinstalled', () => { Pwa.deferred = null; iconDone(); refreshInstallSlot(); toast(t('pwa.installed')); });
 
 ACTIONS.install = async () => {
   if (Pwa.deferred) {
@@ -101,3 +101,20 @@ ACTIONS.install = async () => {
   openModal('<h2 class="pf t-m">' + t('pwa.ios.title') + '</h2><ol class="howto">' + [1, 2, 3, 4].map(i => '<li>' + t('pwa.ios.' + i) + '</li>').join('') + '</ol>' +
     '<button class="btn teal mt" data-act="modal-close" autofocus>' + t('common.ok') + '</button>');
 };
+
+/* The icon of the installed app (RF-V1-10). The system keeps the one of the day it was installed: a new drawing comes in when the person accepts
+ * it in the browser's menu (PC), with time (Android) or by installing again (iPhone). Who was here before it sees the way once.
+ * The mark is of the device, not of the family: it stays out of S, which travels in the backup. */
+const ICON_KEY = 'tdh_icon';
+function iconDone() { try { localStorage.setItem(ICON_KEY, APP.icon); } catch (e) { /* no storage: the notice comes back */ } }
+function iconIsNew() { try { return localStorage.getItem(ICON_KEY) !== APP.icon && S.createdAt.slice(0, 10) < APP.iconSince; } catch (e) { return false; } }
+const iconSteps = () => (Pwa.ios() ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'pc');
+const iconPicture = () => '<img class="appicon" src="assets/icons/' + APP.icon + '-192.png" alt="">';
+ACTIONS['icon-how'] = () => openModal('<h2 class="pf t-m">' + t('icon.how') + '</h2><div class="ctr mt">' + iconPicture() + '</div><ol class="howto">' +
+  t('icon.' + iconSteps(), { data: t('data.title'), settings: t('pnav.settings') }).split('|').map(step => '<li>' + step + '</li>').join('') + '</ol><button class="btn teal mt" data-act="modal-close" autofocus>' + t('common.ok') + '</button>');
+ACTIONS['icon-done'] = () => { iconDone(); render(); };
+if (Pwa.standalone()) {
+  PANEL_CARDS.push({ order: 19, render: () => (!iconIsNew() ? '' : panelCard('', t('icon.title'), '<div class="row gap">' + iconPicture() + '<p class="grow">' + t('icon.text') + '</p></div>' +
+    '<div class="row gap mt"><button class="btn" data-act="icon-done">' + t('icon.done') + '</button><button class="btn teal" data-act="icon-how">' + t('icon.see') + '</button></div>')) });
+  PANEL_ROWS.push({ group: 'about', order: 15, icon: 'phone', label: () => t('icon.how'), value: () => '', act: 'icon-how' });
+}

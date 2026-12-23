@@ -98,7 +98,7 @@ function revealHtml(P, r) {
     (r.voucher ? '<div class="voucher fact">' + icon('ticket') + '<span><b>' + t('box.voucher') + '</b><br>' + esc(r.voucher.text) + '</span></div>' : '') +
     '<div class="row ctr gap">' + (useNow ? '<button class="btn gold" data-act="box-use" autofocus>' + t('box.use') + '</button>' : '') +
     (more ? '<button class="btn teal" data-act="box-next"' + (useNow ? '' : ' autofocus') + '>' + t('box.next', { n: more }) + '</button>' : '') +
-    '<button class="btn' + (useNow || more ? ' ghost' : ' gold') + '" data-act="box-close"' + (useNow || more ? '' : ' autofocus') + '>' + t(useNow ? 'box.keep' : 'celeb.yay') + '</button></div></div></div>';
+    '<button class="btn' + (useNow || more ? ' ghost' : ' gold') + '" data-act="box-close" data-back' + (useNow || more ? '' : ' autofocus') + '>' + t(useNow ? 'box.keep' : 'celeb.yay') + '</button></div></div></div>';
 }
 ACTIONS['box-use'] = () => {
   const P = currentProfile();

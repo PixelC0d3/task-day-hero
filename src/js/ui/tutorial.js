@@ -35,8 +35,8 @@ function showTour() {
   const last = tour.i === tour.steps.length - 1;
   ui.celebration = '<div class="tour' + (target ? '' : ' center') + '" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-spot" aria-hidden="true"></div>' +
     '<div class="tour-bubble card"><span class="ctr">' + petFigure('capi', null, 4, '', 'happy') + '<br><small class="sub">' + t('tour.step', { a: tour.i + 1, b: tour.steps.length }) + '</small></span><div class="grow"><p class="b" id="tour-t">' +
-    t('tour.' + key, { name: esc(P.name), done: t('home.done') }) + '</p><div class="row tour-nav">' + (last ? '' : '<button class="btn ghost sm" data-act="tour-skip">' + t('tour.skip') + '</button>') +
-    '<button class="btn ' + (last ? 'gold' : 'teal') + ' sm" data-act="tour-next" autofocus>' + t(last ? 'tour.go' : 'tour.next') + '</button></div></div></div></div>';
+    t('tour.' + key, { name: esc(P.name), done: t('home.done') }) + '</p><div class="row tour-nav">' + (last ? '' : '<button class="btn ghost sm" data-act="tour-skip" data-back>' + t('tour.skip') + '</button>') +
+    '<button class="btn ' + (last ? 'gold' : 'teal') + ' sm" data-act="tour-next"' + (last ? ' data-back' : '') + ' autofocus>' + t(last ? 'tour.go' : 'tour.next') + '</button></div></div></div></div>';
   renderLayer();
   placeTour();
   const b = $('#layer .tour [autofocus]');

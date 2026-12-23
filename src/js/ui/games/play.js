@@ -102,6 +102,10 @@ const Play = {
     };
     requestAnimationFrame(frame);
   },
+  /** The system's Back (back.js) stops the game first; another one leaves it. */
+  pause() {
+    openModal('<div class="ctr"><h2 class="pf t-l">' + t('game.pause') + '</h2><button class="btn gold mt" data-act="modal-close" autofocus>' + t('game.resume') + '</button><button class="btn mt" data-act="game-exit" data-back>' + t('game.leave') + '</button></div>');
+  },
   /** The end of a game. win: true, false or null (draw). big: the result, label: what it counts. */
   end(id, ctx, { win, value, title, big, label, text }) {
     const P = ctx.P, kind = GAME_RECORD[id], key = id === 'memory' ? 'memory' + value.pairs : id;
@@ -116,7 +120,7 @@ const Play = {
       (got.coins ? '<p class="pf t-m row ctr gcoins">' + icon('coin') + '+' + t('home.coins', { n: got.coins }) + '</p>' : '') + (got.today < got.max ? '' : '<small class="b">' + t('play.coins.full') + '</small>') +
       (big != null ? '<p class="gresult pf">' + (label ? '<small>' + label + '</small>' : '') + big + '</p>' : '') + (text || win === false ? '<p class="b big">' + (text || t('game.lost')) + '</p>' : '') +
       (record ? '<p class="rec pf">' + icon('trophy') + t('game.record') + '</p>' : best ? '<p class="sub best">' + icon('cup_s') + best + '</p>' : '') +
-      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><div class="row gap"><button class="btn" data-act="game-exit">' + t('game.exit') + '</button><button class="btn toshop" data-act="game-shop" aria-label="' + t('nav.shop') + ' · ' + t('home.coins', { n: P.coins }) + '">' + icon('shop') + '<span>' + t('nav.shop') + '<small>' + formatNumber(P.coins) + icon('coin_s') + '</small></span></button></div></div></div>',
+      '<button class="btn gold" data-act="game-again" autofocus>' + t('game.again') + '</button><div class="row gap"><button class="btn" data-act="game-exit" data-back>' + t('game.exit') + '</button><button class="btn toshop" data-act="game-shop" aria-label="' + t('nav.shop') + ' · ' + t('home.coins', { n: P.coins }) + '">' + icon('shop') + '<span>' + t('nav.shop') + '<small>' + formatNumber(P.coins) + icon('coin_s') + '</small></span></button></div></div></div>',
     { locked: true, bare: true });
     holdTaps(900); // the last taps of the game do not skip the result
     if (win !== false) setTimeout(() => burst($('#layer .gameend .celeb-stage'), 24), 200);

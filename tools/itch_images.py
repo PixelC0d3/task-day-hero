@@ -1,23 +1,19 @@
 #!/usr/bin/env python3
 """Builds the itch.io page images (cover, hero, description banners, sidebar screenshots) in docs/itch/img
 from the app captures in .playwright-mcp/shots (made by tools/itch-shots.js). Run: npm run itch:images"""
-import json
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / '.playwright-mcp/shots'
 OUT = ROOT / 'docs/itch/img'
 (OUT / 'screenshots').mkdir(parents=True, exist_ok=True)
-FONT = str(ROOT / 'art/fonts/ninja-adventure.ttf')
 INK = (43, 36, 32)
-BROWN = (122, 62, 18)
-CREAM = (255, 248, 238)
 
 
 def gradient(w, h, stops):
-    """Diagonal gradient like the welcome screen (160deg)."""
+    """Diagonal gradient (160deg)."""
     img = Image.new('RGB', (w, h))
     px = img.load()
     for y in range(h):
@@ -31,68 +27,7 @@ def gradient(w, h, stops):
     return img
 
 
-WARM = [(0, (247, 201, 139)), (0.45, (244, 168, 106)), (1, (233, 140, 119))]
 SOFT = [(0, (255, 244, 228)), (1, (252, 222, 196))]
-
-
-def with_orange(im, orange):
-    """Capi with the orange on her head, on the point where the app puts it."""
-    x, y = json.loads((ROOT / 'art/pets/capi.json').read_text(encoding='utf-8'))['moves']['head'][0]
-    ax, ay = json.loads((ROOT / 'art/anchors.json').read_text(encoding='utf-8'))['orange']
-    left, top = round(x * 2 - ax), round(y * 2 - ay)
-    out = Image.new('RGBA', (im.width, im.height + max(0, -top)), (0, 0, 0, 0))
-    out.alpha_composite(im, (0, out.height - im.height))
-    out.alpha_composite(orange, (left, top + out.height - im.height))
-    return out
-
-
-def sprite(name, scale):
-    fw, fh = json.loads((ROOT / f'art/pets/{name}.json').read_text(encoding='utf-8'))['frame']
-    im = Image.open(ROOT / f'art/pets/{name}.png').convert('RGBA').crop((0, 0, fw, fh - 2))  # first frame, standing
-    if name == 'capi':  # with her orange, like in the app
-        orange = Image.open(ROOT / 'art/items/orange.png').convert('RGBA')
-        im = with_orange(im, orange)
-    return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
-
-
-def text_center(d, cx, y, s, size, fill, spacing=0, max_w=None):
-    """Pixel font like the app's titles: upper case, a wide gap between words; shrinks to fit max_w."""
-    s = s.upper()
-    while True:
-        f = ImageFont.truetype(FONT, size)
-        widths = [d.textlength(ch, font=f) + (size * 0.35 if ch == ' ' else 0) + spacing for ch in s]
-        w = sum(widths) - spacing
-        if not max_w or w <= max_w or size <= 10:
-            break
-        size -= 1
-    x = cx - w / 2
-    for ch, cw in zip(s, widths):
-        d.text((x, y), ch, font=f, fill=fill)
-        x += cw
-    return size
-
-
-def pets_row(img, names, scale, cx, ground_y, gap):
-    sps = [sprite(n, scale) for n in names]
-    total = sum(s.width for s in sps) + gap * (len(sps) - 1)
-    x = cx - total // 2
-    for s in sps:
-        img.alpha_composite(s, (int(x), ground_y - s.height))
-        x += s.width + gap
-
-
-def title_card(w, h, title_lines, title_size, sub, sub_size, pets, scale, out):
-    img = gradient(w, h, WARM).convert('RGBA')
-    d = ImageDraw.Draw(img)
-    y = int(h * 0.12)
-    for line in title_lines:
-        text_center(d, w / 2, y, line, title_size, INK, spacing=2, max_w=w * 0.9)
-        y += int(title_size * 1.05)
-    text_center(d, w / 2, y + 10, sub, sub_size, BROWN, spacing=1, max_w=w * 0.86)
-    ground = int(h * 0.86)
-    d.rectangle([int(w * 0.12), ground, int(w * 0.88), ground + max(6, scale * 2)], fill=(212, 150, 104))
-    pets_row(img, pets, scale, w // 2, ground, scale * 4)
-    img.convert('RGB').save(out, optimize=True)
 
 
 def phone(shot, width):
@@ -126,13 +61,12 @@ def banner(shots, out, w=1260, pw=340, pad=44):
     img.convert('RGB').save(out, optimize=True)
 
 
-title_card(630, 500, ['TASK DAY', 'HERO'], 78, 'house chores with Brazilian pets', 24,
-           ['caramelo', 'capi', 'mingau'], 3, OUT / 'cover.png')
-title_card(1260, 520, ['TASK DAY HERO'], 104, 'house chores become an adventure', 34,
-           ['bicudo', 'caramelo', 'capi', 'mingau', 'soneca'], 4, OUT / 'hero.png')
+# the cover and the top of the page are drawn by the app itself (tools/itch-shots.js)
+for shot, name in (('a01-cover', 'cover'), ('a02-hero', 'hero')):
+    Image.open(SHOTS / f'{shot}.png').convert('RGB').save(OUT / f'{name}.png', optimize=True)
 banner(['p02-players.png', 'p03-home.png', 'p05-box-reveal.png'], OUT / '01-kids.png')
 banner(['p18-shop.png', 'p06-pets.png', 'p07-bag.png'], OUT / '02-collect.png')
-banner(['p11-panel.png', 'p10-approve.png', 'p13-rewards.png'], OUT / '03-parents.png')
+banner(['p11-panel.png', 'p19-tasks.png', 'p10-approve.png'], OUT / '03-parents.png')
 banner(['p14-play.png', 'p15-memory.png', 'p17-volley.png'], OUT / '04-play.png')
 
 # sidebar screenshots: the real screens, in the order they tell the story

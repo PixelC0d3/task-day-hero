@@ -42,6 +42,7 @@ function renderLayer() {
   if (ui.modal) html += ui.modalBare ? ui.modal : '<div class="backdrop"' + (ui.modalLocked ? '' : ' data-act="modal-close"') + '></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
   $('#layer').innerHTML = html;
   bringToLife($('#layer'));
+  Back.soon(); // back.js
 }
 /** New HTML: paints the scenery and puts each character on its frame of now (petplay.js, scenery.js). */
 function bringToLife(root) {
@@ -95,4 +96,4 @@ window.addEventListener('pagehide', () => { if (S) Store.save(S); });
 function startScreen() { return S && (S.profiles.length || S.cloud) ? deviceStart() : 'welcome'; }
 function currentProfile() { return Engine.profile(S, ui.profileId); }
 
-SCREENS.boot = { render: () => '<div class="page mid ctr"><p class="sub">' + t('boot.loading') + '</p></div>' };
+SCREENS.boot = { render: () => $('#app').innerHTML }; // the opening, already in index.html

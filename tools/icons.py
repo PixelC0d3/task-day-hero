@@ -9,8 +9,9 @@ Writes, in assets/icons/ (NAME = the drawing of now):
 and favicon.ico (16, 32, 48) at the project root.
 
 An installed app only looks for a new icon when its address in the manifest changes: when the drawing changes, change
-NAME, erase the old files and fix manifest.webmanifest and index.html. (iPhone and iPad keep the icon of the day the
-app was added; there it only changes by removing the app from the home screen and adding it again.)
+NAME, erase the old files and fix manifest.webmanifest, index.html (the opening too) and APP.icon and APP.iconSince in
+src/js/config.js. Even then, who has the app keeps the old icon until accepting the new one in the browser's menu (PC),
+for some days (Android) or until installing again (iPhone and iPad): the app itself shows how (src/js/ui/pwa.js).
 
 The art is pixel art: everything is drawn on a grid of 64 (60 for the iPhone) and scaled by whole numbers, so the
 pixels stay sharp. Change Capi in the Pixel Studio and run again:

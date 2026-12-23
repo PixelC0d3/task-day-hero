@@ -2,7 +2,7 @@
 /* T3–T7 · Character creation in 4 steps + confirmation (RF-PER-02, RF-PER-03). */
 
 function wizardTop(n, title, text, big) {
-  return '<div class="topbar"><button class="ibtn" data-act="wizard-back" aria-label="' + t('common.back') + '">' + icon('back') + '</button><div class="grow">' + stepsBar(n) + '</div></div>' +
+  return '<div class="topbar"><button class="ibtn" data-act="wizard-back" data-back aria-label="' + t('common.back') + '">' + icon('back') + '</button><div class="grow">' + stepsBar(n) + '</div></div>' +
     (title ? capiHead(title, text, big) : '');
 }
 /** Capi shows the way while there is no player yet. */

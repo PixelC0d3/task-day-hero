@@ -695,21 +695,50 @@ test('RF-TAR-02: templates add ticked tasks, never twice, and respect 20 tasks a
   T.at('2026-12-14T10:00');
   const { S, P } = withProfile(T);
   const Q = T.Engine.createProfile(S, { name: 'Leo', gender: 'M', avatar: 'boy_1', pet: 'capi' });
-  assert.equal(T.Engine.addTemplates(S, ['a6.bed', 'a6.homework'], [P.id]), 2);
+  assert.equal(T.Engine.addTemplates(S, { [P.id]: ['a6.bed', 'a6.homework'] }), 2);
   const hw = S.tasks.find(tk => tk.title === T.t('tpl.a6.homework'));
   assert.deepEqual(plain(hw.days), [1, 2, 3, 4, 5], 'school tasks are Monday to Friday');
   assert.equal(T.Engine.templateAdded(S, 'a6.bed', [P.id]), true);
   assert.equal(T.Engine.templateAdded(S, 'a6.bed', [P.id, Q.id]), false);
   // the same template for both: Leo joins the existing task, no copy
-  assert.equal(T.Engine.addTemplates(S, ['a6.bed', 'a6.read'], [P.id, Q.id]), 2);
+  assert.equal(T.Engine.addTemplates(S, { [P.id]: ['a6.bed', 'a6.read'], [Q.id]: ['a6.bed', 'a6.read'] }), 2);
   assert.equal(S.tasks.filter(tk => tk.title === T.t('tpl.a6.bed')).length, 1);
   assert.deepEqual(plain(S.tasks.find(tk => tk.title === T.t('tpl.a6.bed')).profiles), [P.id, Q.id]);
-  assert.equal(T.Engine.addTemplates(S, ['a6.bed'], [P.id, Q.id]), 0, 'nothing left to add');
+  assert.equal(T.Engine.addTemplates(S, { [P.id]: ['a6.bed'], [Q.id]: ['a6.bed'] }), 0, 'nothing left to add');
   // RN-21: 20 a day at most
   const many = T.TASK_TEMPLATES.filter(x => x.days.includes(3)).map(x => x.id);
   const before = S.tasks.length;
-  assert.throws(() => T.Engine.addTemplates(S, many, [P.id]), e => e.limit && e.limit.pid === P.id);
+  assert.throws(() => T.Engine.addTemplates(S, { [Q.id]: ['a6.shower'], [P.id]: many }), e => e.limit && e.limit.pid === P.id);
   assert.equal(S.tasks.length, before, 'nothing added when it would go over');
+});
+
+test('RF-TAR-02/09: each kid gets their own templates in one go, and a task is given or taken kid by kid', () => {
+  const T = loadEngine();
+  T.at('2026-12-14T10:00');
+  const { S, P } = withProfile(T);
+  const kid = name => T.Engine.createProfile(S, { name, gender: 'M', avatar: 'boy_1', pet: 'capi' });
+  const Q = kid('Leo'), R = kid('Rui');
+  const who = id => plain(S.tasks.find(tk => tk.title === T.t('tpl.' + id)).profiles);
+  // three kids, three lists: two share one task, and each has one alone
+  assert.equal(T.Engine.addTemplates(S, { [P.id]: ['a6.bed', 'a6.read'], [Q.id]: ['a6.bed', 'a9.dishes'], [R.id]: ['a3.teeth'], ghost: ['a6.teeth'] }), 4);
+  assert.deepEqual([who('a6.bed'), who('a6.read'), who('a9.dishes'), who('a3.teeth')], [[P.id, Q.id], [P.id], [Q.id], [R.id]]);
+  assert.equal(S.tasks.length, 4, 'nothing for a kid who does not exist');
+  // one tap gives the task to a kid, another takes it away; the others keep it, in the order of the family
+  const bed = S.tasks.find(tk => tk.title === T.t('tpl.a6.bed'));
+  assert.equal(T.Engine.giveTask(S, bed.id, P.id, false), null);
+  assert.equal(T.Engine.giveTask(S, bed.id, R.id, true), null);
+  assert.deepEqual(plain(bed.profiles), [Q.id, R.id]);
+  assert.equal(T.Engine.giveTask(S, bed.id, P.id, true), null);
+  assert.equal(T.Engine.giveTask(S, bed.id, P.id, true), null, 'giving twice changes nothing');
+  assert.deepEqual(plain(bed.profiles), [P.id, Q.id, R.id]);
+  // RN-21: a kid with 20 tasks on a day does not get one more
+  for (let i = 0; i < 20; i++) S.tasks.push({ id: 'x' + i, title: 'x' + i, icon: '⭐', stars: 5, days: [1], profiles: [R.id], required: true, trusted: false, order: 90 + i });
+  const read = S.tasks.find(tk => tk.title === T.t('tpl.a6.read'));
+  assert.deepEqual(plain(T.Engine.giveTask(S, read.id, R.id, true)), { pid: R.id, day: 1 });
+  assert.deepEqual(plain(read.profiles), [P.id]);
+  // a new task starts for the kid whose list is open, or for everyone
+  assert.deepEqual(plain(T.Engine.blankTask(S, Q.id).profiles), [Q.id]);
+  assert.equal(T.Engine.blankTask(S).profiles.length, 3);
 });
 
 test('RF-JOG-02: tic-tac-toe finds the winner, and the pet takes a win and never loses on hard', () => {
@@ -788,7 +817,7 @@ test('RF-JOG-06: the parents decide when the games open; records keep the best r
   const T = loadEngine();
   T.at('2026-12-14T10:00');
   const { S, P } = withProfile(T);
-  T.Engine.addTemplates(S, ['a6.bed', 'a6.teeth'], [P.id]);
+  T.Engine.addTemplates(S, { [P.id]: ['a6.bed', 'a6.teeth'] });
   assert.equal(T.Engine.gamesOpen(S, P, '2026-12-14').open, true, 'open by default');
   S.settings.games = 'after';
   assert.deepEqual(plain(T.Engine.gamesOpen(S, P, '2026-12-14')), { open: false, mode: 'after', marked: 0, goal: 2 });

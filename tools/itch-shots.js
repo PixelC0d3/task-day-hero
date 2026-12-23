@@ -8,7 +8,7 @@ async (page) => {
   const seed = async () => {
     localStorage.clear();
     const setClock = s => { const [d, h] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); const [hh, mi] = h.split(':').map(Number); Clock.offsetMinutes = (new Date(y, m - 1, dd, hh, mi).getTime() - Date.now()) / 60000; };
-    const real = Dates.ymd(new Date());
+    const real = Dates.ymd(Clock.now());
     setClock(Dates.add(real, -25) + 'T09:00');
     const S = newState();
     S.settings.lang = 'en';
@@ -50,7 +50,10 @@ async (page) => {
   const url = 'http://localhost:5199/';
   const NOBAR = '::-webkit-scrollbar{display:none!important} html,body{scrollbar-width:none!important}';
   const browser = page.context().browser();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'en-US' });
+  // always an ordinary Wednesday at 10 in the morning: daylight, and no seasonal event in pictures that stay on the page all year
+  const ahead = new Date(2027, 2, 17, 10, 5) - Date.now();
+  const context = async o => { const c = await browser.newContext({ locale: 'en-US', ...o }); await c.addInitScript(ms => { const now = Date.now; Date.now = () => now() + ms; }, ahead); return c; };
+  const ctx = await context({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   const load = async () => { await p.reload(); await p.waitForTimeout(1300); await p.addStyleTag({ content: NOBAR }); };
   const shot = async (name, js, wait = 700) => { if (js) await p.evaluate(js); await p.waitForTimeout(wait); await p.screenshot({ path: dir + '/' + name + '.png' }); };
@@ -72,6 +75,9 @@ async (page) => {
   await shot('p11-panel', () => go('panel'));
   await shot('p12-pot', () => go('pot'));
   await shot('p13-rewards', () => go('rewards'));
+  // the tasks of one kid (RF-TAR-09): Ana without two of them, only for this shot
+  await shot('p19-tasks', () => { const [, b, , d] = S.tasks; ui.was = [b, d].map(tk => [tk, tk.profiles]); ui.was.forEach(([tk]) => { tk.profiles = tk.profiles.slice(1); }); ui.taskKid = S.profiles[0].id; go('tasks'); });
+  await p.evaluate(() => { ui.was.forEach(([tk, was]) => { tk.profiles = was; }); ui.taskKid = null; });
   // Play area (RF-JOG-01): the list, memory with two pairs found and one card up, tic-tac-toe after a move, volleyball
   await shot('p14-play', () => { ui.parentSession = null; openProfile(S.profiles[0].id); go('play'); });
   await shot('p15-memory', () => {
@@ -98,8 +104,24 @@ async (page) => {
     tries.push(r);
     if (r && r.item && !r.dup && !r.voucher && !/^sticker/.test(r.item)) { await p.screenshot({ path: dir + '/p05-box-reveal.png' }); break; }
   }
+  // the cover and the top of the page (docs/itch/img/cover.png and hero.png): the app's own scenery, letters and pets
+  const poster = async (name, w, h, css, title, line, pets) => {
+    const c = await context({ viewport: { width: w, height: h } }), a = await c.newPage();
+    await a.goto(url); await a.waitForTimeout(1500);
+    await a.evaluate(([css, title, line, pets]) => {
+      document.head.insertAdjacentHTML('beforeend', '<style>.poster{--ps:8;height:100vh!important;max-height:none;border:0}.poster .bubble::after{content:none}' + css + '</style>');
+      $('#app').innerHTML = '<div class="cover poster">' + Scenery.html('backyard') + '<h1 class="pf logo">' + title + '</h1><p class="bubble">' + line + '</p><div class="parade">' +
+        pets.map(([id, worn, state]) => petFigure(id, worn, 'var(--ps)', '', state)).join('') + '</div></div>';
+      bringToLife($('#app'));
+    }, [css, title, line, pets]);
+    await a.waitForTimeout(700); await a.screenshot({ path: dir + '/' + name + '.png' }); await c.close();
+  };
+  await poster('a01-cover', 630, 500, '.poster .logo{zoom:1.5;padding-top:12px;margin:0}.poster .bubble{zoom:1.5;margin-top:16px}.poster .parade{bottom:22px}.poster .parade .fig+.fig{margin-left:-40px}.poster .parade .fig:last-child{margin-left:14px}',
+    'Task<br>Day Hero', 'Chores with Brazilian pets', [['caramelo', null, 'happy'], ['capi', ['flying_cape'], 'idle'], ['mingau', null, 'happy']]);
+  await poster('a02-hero', 1260, 520, '.poster .logo{zoom:2;padding-top:16px;margin:0;white-space:nowrap}.poster .bubble{zoom:1.75;margin-top:19px}.poster .parade{bottom:26px}.poster .parade .fig+.fig{margin-left:8px}.poster .parade .fig:nth-child(4){margin-left:24px}',
+    'Task Day Hero', 'House chores become an adventure', [['bicudo', null, 'idle'], ['caramelo', null, 'happy'], ['capi', ['flying_cape'], 'idle'], ['mingau', null, 'happy'], ['soneca', null, 'idle']]);
   // desktop: the kid's home
-  const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, locale: 'en-US' });
+  const dctx = await context({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
   const q = await dctx.newPage();
   await q.goto(url); await q.waitForTimeout(800);
   await q.evaluate(s => { localStorage.clear(); localStorage.setItem(APP.storageKey, s); }, snap);

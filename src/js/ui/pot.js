@@ -21,4 +21,4 @@ function potCard() {
 CELEB_SOUND.pot = 'approve';
 CELEBRATIONS.pot = (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.pot') + '</h2><div class="celeb-stage">' + potJar({ progress: 1, goal: 1 }, 3) +
   '<i class="confetti" aria-hidden="true"></i></div><p class="b big">' + t('celeb.pot.text') + '</p><p class="pf t-m">' + esc(c.prize) + '</p>' +
-  '<button class="btn gold" data-act="celeb-next" autofocus>' + t('celeb.yay') + '</button>';
+  '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>';

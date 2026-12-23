@@ -99,9 +99,9 @@ SCREENS['start-parent'] = {
   render: () => '<div class="page ctr">' + adultHeader(t('start.parent.title')) + '<div class="choices">' +
     choiceCard('home', t('start.parent.new'), t('start.parent.new.text'), 'data-act="family-new"') +
     choiceCard('key', t('start.parent.join'), t('start.parent.join.text'), 'data-act="family-join-parent"') + '</div>' +
-    '<button class="btn ghost mt" data-act="start-back">' + t('common.back') + '</button></div>',
+    '<button class="btn ghost mt" data-act="start-back" data-back>' + t('common.back') + '</button></div>',
 };
-ACTIONS['start-back'] = () => go('welcome');
+ACTIONS['start-back'] = () => { ui.setup = null; go(startScreen()); };
 /** A new family: the parents first (PIN and security question), then the kids, the tasks and where the kids play. */
 ACTIONS['family-new'] = () => {
   if (!S) S = newState();

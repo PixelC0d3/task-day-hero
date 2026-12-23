@@ -10,7 +10,7 @@ function questionText(q) { return q && hasKey(q) ? t(q) : (q || ''); }
 const SETUP_STEPS = {
   intro: st => capiHead(t(st.onboarding ? 'setup.family.title' : 'setup.intro.title'), '', 2) + '<p class="b">' + t(st.onboarding ? 'setup.family.text' : 'setup.intro.text') + '</p>' + (st.onboarding ? familyNameField() + '>' : '') + '<div class="grow"></div>' +
     '<button class="btn navy" data-act="setup-go">' + t(st.onboarding ? 'setup.family.go' : 'setup.intro.go') + '</button>' +
-    (st.onboarding ? '<button class="btn ghost" data-act="start-back">' + t('common.back') + '</button>' : Cloud.available() && bringing() ? '<button class="btn ghost" data-act="family-enter">' + t('bring.open') + '</button>' : ''),
+    (!st.onboarding && Cloud.available() && bringing() ? '<button class="btn ghost" data-act="family-enter">' + t('bring.open') + '</button>' : '') + '<button class="btn ghost" data-act="start-back" data-back>' + t('common.back') + '</button>',
   kids: st => adultHeader(t('setup.kids.title')) + '<p class="sub">' + t('setup.kids.text') + '</p>' +
     (S.profiles.length ? '<div class="card rows mt">' + S.profiles.map(P => '<div>' + faceBadge(P) + '<b class="grow">' + esc(P.name) + '</b>' + icon('check_s') + '</div>').join('') + '</div>' : '') +
     (Engine.canAddProfile(S) ? '<button class="btn mt" data-act="wizard-start">' + icon('plus') + t(S.profiles.length ? 'setup.kids.more' : 'setup.kids.add') + '</button>' : '') +
@@ -31,7 +31,7 @@ const SETUP_STEPS = {
       '<label class="lbl" for="sq-a">' + t('setup.question.answer') + '</label><input class="field" id="sq-a" autocomplete="off" maxlength="60">' +
       '<p class="err" id="sq-err"></p><div class="grow"></div><button class="btn navy" data-act="setup-question">' + t('common.next') + '</button>';
   },
-  pack: st => adultHeader(t('setup.pack.title')) + templatePicker({ forIds: st.onboarding ? null : [st.profileId], skip: 'setup-pack-skip', ctx: 'setup' }),
+  pack: st => adultHeader(t('setup.pack.title')) + templatePicker({ only: st.onboarding ? '' : st.profileId, skip: 'setup-pack-skip', ctx: 'setup' }),
   tips: st => adultHeader(t('setup.tips.title')) + '<ul class="card tips">' +
     [1, 2, 3, 4].map(i => '<li>' + t('setup.tips.' + i) + '</li>').join('') + '</ul>' + (st.onboarding ? '<p class="sub mt">' + t('setup.tips.switch') + '</p>' : '') + '<div class="grow"></div>' +
     '<button class="btn teal" data-act="setup-done">' + t(st.onboarding ? 'setup.tips.kids' : 'setup.tips.go') + '</button>',
