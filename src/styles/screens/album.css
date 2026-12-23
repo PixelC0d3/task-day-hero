@@ -39,7 +39,7 @@
 .petcard .plate{align-self:stretch;height:112px;margin-bottom:4px}
 .petcard.locked{--c:#F3E6CC;--hi:#F3E6CC}
 .locked .plate{background:#DCCBA9}
-.plate .pill{position:absolute;right:6px;top:4px;line-height:1.4}
+.plate .pill{position:absolute;z-index:4;right:6px;top:4px;line-height:1.4}
 .petcard small{padding:0 8px;font-weight:700;color:var(--muted)}
 .petcard .bar{width:calc(100% - 28px)}
 .legend{--ln:#A8690B;--lo:#F2B632}

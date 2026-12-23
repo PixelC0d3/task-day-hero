@@ -123,6 +123,8 @@ test('RF-JOG-09: every order of the fishing can be done with the fish that come'
   }
   // a boot in the water is of no use: the next fish is always one of the order
   for (let i = 0; i < 60; i++) assert.equal(R.fish({ want: [{ kind: 'red', n: 2 }], got: [] }, false, [{ boot: true }, { kind: 'blue', n: 3 }], dice(i + 1)).kind, 'red');
+  // with two colors in the order, the one that is missing in the water comes first
+  for (let i = 0; i < 60; i++) assert.equal(R.fish({ want: [{ kind: 'red', n: 3 }, { kind: 'purple', n: 2 }], got: [] }, false, [{ kind: 'red', n: 1 }, { kind: 'red', n: 2 }], dice(i + 1)).kind, 'purple');
   const o = { sum: 10, have: 0, got: [] };
   assert.equal(R.take(o, { n: 7 }), 'ok');
   assert.equal(R.take(o, { n: 4 }), 'no', 'too much goes back');
