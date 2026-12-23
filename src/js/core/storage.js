@@ -57,9 +57,11 @@ function normalizeProfile(p) {
   for (const k of Object.keys(o.collected)) if (ITEM[k] && ['decor', 'background'].includes(ITEM[k].type)) inv[k] = inv[k] || 1;
   for (const slot of EQUIP_SLOTS) if (!inv[o.equipped[slot]]) o.equipped[slot] = null;
   // RF-CAS-01: until 1.8.0 there was one house for all the pets. The companion keeps it, and the others go to the place where they
-  // live. The two only differ when a version from before the homes changed the background of this kid: what was chosen there stays
-  const home = o.pets[o.activePet].home, bg = o.equipped.background;
-  if (before.length && (!homes || bg !== (home.bg === 'house' ? null : home.bg))) home.bg = bg || 'house';
+  // live. The two only differ when a version from before the homes changed the background of this kid: what was chosen there stays.
+  // (It has no background when ours is one of the new ones, `shop`: that is not a choice, it does not know them)
+  const home = o.pets[o.activePet].home, bg = o.equipped.background, ours = home.bg === 'house' ? null : home.bg;
+  if (before.length && (!homes || (bg !== ours && (bg || !ITEM[ours].shop)))) home.bg = bg || 'house';
+  if (before.length) Engine.syncHome(o);
   if (before.length && !homes) o.news = 'park'; // a card in the house tells what is new, once
   o.stats = Object.assign({ tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, o.stats || {});
   for (const k of ['starsTotal', 'coins', 'streak', 'bestStreak', 'shields']) o[k] = Math.max(0, Math.floor(Number(o[k]) || 0));

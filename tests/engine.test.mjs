@@ -1018,6 +1018,8 @@ test('RF-CAS-01 / RF-DAD-06: data from 1.8.0 keeps the house of the companion; w
   const C = T.normalizeProfile(back);
   assert.deepEqual([C.inventory.kite, C.inventory.bg_lagoon, C.coins], [1, 1, B.coins]);
   assert.equal(C.pets.capi.home.bg, 'bg_lagoon');
+  const D = T.normalizeProfile(Object.assign(plain(C), { activePet: 'capi', equipped: Object.assign(plain(C.equipped), { background: null }) }));
+  assert.deepEqual([D.pets.capi.home.bg, D.equipped.background], ['bg_lagoon', 'bg_lagoon'], 'a scenery that the older version does not know stays');
   assert.equal(C.pets.bicudo.home.items.length, 1);
   assert.equal(C.pets.bicudo.home.bg, 'house');
 });
