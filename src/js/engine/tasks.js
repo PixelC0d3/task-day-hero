@@ -124,6 +124,9 @@ Engine.approve = (S, e, at) => {
   const card = Engine.celebrate(P, { type: 'task', date: e.date, task: e.task, title: e.title, icon: e.icon, stars: 0, pet: e.pet, praise: pick(PRAISES) });
   e.stars = card.stars = Engine.credit(S, P, Engine.taskStars(S, e.base), 'task', e.task);
   Engine.addFriendship(S, P, e.pet, FRIENDSHIP.perTask);
+  // RF-NIV-02. The card goes as the one of the friendship: an older version that opens this kid shows that one, and does not stop
+  const got = Engine.addXp(P, e.pet, XP.perTask);
+  if (got.up) Engine.celebrate(P, { type: 'level', pet: e.pet, level: Math.min(FRIENDSHIP.levels.length, got.up), xp: got.up, coins: got.coins });
   if (e.onTime && e.required && Engine.dayInfo(S, P, e.date).complete) Engine.completeDay(S, P, e.date);
   if (missed) Engine.celebrate(P, { type: 'party', pet: e.pet }); // RF-PET-08: the missing goes away with a party
   Engine.checkAchievements(P);

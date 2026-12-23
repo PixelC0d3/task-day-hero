@@ -79,7 +79,7 @@ Engine.checkPets = (S, P) => {
   const got = [];
   for (const sp of PETS) {
     if (P.pets[sp.id] || !Engine.petReady(P, sp)) continue;
-    P.pets[sp.id] = { friendship: 0, unlockedAt: Dates.today(), exclusiveGiven: false };
+    P.pets[sp.id] = newPet(Dates.today());
     Engine.celebrate(P, { type: 'pet', pet: sp.id });
     got.push(sp.id);
   }
@@ -214,6 +214,7 @@ Engine.approveAll = (S, profileId) => {
 Engine.setActivePet = (P, petId) => {
   if (!P.pets[petId]) return false;
   P.activePet = petId;
+  Engine.syncHome(P);
   return true;
 };
 

@@ -860,14 +860,14 @@ test('RF-MOE-01/02: playing gives coins and never stars; the games stop giving a
   assert.deepEqual(plain(E.coinsToday(P)), { today: 0, max: 60 }, 'a new day');
   assert.equal(E.pokePet(P), 1);
   assert.deepEqual([P.starsTotal, S.credits.length], [stars, 0], 'stars come only from tasks');
-  for (const id of Object.keys(T.GAME_COINS)) assert.ok(E.gameCoins(Object.assign({}, P, { coinDay: null }), id, { win: false, value: id === 'memory' ? { pairs: 6 } : 0 }).coins > 0, id + ' always gives something');
+  for (const id of Object.keys(T.GAME_COINS)) assert.ok(E.gameCoins(Object.assign({}, P, { coinDay: null }), id, { win: false, value: { memory: { pairs: 6 }, boxes: { again: true }, race: 4 }[id] || 0 }).coins > 0, id + ' always gives something');
 });
 
 test('RF-MOE-03/04: the shop sells food again and again, the rest once, and never without coins', () => {
   const T = loadEngine();
   const { S, P } = setup(T, '2026-12-16T10:00', 0);
   const E = T.Engine;
-  for (const type of ['treat', 'pet', 'avatar', 'background']) {
+  for (const type of ['treat', 'pet', 'avatar', 'decor', 'background']) {
     const shelf = E.shop(type), prices = shelf.map(it => E.price(it.id));
     assert.ok(shelf.length >= 5, type + ' ' + shelf.length);
     assert.deepEqual(prices, prices.slice().sort((a, b) => a - b), 'from the cheapest');
@@ -907,4 +907,121 @@ test('RF-DAD-06 / RF-MOE-01: data from 1.6.0 gets the first coins, the news of t
   assert.equal(T.Engine.notices(P).length, 0, 'a new kid sees the shop in the tour');
   assert.equal(T.Engine.setFamilyName(now, '  Família   Silva  '), 'Família Silva');
   assert.equal(T.Engine.setFamilyName(now, 'x'.repeat(80)).length, T.RULES.familyNameMax);
+});
+
+/* ---------- 1.9.0: levels, homes and the park (its games are in games.test.mjs) ---------- */
+test('RF-NIV-01/02: XP makes levels with coins; the games give it up to the limit of the day; an approved task gives it too', () => {
+  const T = loadEngine(), { S, P } = withProfile(T), lv = xp => plain(T.Engine.petLevel(xp));
+  T.at('2026-12-16T10:00');
+  assert.deepEqual([lv(0), lv(29), lv(30), lv(69), lv(70)], [{ level: 1, into: 0, need: 30 }, { level: 1, into: 29, need: 30 }, { level: 2, into: 0, need: 40 }, { level: 2, into: 39, need: 40 }, { level: 3, into: 0, need: 50 }]);
+  assert.deepEqual(lv(999999), { level: 20, into: 0, need: 0 }, 'the last level');
+  assert.deepEqual([lv(-5).level, lv('x').level, lv(undefined).level], [1, 1, 1]);
+  const coins = P.coins;
+  assert.deepEqual(plain(T.Engine.addXp(P, 'capi', 71)), { xp: 71, level: 3, up: 3, coins: 30 }, 'two levels at once, the coins of both');
+  assert.equal(P.coins, coins + 30);
+  assert.deepEqual(plain(T.Engine.addXp(P, 'pintada', 10)), { xp: 0, level: 1, up: 0, coins: 0 }, 'a pet the kid does not have');
+  assert.equal(T.Engine.bestLevel(P), 3);
+  // the games
+  let total = 0;
+  for (let i = 0; i < 9; i++) total += T.Engine.gameXp(P, 'mingau', 'volley', { win: true }).xp;
+  assert.equal(total, T.XP.gamesPerDay);
+  assert.equal(P.pets.mingau.xp, 60);
+  assert.equal(T.Engine.gameCoins(P, 'volley', { win: true }).coins, 12, 'the coins have their own limit');
+  assert.equal(P.coinDay.xp, 60, 'and one does not erase the other');
+  T.at('2026-12-17T10:00');
+  assert.equal(T.Engine.gameXp(P, 'mingau', 'race', 1).xp, 0, 'without a result there is nothing');
+  assert.equal(T.Engine.gameXp(P, 'mingau', 'race', { value: 1 }).xp, 15, 'a new day');
+  // a task
+  T.at('2026-12-16T10:00');
+  P.activePet = 'caramelo';
+  P.pets.caramelo.xp = 27;
+  S.tasks.push({ id: 't1', title: 'Escovar', icon: '🪥', stars: 5, days: [0, 1, 2, 3, 4, 5, 6], profiles: [P.id], required: true, trusted: true, order: 0 });
+  T.Engine.markDone(S, P, 't1');
+  assert.equal(P.pets.caramelo.xp, 32);
+  const card = P.celebrations.find(c => c.type === 'level');
+  assert.deepEqual([card.pet, card.xp, card.coins], ['caramelo', 2, 15]);
+  assert.ok(card.level >= 1 && card.level <= 5, 'an older version can show the card as the one of the friendship');
+});
+
+test('RF-CAS-01/02: each pet has its home; what is bought serves all of them; positions stay inside the picture', () => {
+  const T = loadEngine(), { S, P } = withProfile(T), E = T.Engine;
+  for (const sp of T.PETS) assert.ok(sp.habitat, sp.id);
+  assert.equal(E.homeOf(P, 'capi').scene, 'lagoon');
+  assert.equal(E.homeOf(P, 'mingau').scene, 'house');
+  // what every kid has
+  assert.equal(E.placeItem(P, 'capi', 'pet_bowl', 30, 12), true);
+  assert.equal(E.placeItem(P, 'capi', 'sofa', 50, 12), false, 'not bought yet');
+  P.coins = 1000;
+  assert.equal(E.buy(P, 'sofa').ok, true);
+  assert.equal(E.buy(P, 'sofa').code, 'owned');
+  assert.equal(E.buy(P, 'pet_bowl').code, 'none', 'nobody sells what every kid has');
+  assert.ok(E.placeItem(P, 'capi', 'sofa', 500, -9) && E.placeItem(P, 'mingau', 'sofa'));
+  assert.deepEqual(plain(P.pets.capi.home.items), [['pet_bowl', 30, 12, 0], ['sofa', 100, 1, 0]]);
+  assert.deepEqual(plain(P.pets.mingau.home.items), [['sofa', 50, 16, 0]], 'without a place, it goes to the middle');
+  E.placeItem(P, 'capi', 'pet_bowl', 40, null, true);
+  assert.deepEqual(plain(P.pets.capi.home.items), [['sofa', 100, 1, 0], ['pet_bowl', 40, 12, 1]], 'moved and turned, once each, in front of the others');
+  E.takeItem(P, 'capi', 'sofa');
+  assert.equal(P.pets.capi.home.items.length, 1);
+  // the scenery
+  assert.equal(E.setHome(P, 'capi', 'bg_beach'), false, 'the kid does not have it');
+  E.give(P, 'bg_beach');
+  assert.equal(E.equip(P, 'bg_beach'), true);
+  assert.equal(E.homeOf(P, 'capi').scene, 'beach');
+  assert.equal(P.equipped.background, 'bg_beach', 'older versions show the same');
+  assert.ok(E.isEquipped(P, 'bg_beach'));
+  E.setActivePet(P, 'mingau');
+  assert.deepEqual([E.homeOf(P, 'mingau').scene, P.equipped.background], ['house', null]);
+  E.setHome(P, 'mingau', 'bg_beach');
+  E.unequip(P, 'background');
+  assert.equal(E.homeOf(P, 'mingau').scene, 'house', 'back to its own place');
+  E.setActivePet(P, 'capi');
+  assert.equal(E.homeOf(P, 'capi').scene, 'beach');
+  // the limit, and what comes from a file
+  for (const it of T.ITEMS.filter(x => x.type === 'decor')) { E.give(P, it.id); E.placeItem(P, 'capi', it.id); }
+  assert.equal(P.pets.capi.home.items.length, T.HOME_RULES.max);
+  P.pets.capi.home = { bg: 'nada', items: [['sofa', 'x', null, 5], ['sofa', 1, 1], ['bow', 1, 1], 'lixo', null, ['kite', 20, 1]] };
+  const Q = T.normalizeProfile(plain(P));
+  assert.deepEqual(plain(Q.pets.capi.home), { bg: 'bg_beach', items: [['sofa', 50, 16, 1], ['kite', 20, 34, 0]] });
+  assert.ok(S);
+});
+
+test('RF-CAS-01 / RF-DAD-06: data from 1.8.0 keeps the house of the companion; what an older version drops comes back', () => {
+  const T = loadEngine(), { P } = withProfile(T), old = plain(P);
+  for (const k of Object.keys(old.pets)) { delete old.pets[k].home; delete old.pets[k].xp; }
+  old.pets.bicudo = { friendship: 30, unlockedAt: '2026-01-01', exclusiveGiven: false };
+  const A = T.normalizeProfile(plain(old));
+  assert.deepEqual([A.pets.capi.home.bg, A.pets.mingau.home.bg, A.pets.bicudo.home.bg], ['house', null, null], 'the kid finds the same house');
+  assert.deepEqual([A.pets.bicudo.xp, A.pets.bicudo.friendship, A.news, P.news], [0, 30, 'park', undefined], 'the news are for who already played');
+  assert.deepEqual(plain(T.normalizeProfile(plain(A))), plain(A), 'opening again changes nothing');
+  const beach = Object.assign(plain(old), { activePet: 'bicudo', inventory: { bg_beach: 1 }, equipped: { background: 'bg_beach' } });
+  const B = T.normalizeProfile(beach);
+  assert.deepEqual([B.pets.bicudo.home.bg, B.pets.capi.home.bg, B.equipped.background], ['bg_beach', null, 'bg_beach']);
+  // this kid played for a while on a device with 1.8.0: it drops the items it does not know, and changes the background its way
+  B.coins = 500;
+  T.Engine.buy(B, 'kite');
+  T.Engine.placeItem(B, 'bicudo', 'kite');
+  const back = plain(B);
+  delete back.inventory.kite;
+  back.equipped.background = null;
+  const C = T.normalizeProfile(back);
+  assert.equal(C.inventory.kite, 1);
+  assert.equal(C.pets.bicudo.home.items.length, 1);
+  assert.equal(C.pets.bicudo.home.bg, 'house');
+});
+
+test('RF-PAR-01/02: a toy gives XP and a coin once a day; the levels of the pets open the others', () => {
+  const T = loadEngine(), { P } = withProfile(T), E = T.Engine;
+  T.at('2026-12-16T10:00');
+  const coins = P.coins;
+  assert.deepEqual(plain(E.playToy(P, 'capi', 'swing')), { xp: 3, level: 1, up: 0, coins: 0, coin: 1 });
+  assert.equal(E.playToy(P, 'capi', 'swing'), null);
+  assert.deepEqual([P.coins, P.pets.capi.xp, plain(E.parkToday(P))], [coins + 1, 3, ['swing']]);
+  assert.equal(E.playToy(P, 'capi', 'carousel'), null, 'closed');
+  P.pets.mingau.xp = 5000;
+  for (const x of T.PARK_TOYS) assert.ok(E.toyOpen(P, x.id), x.id + ': any pet of the kid opens it');
+  for (const x of T.PARK_TOYS) E.playToy(P, 'capi', x.id);
+  assert.ok(P.achievements.park_day);
+  T.at('2026-12-17T10:00');
+  assert.equal(E.parkToday(P).length, 0);
+  assert.ok(E.playToy(P, 'capi', 'swing'));
 });

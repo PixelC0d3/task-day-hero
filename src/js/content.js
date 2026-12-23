@@ -53,22 +53,24 @@ function normalizeLook(look, avatar) {
 }
 
 /* Pets (8.1). gender = grammatical gender in Portuguese ('a Capi', 'o Bicudo').
- * wears = what the pet has on its head when there is no hat. The accessories follow the points of art/pets/<id>.json. */
+ * wears = what the pet has on its head when there is no hat. The accessories follow the points of art/pets/<id>.json.
+ * habitat = the scenery of its home (RF-CAS-01), the place where the animal lives. */
 const PETS = [
-  { id: 'capi',     gender: 'f', cost: 0,    starter: true, exclusive: 'capi_kerchief', wears: 'orange' },
-  { id: 'caramelo', gender: 'm', cost: 0,    starter: true, exclusive: 'plaid_bandana' },
-  { id: 'mingau',   gender: 'm', cost: 0,    starter: true, exclusive: 'golden_bell' },
-  { id: 'bolinha',  gender: 'm', cost: 250,  exclusive: 'wool_beanie' },
-  { id: 'bicudo',   gender: 'm', cost: 600,  exclusive: 'sailor_hat' },
-  { id: 'soneca',   gender: 'm', cost: 1000, exclusive: 'nightcap', pace: 0.5 },
-  { id: 'dourado',  gender: 'm', cost: 1500, exclusive: 'leaf_crown' },
-  { id: 'rosinha',  gender: 'f', cost: 2200, exclusive: 'duck_float' },
-  { id: 'guara',    gender: 'm', cost: 3000, exclusive: 'striped_scarf' },
-  { id: 'pintada',  gender: 'f', cost: 4000, legendary: true, exclusive: 'queen_cape' },
+  { id: 'capi',     gender: 'f', cost: 0,    starter: true, exclusive: 'capi_kerchief', habitat: 'lagoon', wears: 'orange' },
+  { id: 'caramelo', gender: 'm', cost: 0,    starter: true, exclusive: 'plaid_bandana', habitat: 'backyard' },
+  { id: 'mingau',   gender: 'm', cost: 0,    starter: true, exclusive: 'golden_bell', habitat: 'house' },
+  { id: 'bolinha',  gender: 'm', cost: 250,  exclusive: 'wool_beanie', habitat: 'caatinga' },
+  { id: 'bicudo',   gender: 'm', cost: 600,  exclusive: 'sailor_hat', habitat: 'amazon' },
+  { id: 'soneca',   gender: 'm', cost: 1000, exclusive: 'nightcap', habitat: 'forest', pace: 0.5 },
+  { id: 'dourado',  gender: 'm', cost: 1500, exclusive: 'leaf_crown', habitat: 'forest' },
+  { id: 'rosinha',  gender: 'f', cost: 2200, exclusive: 'duck_float', habitat: 'river' },
+  { id: 'guara',    gender: 'm', cost: 3000, exclusive: 'striped_scarf', habitat: 'cerrado' },
+  { id: 'pintada',  gender: 'f', cost: 4000, legendary: true, exclusive: 'queen_cape', habitat: 'pantanal' },
 ];
 
 /* Items (8.3). type: avatar = kid accessory, pet = pet accessory, background = house background,
- * treat = consumable for pets, sticker = collectible. back = it goes behind the character.
+ * treat = consumable for pets, sticker = collectible, decor = something for the homes of the pets (RF-CAS-02), and
+ * place = where it goes there: floor, air or rug. free = every kid has it. back = it goes behind the character.
  * price = coins in the shop (RF-MOE-03); without it the price comes from the rarity (PRICES). shop = sold there, never in a box. */
 const ITEMS = [
   { id: 'bow',             type: 'avatar',     rarity: 'common' },
@@ -133,6 +135,21 @@ const ITEMS = [
   { id: 'gold_crown',    type: 'pet',   rarity: 'epic',     slot: 'head', price: 260, shop: true },
   { id: 'angel_wings',   type: 'pet',   rarity: 'epic',     slot: 'back', price: 300, shop: true },
   { id: 'rocket_pack',   type: 'pet',   rarity: 'epic',     slot: 'back', price: 350, shop: true },
+  /* the homes of the pets: other habitats, and what goes in them (RF-CAS-02) */
+  { id: 'bg_lagoon',     type: 'background', rarity: 'uncommon', scene: 'lagoon', price: 90, shop: true },
+  { id: 'bg_forest',     type: 'background', rarity: 'uncommon', scene: 'forest', price: 110, shop: true },
+  { id: 'bg_caatinga',   type: 'background', rarity: 'uncommon', scene: 'caatinga', price: 110, shop: true },
+  { id: 'bg_cerrado',    type: 'background', rarity: 'rare',     scene: 'cerrado', price: 130, shop: true },
+  { id: 'bg_river',      type: 'background', rarity: 'rare',     scene: 'river', price: 140, shop: true },
+  { id: 'bg_pantanal',   type: 'background', rarity: 'rare',     scene: 'pantanal', price: 160, shop: true },
+  ...[ // [id, place, rarity, price; none = every kid has it]
+    ['pet_bowl', 'floor', 'common'], ['play_ball', 'floor', 'common'], ['paw_rug', 'rug', 'common'],
+    ['mushrooms', 'floor', 'common', 30], ['plant', 'floor', 'common', 40], ['toys', 'floor', 'common', 40], ['flags', 'air', 'common', 40], ['balloons', 'air', 'common', 40],
+    ['pet_bed', 'floor', 'common', 45], ['picnic_rug', 'rug', 'common', 45], ['castle', 'floor', 'common', 50], ['kite', 'air', 'common', 50], ['lamp', 'floor', 'common', 60],
+    ['campfire', 'floor', 'uncommon', 70], ['parasol', 'floor', 'uncommon', 75], ['star_rug', 'rug', 'uncommon', 80], ['scratcher', 'floor', 'uncommon', 85], ['light_string', 'air', 'uncommon', 90],
+    ['guitar', 'floor', 'uncommon', 95], ['kennel', 'floor', 'uncommon', 110], ['tent', 'floor', 'uncommon', 120], ['hammock', 'floor', 'rare', 130], ['fish_tank', 'floor', 'rare', 140],
+    ['sofa', 'floor', 'rare', 150], ['mini_pool', 'floor', 'rare', 160], ['treasure', 'floor', 'rare', 180], ['rainbow', 'air', 'epic', 220], ['fountain', 'floor', 'epic', 240], ['gold_statue', 'floor', 'epic', 320],
+  ].map(([id, place, rarity, price]) => ({ id, type: 'decor', rarity, place, price, free: !price, shop: true })),
 ];
 /* Shop price by rarity, in coins (stickers and what only a pet or a season gives are not for sale). */
 const PRICES = { common: 40, uncommon: 80, rare: 160, epic: 300 };
@@ -170,9 +187,19 @@ const COINS = { start: 50, gamesPerDay: 60, cuddle: 2, pokesPerDay: 5 };
 /* What a game gives: [win, draw, lose], or a function of the result for the games that count points. */
 const GAME_COINS = {
   ttt: [5, 3, 2], volley: [12, 8, 6], checkers: [20, 14, 10],
+  boxes: v => (v.again ? 2 : 5 + v.stage / 4), snake: n => 3 + n / 3, fishing: n => 3 + n * 2, race: place => [15, 12, 9, 7][place - 1],
   memory: v => ({ 6: 5, 8: 8, 10: 12 }[v.pairs] || 5), bubbles: n => 3 + n / 6, blocks: n => 3 + n / 150,
 };
 const GAME_COINS_MAX = 20; // most coins of one game
+
+/* RF-NIV: playing also gives XP to the companion. From level n to the next one it takes step(n); each new level gives some coins.
+ * gamesPerDay = most XP the games give in a day; perTask = each approved task; perToy = each toy of the park, once a day. */
+const PET_LEVELS = { max: 20, step: n => 20 + 10 * n, coins: 15 };
+const XP = { gamesPerDay: 60, perTask: 5, perToy: 3 };
+/* RF-PAR: the toys of the park, from the gate on. level = the level that a pet of the kid has to reach for it to open. */
+const PARK_TOYS = [['swing'], ['slide'], ['ball'], ['sandbox'], ['seesaw'], ['trampoline', 2], ['splash', 3], ['carousel', 5]].map(([id, level]) => ({ id, level: level || 1 }));
+/* RF-CAS: how many things fit in a home, and how high each kind can go, in pixels of the art from the ground of the picture. */
+const HOME_RULES = { max: 12, floor: [1, 30], air: [34, 92], rug: [1, 18] };
 
 /* Task packs by age (8.4): [emoji, i18n key, stars]. All required, Monday to Saturday. */
 const TASK_PACKS = {
@@ -234,4 +261,10 @@ const ACHIEVEMENTS = [
   { id: 'best_friend', icon: 'heart', goal: FRIENDSHIP.levels.length, value: friendTop },
   { id: 'collector',   icon: 'bag', goal: CATALOG.length, value: P => CATALOG.filter(it => P.collected[it.id]).length },
   { id: 'all_pets',    icon: 'paw', goal: PETS.length, value: P => PETS.filter(p => P.pets[p.id]).length },
+  { id: 'pet_5',       icon: 'up', goal: 5, value: P => Engine.bestLevel(P) },
+  { id: 'pet_10',      icon: 'medal', goal: 10, value: P => Engine.bestLevel(P) },
+  { id: 'decorator',   icon: 'home', goal: 6, value: P => Math.max(0, ...Object.values(P.pets).map(p => (p.home ? p.home.items.length : 0))) },
+  { id: 'park_day',    icon: 'balloon', goal: PARK_TOYS.length, value: P => Engine.parkToday(P).length },
+  { id: 'pusher',      icon: 'land', goal: 15, value: P => (P.games && P.games.boxes) || 0 },
+  { id: 'racer',       icon: 'target', goal: 5, value: P => (P.games && P.games.race ? P.games.race.w : 0) },
 ];

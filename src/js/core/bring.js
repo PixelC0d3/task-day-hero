@@ -26,7 +26,8 @@ function mergeKid(Q, P) {
   Object.assign(Q.collected, P.collected);
   for (const [id, p] of Object.entries(P.pets)) {
     const q = Q.pets[id] || p;
-    Q.pets[id] = { friendship: Math.max(q.friendship, p.friendship), unlockedAt: q.unlockedAt < p.unlockedAt ? q.unlockedAt : p.unlockedAt, exclusiveGiven: q.exclusiveGiven || p.exclusiveGiven };
+    Q.pets[id] = { friendship: Math.max(q.friendship, p.friendship), xp: Math.max(q.xp, p.xp), unlockedAt: q.unlockedAt < p.unlockedAt ? q.unlockedAt : p.unlockedAt,
+      exclusiveGiven: q.exclusiveGiven || p.exclusiveGiven, home: p.home.items.length || !q.home.items.length ? p.home : q.home };
   }
   // the better streak goes on, and a day done on either side is done
   const [best, other] = P.streak > Q.streak ? [P, Q] : [Q, P], days = Object.assign({}, other.days, best.days);
@@ -42,7 +43,7 @@ function mergeKid(Q, P) {
     Q.games[id] = q == null ? v : typeof v === 'object' ? (v.w > q.w ? v : q) : id.startsWith('memory') ? Math.min(q, v) : Math.max(q, v);
   }
   // how the kid looks and plays is what is on the kid's device; the name and the rest days are the family's
-  for (const k of ['gender', 'avatar', 'look', 'activePet', 'equipped', 'coinDay', 'lastBox']) Q[k] = P[k];
+  for (const k of ['gender', 'avatar', 'look', 'activePet', 'equipped', 'coinDay', 'parkDay', 'lastBox']) Q[k] = P[k];
   for (const k of ['lastPetCareDate', 'lastApprovedDate']) Q[k] = latest(P[k], Q[k]);
   Q.tutorialDone = Q.tutorialDone || P.tutorialDone;
   if (P.createdAt < Q.createdAt) Q.createdAt = P.createdAt;

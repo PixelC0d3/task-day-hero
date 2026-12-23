@@ -36,11 +36,14 @@ function normalizeProfile(p) {
   o.equipped = Object.fromEntries(EQUIP_SLOTS.map(slot => [slot, null]));
   for (const id of worn) if (Engine.slotOf(id)) o.equipped[Engine.slotOf(id)] = id;
   o.pets = Object.assign({}, o.pets || {});
-  for (const sp of PETS) if (sp.starter && !o.pets[sp.id]) o.pets[sp.id] = { friendship: 0, unlockedAt: created, exclusiveGiven: false };
+  const before = Object.values(o.pets), homes = before.some(x => x && x.home);
+  for (const sp of PETS) if (sp.starter && !o.pets[sp.id]) o.pets[sp.id] = newPet(created);
   for (const k of Object.keys(o.pets)) {
     if (!PET[k]) { delete o.pets[k]; continue; }
-    o.pets[k] = Object.assign({ friendship: 0, unlockedAt: created, exclusiveGiven: false }, o.pets[k]);
+    o.pets[k] = Object.assign(newPet(created), o.pets[k]);
     o.pets[k].friendship = clamp(Number(o.pets[k].friendship) || 0, 0, FRIENDSHIP.max);
+    o.pets[k].xp = Math.max(0, Math.floor(Number(o.pets[k].xp) || 0));
+    o.pets[k].home = normalizeHome(o.pets[k].home);
   }
   if (!o.pets[o.activePet]) o.activePet = Object.keys(o.pets)[0];
   if (!LOOK_PRESETS[o.avatar]) o.avatar = AVATARS[o.gender === 'M' ? 'M' : 'F'][0];
@@ -50,7 +53,14 @@ function normalizeProfile(p) {
   o.inventory = inv;
   o.collected = Object.assign({}, o.collected && typeof o.collected === 'object' ? o.collected : {});
   for (const k of Object.keys(inv)) o.collected[k] = true; // "X of 24" counts what was ever found
+  // a version from before the homes drops their things from the backpack, but not from here: they come back
+  for (const k of Object.keys(o.collected)) if (ITEM[k] && ITEM[k].type === 'decor') inv[k] = inv[k] || 1;
   for (const slot of EQUIP_SLOTS) if (!inv[o.equipped[slot]]) o.equipped[slot] = null;
+  // RF-CAS-01: until 1.8.0 there was one house for all the pets. The companion keeps it, and the others go to the place where they
+  // live. The two only differ when a version from before the homes changed the background of this kid: what was chosen there stays
+  const home = o.pets[o.activePet].home, bg = o.equipped.background;
+  if (before.length && (!homes || bg !== (home.bg === 'house' ? null : home.bg))) home.bg = bg || 'house';
+  if (before.length && !homes) o.news = 'park'; // a card in the house tells what is new, once
   o.stats = Object.assign({ tasksApproved: 0, boxesOpened: 0, daysCompleted: 0 }, o.stats || {});
   for (const k of ['starsTotal', 'coins', 'streak', 'bestStreak', 'shields']) o[k] = Math.max(0, Math.floor(Number(o[k]) || 0));
   if (o.reached7 && o.bestStreak < RULES.legendaryStreak) o.bestStreak = RULES.legendaryStreak;

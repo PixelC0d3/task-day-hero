@@ -4,7 +4,7 @@
 /* What the kid wears, the scenery of the house, and the companion's three places (in drawing order). */
 const PET_SLOTS = { back: 'petBack', neck: 'petNeck', head: 'petHead' };
 const EQUIP_SLOTS = ['head', 'background', ...Object.values(PET_SLOTS)];
-Engine.owns = (P, id) => (P.inventory[id] || 0) > 0;
+Engine.owns = (P, id) => (P.inventory[id] || 0) > 0 || !!(ITEM[id] && ITEM[id].free);
 /** Puts one in the backpack; `collected` remembers what was ever had. */
 Engine.give = (P, id) => { P.inventory[id] = (P.inventory[id] || 0) + 1; P.collected[id] = true; };
 /** RN-12: within the rarity drawn, the unique items not owned yet plus the treats (consumables). */
@@ -66,14 +66,15 @@ Engine.slotOf = id => {
   const it = ITEM[id];
   return (it && { avatar: 'head', background: 'background', pet: PET_SLOTS[it.slot] }[it.type]) || null;
 };
-/** 1 accessory on the character, 1 background and, on the companion, 1 in each place: back, neck and head. Replaces what was there. */
+/** 1 accessory on the character, 1 background in the home of the companion and, on it, 1 in each place: back, neck and head. Replaces what was there. */
 Engine.equip = (P, id) => {
   const slot = Engine.slotOf(id);
   if (!slot || !Engine.owns(P, id)) return false;
+  if (slot === 'background') return Engine.setHome(P, P.activePet, id);
   P.equipped[slot] = id;
   return true;
 };
-Engine.unequip = (P, slot) => { if (slot in P.equipped) P.equipped[slot] = null; };
+Engine.unequip = (P, slot) => { if (slot === 'background') Engine.setHome(P, P.activePet, null); else if (slot in P.equipped) P.equipped[slot] = null; };
 Engine.isEquipped = (P, id) => Object.values(P.equipped).includes(id);
 /** What the companion wears now, in drawing order, without what belongs to another pet. */
 Engine.petWear = P => Object.values(PET_SLOTS).map(slot => (P.equipped || {})[slot]).filter(id => ITEM[id] && (!ITEM[id].pet || ITEM[id].pet === P.activePet));
