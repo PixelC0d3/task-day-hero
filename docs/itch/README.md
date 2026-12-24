@@ -12,7 +12,8 @@ progresso de todo mundo; lá o navegador instala no Windows, Linux, Mac, Android
 ## Enviar uma versão
 
 ```bash
-npm run itch:push    # build + butler push (versão = "version" do package.json)
+npm run itch:push    # build + butler push (versão = "version" do package.json) e espera a versão entrar no ar
+npm run itch:live    # só a espera: diz qual versão a página está abrindo
 npm run itch         # só gera release/task-day-hero-itch.zip, se um dia precisar enviar à mão
 ```
 
@@ -21,14 +22,16 @@ descobre a versão nova (veja [Atualização dentro do app](#atualização-dentr
 página do itch vira um upload novo, com outro número: quem estiver com o app aberto não fica sabendo, e só pega a
 versão nova quando abrir a página de novo.
 
-**A página continuou na versão antiga?** Quando tudo corre bem, ela troca em um ou dois minutos. Se passar de 5, rode
-`npm run itch:push` outra vez: o envio repetido reinicia a publicação. Foi assim na 1.6.0 (22/12/2026): o primeiro
-envio foi aceito e não entrou, o segundo entrou em um minuto e meio. Para ver o que está no ar, abra
-<https://itch.io/embed-upload/21511508>.
+**Enviar não é o mesmo que entrar no ar.** O butler só entrega o arquivo, e o ✓ do `butler status` só diz que ele
+chegou. O itch prepara a versão nova quando alguém abre a página do jogo: aparece "Loading game for the first time…"
+e, uns 5 segundos depois, o jogo. Enquanto ninguém abre, quem está com o jogo aberto não recebe o aviso de versão
+nova. Por isso o `itch:push` termina pedindo essa preparação, do jeito que a página pede, e só acaba quando a versão
+está no ar (`tools/itch-live.mjs`, até 5 minutos).
 
-Às vezes nem isso basta na hora. Em 23/12/2026, a 1.9.0 foi aceita às 17h15 e, seis horas e dois envios depois, a página ainda abria
-a 1.8.0, com o `butler status` mostrando ✓ (o ✓ só diz que o envio chegou). Depois do segundo envio, espere antes de mandar outro.
-Os apps instalados não dependem disso: eles se atualizam pelo GitHub Pages.
+Se ele desistir, abra <https://pixelcodes.itch.io/task-day-hero> num navegador, espere o jogo aparecer e rode
+`npm run itch:live`. Enviar de novo não resolve: em 23/12/2026 a 1.9.0 foi enviada três vezes e não entrou, e a
+1.10.0 ficou duas horas parada até a página ser aberta (aí levou 5 segundos). Os apps instalados não dependem disso:
+eles se atualizam pelo GitHub Pages.
 
 Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
 (é o número que aparece em Área dos pais → Ajustes → Sobre o app).
@@ -84,9 +87,10 @@ nova no mesmo lugar, com os dados intactos (ficam no navegador, no mesmo domíni
 modal, uma comemoração ou uma caixa estiver aberta, ela espera terminar.
 
 Como ele descobre (`src/js/ui/update.js` e `src/js/probe.js`): cada upload do itch tem uma página de embed,
-`itch.io/embed-upload/<upload>`, que sempre carrega o build mais novo. O app abre essa página escondida; a cópia do
-app que carrega lá dentro só avisa o endereço e o carimbo do build dela (um hash gerado no `npm run build`) e para.
-Carimbo diferente do seu é versão nova. Nada sai do aparelho, e sem internet o app fica na versão que está.
+`itch.io/embed-upload/<upload>`, que sempre carrega o build mais novo já preparado. O app abre essa página
+escondida; a cópia do app que carrega lá dentro só avisa o endereço e o carimbo do build dela (um hash gerado no
+`npm run build`) e para. Carimbo diferente do seu é versão nova. Nada sai do aparelho, e sem internet o app fica na
+versão que está.
 
 Para isso funcionar, o app aberto precisa achar o upload dele no itch: por isso publique sempre pelo butler, no
 mesmo upload. Fora do itch (rodando local ou como PWA) não há checagem pelo itch: na PWA, quando o service worker

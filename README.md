@@ -163,7 +163,8 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |
 | `npm run itch:images` | capa, topo, banners e capturas da página do itch.io em `docs/itch/img` (a partir de `tools/itch-shots.js`) |
 | `npm run itch:preview` | `docs/itch/previa.html`: a descrição do itch.io com as imagens no lugar |
-| `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`) |
+| `npm run itch:push` | build + envio ao itch.io pelo [butler](https://itch.io/docs/butler/) (`pixelcodes/task-day-hero:html5`); termina quando a versão nova está no ar |
+| `npm run itch:live` | diz qual versão a página do itch.io está abrindo (e pede para preparar a última enviada, se faltar) |
 | `npm run sprites` | empacota a arte de `art/` nas folhas do app (`assets/*.webp` e `src/js/generated/`) |
 | `npm run icons` | regenera os ícones do app a partir da Capi |
 | `npm run cloud:deploy` | publica o servidor da família online (Cloudflare Worker, [cloud/README.md](cloud/README.md)) |
