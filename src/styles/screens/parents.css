@@ -66,7 +66,7 @@
 .tog small{display:block;font-weight:600;color:var(--muted)}
 .tog+.tog{margin-top:12px}
 .tog.sm{width:auto;min-height:48px;padding:4px 10px;font-size:13.5px}
-.field.code{font:12px/1.4 ui-monospace,monospace;word-break:break-all}
+.field.code{font:16px/1.4 ui-monospace,monospace;letter-spacing:-.8px;word-break:break-all}
 .credit{flex-direction:column;align-items:flex-start!important;gap:2px!important}
 .rlist .tog{--c:transparent;--hi:transparent;--lo:transparent;--ln:transparent;margin:0;padding:0;flex:1}
 .rlist .off .txt{color:var(--muted);text-decoration:line-through}

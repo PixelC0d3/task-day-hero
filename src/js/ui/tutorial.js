@@ -54,7 +54,8 @@ function placeTour() {
   const vw = innerWidth;
   const vh = innerHeight;
   const gap = 12;
-  const w = Math.min(380, vw - 2 * gap);
+  const edge = gap + parseFloat(getComputedStyle($('#app')).paddingLeft); // clear of the camera of a lying phone
+  const w = Math.min(380, vw - 2 * edge);
   bubble.style.width = w + 'px';
   const h = bubble.offsetHeight;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,13 +67,13 @@ function placeTour() {
   const pad = 6;
   const box = { left: Math.max(4, r.left - pad), top: Math.max(4, r.top - pad), right: Math.min(vw - 4, r.right + pad), bottom: Math.min(vh - 4, r.bottom + pad) };
   Object.assign(spot.style, { left: box.left + 'px', top: box.top + 'px', width: box.right - box.left + 'px', height: box.bottom - box.top + 'px' });
-  const midX = clamp((box.left + box.right) / 2 - w / 2, gap, vw - w - gap);
+  const midX = clamp((box.left + box.right) / 2 - w / 2, edge, vw - w - edge);
   let left = midX;
   let top;
   if (vh - box.bottom >= h + 2 * gap) top = box.bottom + gap;
   else if (box.top >= h + 2 * gap) top = box.top - gap - h;
-  else if (vw - box.right >= w + 2 * gap) { left = box.right + gap; top = clamp((box.top + box.bottom) / 2 - h / 2, gap, vh - h - gap); }
-  else if (box.left >= w + 2 * gap) { left = box.left - gap - w; top = clamp((box.top + box.bottom) / 2 - h / 2, gap, vh - h - gap); }
+  else if (vw - box.right >= w + gap + edge) { left = box.right + gap; top = clamp((box.top + box.bottom) / 2 - h / 2, gap, vh - h - gap); }
+  else if (box.left >= w + gap + edge) { left = box.left - gap - w; top = clamp((box.top + box.bottom) / 2 - h / 2, gap, vh - h - gap); }
   else top = vh - h - gap; // a target bigger than the screen: the bubble sits at the bottom, over it
   Object.assign(bubble.style, { left: left + 'px', top: top + 'px' });
 }

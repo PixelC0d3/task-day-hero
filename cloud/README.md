@@ -23,7 +23,7 @@ gravadas por dia, 5 GB, sem pausar por falta de uso). Uma família ativa usa alg
   joga em outro aparelho vira um **comando** dentro do `plan`. O aparelho dela aplica o comando (e a criança vê a festa
   de "Tarefa aprovada!"); os outros aparelhos já mostram a ação como feita.
 - **Sem internet, tudo segue funcionando.** O app sincroniza ao abrir, ao voltar para a frente, a cada minuto (a cada
-  15 s nas telas dos pais), quando a internet volta e logo depois de cada mudança.
+  15 s nas telas dos pais e enquanto uma tarefa espera resposta), quando a internet volta e logo depois de cada mudança.
 
 Código: [api.mjs](api.mjs) (rotas, versões, limites), [worker.mjs](worker.mjs) (D1),
 [src/js/core/cloud.js](../src/js/core/cloud.js) (código, criptografia, chamadas) e

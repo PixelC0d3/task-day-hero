@@ -101,11 +101,15 @@ O navegador só instala o app em **HTTPS** ou em **localhost**: `http://<ip-do-p
 celular, mas não para instalar.
 
 Depois de instalado, o app abre sem internet. Cada mudança nos arquivos gera um novo `sw.js` (`npm run sw`);
-quando o app instalado baixa a versão nova, a modal **Versão nova!** atualiza no OK. O `npm run sw` também
+quando o app instalado termina de baixar a versão nova, a modal **Versão nova!** atualiza no OK. O `npm run sw` também
 grava o `version.json` com a versão do `config.js`: o app o consulta ao abrir, ao voltar para a tela e a cada
-30 minutos, e mostra a modal com as duas versões quando a publicada é mais nova. O rodapé e os Ajustes dos pais têm
-**Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em `localhost` o
-service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro do cache.
+30 minutos, e mostra a modal com as duas versões quando a mais nova já está no aparelho. O `sw.js` leva a soma de
+cada arquivo e só aceita a versão nova inteira: se a rede ainda entrega um arquivo antigo, o app fica como está e tenta
+de novo. Por isso, depois de mexer em qualquer arquivo do app, rode `npm run sw` antes do push (o `npm run check` avisa).
+
+O rodapé e os Ajustes dos pais têm **Buscar atualização**, que confere na hora e avisa quando o app já está em dia. Em
+`localhost` o service worker busca primeiro na rede, então as edições aparecem na hora; publicado, ele responde primeiro
+do cache.
 
 Os dados ficam no aparelho (localStorage), separados por endereço: o progresso do itch e o do app
 instalado não se misturam. Para levar para outro aparelho, use o backup em Área dos pais → Ajustes (arquivo ou código),
@@ -153,7 +157,7 @@ a segurança e como publicar de novo. Em `localhost` (`npm start`) o app usa um 
 |---|---|
 | `npm start` | servidor local do app e do [Pixel Studio](#pixel-studio-editor-de-pixel-art) |
 | `npm test` | testes do motor de regras, da família online (vários aparelhos simulados) e do Pixel Studio (`tests/`, node:test) |
-| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 800 KB), PWA em dia |
+| `npm run check` | sintaxe, nomes globais repetidos, chaves de tradução iguais em pt-BR e en, recursos externos, tamanho do arquivo único (até 350 KB comprimido), fim de linha dos arquivos do app, PWA em dia |
 | `npm run sw` | regenera `sw.js` (lista de arquivos offline + versão) |
 | `npm run build` | `sw.js` + `dist/index.html`, um arquivo único para enviar ao itch.io (sem PWA, sem comentários nem recuo) |
 | `npm run itch` | build + `release/task-day-hero-itch.zip`, para enviar à mão ao itch.io |

@@ -33,11 +33,11 @@ async function syncNow() {
     if (Family.again) { Family.again = false; syncSoon(300); }
   }
 }
-/* Every minute while the app is visible (every 15 s on the parents' approval screen), when it comes back to the
- * front and when the connection returns. */
+/* Every minute while the app is visible (every 15 s on the parents' screens and while a task waits for an answer), when
+ * it comes back to the front and when the connection returns. */
 setInterval(() => {
   if (!Sync.on(S) || document.visibilityState !== 'visible' || S.cloud.error === 'gone') return; // erased: only by hand
-  const every = ['approve', 'panel', 'family', 'summary', 'report'].includes(ui.screen) ? 15000 : 60000;
+  const every = Sync.waiting(S) || ['approve', 'panel', 'family', 'summary', 'report'].includes(ui.screen) ? 15000 : 60000;
   if (Date.now() - Family.lastRun >= every - 1000) syncNow();
 }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });

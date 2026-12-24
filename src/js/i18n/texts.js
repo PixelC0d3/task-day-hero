@@ -105,6 +105,7 @@ const TEXTS = {
   'wizard.step': ['Passo {n} de 4', 'Step {n} of 4'],
   'wizard.hi': ['Oi! Eu sou a Capi. E você?', "Hi! I'm Capi. And you?"], 'wizard.name.title': ['Como você se chama?', 'What is your name?'], 'wizard.name.placeholder': ['Seu nome', 'Your name'], 'wizard.name.ok': ['Que nome bonito!', 'What a nice name!'],
   'wizard.name.empty': ['Escreva seu nome aqui em cima.', 'Write your name up here.'], 'wizard.name.long': ['Nome grande! Use até {n} letras.', 'Long name! Use up to {n} letters.'],
+  'wizard.name.old': ['O aparelho de {name} ainda tem a versão antiga do app, que só aceita 12 letras. Atualize o app lá e tente de novo.', 'The device of {name} still has the old version of the app, which takes only 12 letters. Update the app there and try again.'],
   'wizard.name.chars': ['Use só letras e espaço, sem números ou símbolos.', 'Use only letters and spaces, no numbers or symbols.'], 'wizard.name.dup': ['Já tem um jogador com esse nome. Pode usar mesmo assim!', 'There is already a player with this name. You can still use it!'],
   'wizard.gender.title': ['Você é…', 'You are…'], 'wizard.gender.F': ['Menina', 'Girl'], 'wizard.gender.M': ['Menino', 'Boy'], 'wizard.gender.note': ['Dá para trocar depois, nos ajustes do perfil.', 'You can change it later in the profile settings.'],
   'wizard.pet.title': ['Escolha seu companheiro', 'Choose your buddy'], 'wizard.pet.more': ['Mais 7 amigos esperam por você!', '7 more friends are waiting for you!'], 'wizard.pet.go': ['É esse!', 'This one!'],

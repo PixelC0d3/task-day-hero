@@ -66,7 +66,9 @@ test('the server only sees encrypted text', async () => {
 test('kid marks done on the tablet → parents approve on the phone → stars arrive on the tablet', async () => {
   const { P, SP, K, SK, ana } = await family();
   const kidAna = K.Engine.profile(SK, ana);
+  assert.equal(K.Sync.waiting(SK), false);
   K.Engine.markDone(SK, kidAna, 't1');
+  assert.equal(K.Sync.waiting(SK), true, 'the tablet looks for the answer more often');
   K.Engine.markDone(SK, kidAna, 't2'); // trusted: approved right away, on the tablet
   const starsAfterTrusted = kidAna.starsTotal;
   assert.ok(starsAfterTrusted > 0);
@@ -81,6 +83,7 @@ test('kid marks done on the tablet → parents approve on the phone → stars ar
   assert.deepEqual(queueOf(P, SP), [], 'shown as approved right away');
   await P.Sync.run(SP);
   assert.equal(SP.cloud.commands.length, 1, 'the command waits in the plan');
+  assert.equal(P.Sync.waiting(SP), true, 'and the phone waits for the stars');
 
   await K.Sync.run(SK);
   const anaNow = K.Engine.profile(SK, ana);
@@ -96,6 +99,7 @@ test('kid marks done on the tablet → parents approve on the phone → stars ar
   assert.equal(P.Engine.profile(SP, ana).starsTotal, starsAfterTrusted + gain, 'the phone sees the real stars');
   assert.equal(SP.cloud.commands.length, 0);
   assert.equal(SP.log.find(x => x.profile === ana && x.task === 't1').status, 'approved');
+  assert.deepEqual([K.Sync.waiting(SK), P.Sync.waiting(SP)], [false, false]);
 });
 
 test('both sides change the plan at the same time: nothing is lost', async () => {
@@ -167,6 +171,35 @@ test('rename, voucher and removal of a kid hosted elsewhere', async () => {
   await P.Sync.run(SP);
   const names = (await store.docs(SP.cloud.family)).map(d => d.name);
   assert.ok(!names.includes('p_' + ana), 'and its document is erased');
+});
+
+test('RN-21: a long name waits for the kid’s device to have the app that takes it', async () => {
+  const { P, SP, K, SK, ana } = await family();
+  // the tablet still on 1.9.0: up to 12 letters, and its documents do not say the version
+  const { profileDoc } = K.Sync, nameMax = K.RULES.nameMax;
+  K.RULES.nameMax = 12;
+  K.Sync.profileDoc = (S, X) => { const d = profileDoc.call(K.Sync, S, X); delete d.build; return d; };
+  K.Engine.earnCoins(K.Engine.profile(SK, ana), 1);
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  const long = P.Sync.rename(SP, ana, 'Maria Eduarda');
+  assert.deepEqual([long.ok, long.code, SP.cloud.commands.length], [false, 'old', 0], 'it would be refused there, without a word');
+  assert.equal(P.Engine.profile(SP, ana).name, 'Ana');
+  assert.equal(P.Sync.rename(SP, ana, 'Aninha').ok, true, 'a short one goes');
+  await P.Sync.run(SP);
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  // the tablet updates: its document says it at the next sync
+  K.RULES.nameMax = nameMax;
+  K.Sync.profileDoc = profileDoc;
+  await K.Sync.run(SK);
+  await P.Sync.run(SP);
+  assert.equal(P.Sync.rename(SP, ana, 'Maria Eduarda').ok, true);
+  await P.Sync.run(SP);
+  await K.Sync.run(SK);
+  assert.equal(K.Engine.profile(SK, ana).name, 'Maria Eduarda');
+  await P.Sync.run(SP);
+  assert.equal(P.Engine.profile(SP, ana).name, 'Maria Eduarda');
 });
 
 test('leaving and erasing; wrong codes; backups do not carry the code', async () => {

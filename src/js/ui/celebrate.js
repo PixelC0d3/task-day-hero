@@ -14,7 +14,7 @@ function showCelebration() {
   const P = currentProfile();
   const c = ui.celeb && ui.celeb.queue[0];
   if (!c || !P) { ui.celeb = null; ui.celebration = null; render(); return; }
-  ui.celebration = '<div class="celeb t-' + c.type + '" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div>' +
+  ui.celebration = '<div class="celeb t-' + c.type + (c.ids && c.ids.length > 3 ? ' many' : '') + '" role="dialog" aria-modal="true" aria-labelledby="celeb-t"><div class="rays" aria-hidden="true"></div>' +
     '<div class="celeb-card">' + CELEBRATIONS[c.type](P, c) + '</div></div>';
   renderLayer();
   Sound.play(CELEB_SOUND[c.type] || 'star');

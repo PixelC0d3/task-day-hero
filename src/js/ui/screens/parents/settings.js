@@ -59,7 +59,7 @@ ACTIONS['prof-edit'] = d => {
 };
 ACTIONS['prof-save'] = d => {
   const v = Sync.rename(S, d.p, $('#pf-name').value);
-  if (!v.ok) { $('#pf-err').textContent = t('wizard.name.' + v.code, { n: RULES.nameMax }); return; }
+  if (!v.ok) { $('#pf-err').textContent = t('wizard.name.' + v.code, { n: RULES.nameMax, name: Engine.profile(S, d.p).name }); return; }
   closeModal(); commit();
   toast(v.duplicate ? t('wizard.name.dup') : t('common.saved'));
 };

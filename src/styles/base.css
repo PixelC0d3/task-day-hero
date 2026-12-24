@@ -6,7 +6,7 @@
   --gold:#FFC53D;--teal:#1C6660;--teal-btn:#2A9C92;--teal-soft:#D9F5EC;--rose:#C2456E;--rose-soft:#FFE1E9;--caramel-soft:#FFE9C4;--navy:#34507F;
   --common:#666E76;--uncommon:#2F7D3B;--rare:#2866B8;--epic:#8E46BD;--exclusive:#A85F14;--seasonal:#C2456E;
   --ol:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink);
-  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
 }
 /* the parents' screens: same pieces, cooler and calmer */
 .adults{--bg:#EDF1F4;--card:#FFF;--line:#D5DEE6;--rim:#5C6E84;--muted:#54606E;--ink:#26303D}

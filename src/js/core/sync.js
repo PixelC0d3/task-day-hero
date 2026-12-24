@@ -35,7 +35,7 @@ const Sync = {
       mirrors: [], mine: [], claiming: [],      // kids played elsewhere; documents this device writes; kids it is taking
       commands: [], removed: [],                 // part of the plan
       applied: {}, acked: {}, shares: {},        // commands done here / seen done by the other hosts; their pot shares
-      potRound: null, lastSync: null, error: null, build: APP.build,
+      potRound: null, lastSync: null, error: null, build: APP.build, builds: {}, // the app's version here, and on the device of each kid of the mirrors
     };
   },
   /** The app was updated: the kids of other devices are read again. The older version left out what it did not know (new
@@ -69,7 +69,7 @@ const Sync = {
   },
   profileDoc(S, P) {
     return clone({
-      v: 1, host: S.cloud.device, profile: P, log: S.log.filter(e => e.profile === P.id), credits: S.credits.filter(c => c.profile === P.id),
+      v: 1, host: S.cloud.device, build: APP.build, profile: P, log: S.log.filter(e => e.profile === P.id), credits: S.credits.filter(c => c.profile === P.id),
       pot: { round: S.pot.round, stars: S.pot.by[P.id] || 0, doneAt: S.pot.done ? S.pot.doneAt : null }, applied: S.cloud.applied[P.id] || [],
     });
   },
@@ -82,6 +82,7 @@ const Sync = {
     S.credits = S.credits.filter(c => c.profile !== P.id).concat(doc.credits || []);
     S.cloud.shares[P.id] = doc.pot || null;
     S.cloud.acked[P.id] = doc.applied || [];
+    S.cloud.builds = Object.assign({}, S.cloud.builds, { [P.id]: doc.build || null }); // until 1.9.0 the document does not say it
     if (Engine.hosts(S, P) && doc.pot && doc.pot.round === S.pot.round) S.pot.by[P.id] = doc.pot.stars;
     return P;
   },
@@ -164,6 +165,8 @@ const Sync = {
     Sync.view(S, cmd);
     return cmd;
   },
+  /** A task of today or yesterday waits for an answer: for the parents' OK, or for the kid's device to give the stars (it looks for news more often). */
+  waiting: S => S.log.some(e => (e.status === 'done' || e.waiting) && e.date >= Dates.add(Dates.today(), -1)),
   entryOf: (S, cmd) => S.log.find(e => e.profile === cmd.to && e.task === cmd.task && e.date === cmd.date) || null,
   /** On the kid's device: really does it. */
   exec(S, cmd) {
@@ -226,6 +229,8 @@ const Sync = {
     const P = Engine.profile(S, id);
     if (!P || Engine.hosts(S, P)) return Engine.renameProfile(S, id, name);
     const v = Engine.validateName(S, name, id);
+    // a device still on 1.9.0 refuses more than 12 letters without a word, and the new name would be lost
+    if (v.ok && v.value !== P.name && v.value.length > 12 && !(S.cloud.builds || {})[id]) return Object.assign(v, { ok: false, code: 'old' });
     if (v.ok) Sync.command(S, P, 'rename', { name: v.value });
     return v;
   },

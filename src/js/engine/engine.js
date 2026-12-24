@@ -12,7 +12,7 @@ Engine.canAddProfile = S => S.profiles.length < RULES.maxProfiles;
 /** RF-PER-10: the name of the family, optional. Returns what was kept. */
 Engine.setFamilyName = (S, name) => (S.familyName = String(name || '').replace(/\s+/g, ' ').trim().slice(0, RULES.familyNameMax).trim());
 
-/** RF-PER-03: 1 to 12 characters, letters (accents allowed) and spaces. A repeated name is allowed with a warning. */
+/** RF-PER-03: 1 to RULES.nameMax characters, letters (accents allowed) and spaces. A repeated name is allowed with a warning. */
 Engine.validateName = function (S, raw, exceptId) {
   const value = String(raw || '').replace(/\s+/g, ' ').trim();
   let code = null;

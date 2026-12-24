@@ -14,7 +14,7 @@ const Sound = {
       this.master.gain.value = 0.5;
       this.master.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); // iPhone: 'interrupted' after a call or the lock screen
     return this.ctx;
   },
   on: () => !S || S.settings.sound !== false,

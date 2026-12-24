@@ -1,6 +1,6 @@
 # Task Day Hero · pasta do designer
 
-Material para redesenhar as telas do app (versão 1.9.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
+Material para redesenhar as telas do app (versão 1.10.0): os prints de cada tela, o fluxo com setas e as regras visuais que o código usa hoje.
 
 | Arquivo | O que é |
 |---|---|

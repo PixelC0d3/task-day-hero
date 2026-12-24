@@ -1,6 +1,7 @@
 /* Layout: responsive pages and the kid shell.
  * Phone: one column, wooden navigation at the bottom. Tablet and PC (>= 760 px): side rail and wider grids. */
 #app,.shell{min-height:100vh;min-height:100dvh}
+#app{padding-left:var(--sal);padding-right:var(--sar)}
 .page{width:100%;max-width:540px;margin:0 auto;padding:calc(16px + var(--sat)) 12px calc(18px + var(--sab));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .page.mid{justify-content:center}
 .page.ctr{align-items:center}
@@ -20,7 +21,7 @@
 .nav button[aria-current="page"] .ic,.nav button:hover .ic{transform:translateY(-4px)}
 @media (min-width:760px){
   .shell{flex-direction:row}
-  .nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:10px;width:116px;flex:none;padding:calc(18px + var(--sat)) 12px;border-right:4px solid var(--wood-lo);
+  .nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:10px;width:calc(116px + var(--sal));flex:none;margin-left:calc(var(--sal)*-1);padding:calc(18px + var(--sat)) 12px calc(18px + var(--sab)) calc(12px + var(--sal));border-right:4px solid var(--wood-lo);
     background:repeating-linear-gradient(90deg,var(--wood) 0 26px,var(--wood-lo) 0 28px)}
   .nav button{max-width:none;flex:none;min-height:78px;font-size:14px;gap:4px;padding:8px 0}
   .nav button[aria-current="page"]{margin:0}

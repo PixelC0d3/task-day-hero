@@ -42,6 +42,7 @@ function renderLayer() {
   if (ui.modal) html += ui.modalBare ? ui.modal : '<div class="backdrop"' + (ui.modalLocked ? '' : ' data-act="modal-close"') + '></div><div class="sheet" role="dialog" aria-modal="true">' + ui.modal + '</div>';
   $('#layer').innerHTML = html;
   bringToLife($('#layer'));
+  markTyping(); // Safari says nothing when the field in use leaves the screen
   Back.soon(); // back.js
 }
 /** New HTML: paints the scenery and puts each character on its frame of now (petplay.js, scenery.js). */
@@ -61,6 +62,11 @@ function openModal(html, { locked = false, bare = false } = {}) {
 }
 /** Someone is in a field: what redraws or reopens the app waits. */
 const isTyping = () => !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+/* The keyboard of a phone leaves little room: the bar that keeps a button at the bottom of the screen lets go while someone writes (.typing).
+ * It comes back a moment after the field is left, so that the button is still under the finger that taps it. */
+const markTyping = () => document.body.classList.toggle('typing', isTyping());
+document.addEventListener('focusin', markTyping);
+document.addEventListener('focusout', () => setTimeout(markTyping, 300));
 function closeModal() { ui.modal = null; ui.modalLocked = false; renderLayer(); }
 ACTIONS['modal-close'] = () => closeModal();
 /** What just opened ignores taps for a moment: a quick one was meant for what was there before. */
