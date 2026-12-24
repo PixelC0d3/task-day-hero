@@ -10,9 +10,9 @@ import { read, ROOT } from '../tools/files.mjs';
 import { swSource, precacheList } from '../tools/sw.mjs';
 
 const plain = f => readFileSync(join(ROOT, f === './' ? 'index.html' : f));
-/** The worker of this version. old(file, n) = true: the nth answer for that file is still the one of the version before. */
+/** The worker of this version. old(file, n, cache) = true: the nth answer for that file is still the one of the version before. */
 function worker(old = () => false) {
-  const on = {}, stores = new Map(), asked = {}, w = { on, stores, asked, took: 0 };
+  const on = {}, stores = new Map(), asked = {}, w = { on, stores, asked, took: 0, waited: 0 };
   const store = name => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name);
@@ -21,13 +21,13 @@ function worker(old = () => false) {
   const ctx = {
     self: { addEventListener: (k, f) => { on[k] = f; }, skipWaiting: async () => { w.took += 1; }, clients: { claim: async () => {} }, location: { hostname: 'app.test', origin: 'https://app.test' } },
     caches: { open: async name => store(name), keys: async () => [...stores.keys()], delete: async name => stores.delete(name) },
-    fetch: async (file, { integrity }) => {
+    fetch: async (file, { integrity, cache }) => {
       asked[file] = (asked[file] || 0) + 1;
-      const body = old(file, asked[file]) ? 'the version before' : plain(file);
+      const body = old(file, asked[file], cache) ? 'the version before' : plain(file);
       if (integrity !== 'sha256-' + createHash('sha256').update(body).digest('base64')) throw new TypeError('Failed to fetch');
       return { ok: true, body };
     },
-    setTimeout: f => setImmediate(f), URL, Response,
+    setTimeout: (f, ms) => { w.waited += ms; setImmediate(f); }, URL, Response,
   };
   vm.runInNewContext(swSource(), ctx);
   w.install = () => { let done; on.install({ waitUntil: p => { done = p; } }); return done; };
@@ -41,6 +41,13 @@ test('sw.js keeps every file of the app, one request each, and takes over', asyn
   assert.deepEqual([...files.keys()].sort(), precacheList().sort());
   assert.ok(Object.values(w.asked).every(n => n === 1));
   assert.equal(w.took, 1);
+});
+test('sw.js does not wait when only the browser still has the old files: until 1.9.0 the app reloads 15 s after the OK', async () => {
+  const w = worker((file, n, cache) => cache === 'default');
+  await w.install();
+  assert.equal(w.took, 1);
+  assert.ok(Object.values(w.asked).every(n => n === 2));
+  assert.equal(w.waited, 0);
 });
 test('sw.js never keeps an old file: it asks again until the new one comes', async () => {
   const w = worker((file, n) => file === 'src/js/config.js' && n < 4);

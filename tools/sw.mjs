@@ -32,16 +32,16 @@ export function swSource() {
 const VERSION = '${version}';
 const PRECACHE = ${JSON.stringify(files, null, 1).replace(/\n\s*/g, ' ')};
 
-// One file, exactly as it is in this version. Just after publishing, a server can still give the old one for a while: the browser
-// refuses it (its sum does not match) and the file is asked for again.
+// One file, exactly as it is in this version. The browser can still keep the old one, and just after publishing the server can give it for a
+// while: its sum does not match, the browser refuses it and the file is asked for again, from the server, at once and then every 3 s.
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function download(file) {
-  for (let left = 10; left; left--) {
+  for (let n = 0; n <= 10; n++) {
+    if (n > 1) await wait(3000);
     try {
-      const answer = await fetch(file, { integrity: PRECACHE[file], cache: left === 10 ? 'default' : 'reload' });
+      const answer = await fetch(file, { integrity: PRECACHE[file], cache: n ? 'reload' : 'default' });
       if (answer.ok) return answer;
     } catch (e) { /* the old file, or no internet */ }
-    if (left > 1) await wait(3000);
   }
   throw new Error('not here yet: ' + file);
 }

@@ -141,7 +141,7 @@ h1{font-size:28px;margin:0 0 6px}.lead{color:var(--muted);max-width:820px;margin
 .legend i{display:inline-block;width:28px;height:0;border-top:2.5px solid #2B2420;vertical-align:middle;margin-right:6px}.legend i.d{border-top-style:dashed}
 </style></head><body><main>
 <h1>Task Day Hero · fluxo das telas</h1>
-<p class="lead">Versão 1.9.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
+<p class="lead">Versão 1.10.0. Celular de 390 × 844 pt (prints em 2×; clique numa tela para abrir o print inteiro). Os mesmos prints estão em <code>telas/</code>, e o <code>README.md</code> descreve cada tela e o arquivo do código.</p>
 ''' + overview + '''<div class="legend"><span><i></i>próxima tela</span><span><i class="d"></i>volta para uma tela anterior</span></div>
 ''' + ''.join(lanes) + '''</main></body></html>'''
 open(root + '/docs/design/fluxo.html', 'w').write(page)
