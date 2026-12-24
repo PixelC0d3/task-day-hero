@@ -82,7 +82,7 @@ ACTIONS['box-skip'] = () => {
 function prizeStage(r) {
   const it = ITEM[r.item], a = it.type === 'background' ? { w: 45, h: 28 } : PET_ANIMS[it.art] || SPRITE[it.art || r.item], h = 12 + Math.max(12, a.h);
   const tall = innerHeight > 699, z = Math.max(3, Math.min(tall ? 8 : 6, Math.floor(210 / a.w), Math.floor((tall ? 250 : 186) / h))), box = cls => sprite(r.box.tier + '_open', z * 2, cls);
-  return '<div class="celeb-stage item" style="--z:' + z + 'px;height:' + (48 + z * h) + 'px">' + box('bx') + itemIcon(r.item, z * 2, 'it') + box('bx fr') + plusStars(r.coins, 'coin') + '</div>';
+  return '<div class="celeb-stage item" style="--z:' + z + 'px;height:' + ((it.type === 'background' ? 60 : 48) + z * h) + 'px">' + box('bx') + itemIcon(r.item, z * 2, 'it') + box('bx fr') + plusStars(r.coins, 'coin') + '</div>';
 }
 function revealHtml(P, r) {
   const it = ITEM[r.item];

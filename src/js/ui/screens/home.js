@@ -10,6 +10,12 @@ function hud(P, missing) {
     '<button class="pill" data-act="pet-open" data-pet="' + P.activePet + '" aria-label="' + petWithArticle(P.activePet, true) + ' · ' + t('level.n', { n: Engine.levelOf(P, P.activePet) }) + '">' + icon('paw_s') + t('level.short', { n: Engine.levelOf(P, P.activePet) }) + '</button></div>' +
     '<button class="ibtn tx" id="to-decor" data-act="decor-open" data-pet="' + P.activePet + '">' + icon('brush') + t('decor.btn') + '</button></div></div>';
 }
+/** A long name takes smaller letters to stay whole in its line. */
+function fitName() {
+  const el = $('.hud .nm');
+  if (el) for (let px = 18; px > 11; px--) { el.style.fontSize = px + 'px'; if (el.scrollWidth <= el.clientWidth) break; }
+}
+window.addEventListener('resize', fitName);
 /** Required tasks of today marked by the kid and not checked by the parents yet. */
 const waitingToday = P => S.log.filter(e => e.profile === P.id && e.date === Dates.today() && e.status === 'done' && e.required).length;
 ACTIONS['switch-player'] = () => { ui.profileId = null; go('players'); };
@@ -50,6 +56,7 @@ ACTIONS['news-ok'] = d => { currentProfile().news = null; commit(); if (d.s) go(
 ACTIONS['notice-ok'] = d => { Engine.dismissNotice(currentProfile(), d.id); commit(); if (d.s) go(d.s); };
 SCREENS.home = {
   after() {
+    fitName();
     const P = currentProfile();
     if (ui.tour) return showTour(); // the house was drawn again during the tour
     if (tourNeeded(P)) return startTour(); // RF-V1-01: first visit

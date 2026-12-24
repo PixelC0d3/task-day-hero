@@ -224,14 +224,19 @@ def _(a):
 
 @task('🧽')
 def _(a):
-    pts = [(3.4, 9.4), (6, 7.6), (9.6, 8.4), (13.4, 7.2), (17.4, 8.2), (21.6, 7.2), (25, 9.2), (24.4, 13), (25.4, 17), (24.2, 21), (20.6, 20.4), (16.6, 21.6), (12, 20.6), (7.6, 21.6), (3.8, 20.4), (3, 16.4), (3.8, 13)]
-    f = fill(a, a.blob(pts, 6), [R['gold'][0], R['gold'][1], R['gold'][1], R['gold'][2]], ball=(10, 10, 18, 14))
-    for x, y, rows in ((6, 10, ('.dd.', 'dddd', 'hddh', '.hh.')), (13, 9, ('dd', 'hh')), (18, 10, ('ddd.', 'dddd', 'hddh', '.hh.')), (11, 14, ('ddd', 'hdh')), (16, 15, ('dd', 'dd', 'hh')), (21, 16, ('dd', 'hh')), (6, 16, ('dd', 'hh')), (13, 18, ('dd',))):
-        a.stamp(list(rows), x, y, {'d': R['gold'][3], 'h': R['gold'][2]})
+    # the sponge of the dishes: soft and yellow on top, rough and green below
+    fill(a, rect(a, 2.4, 14, 25.6, 23, 2.6), [R['green'][0], R['green'][1], R['green'][1], R['green'][2]], line=R['green'][3], ball=(14, -2, 40, 25))
+    fill(a, rect(a, 2.4, 6, 25.6, 17, 3), [R['gold'][0], R['gold'][1], R['gold'][1], R['gold'][2]], line=R['gold'][3], ball=(14, -8, 44, 25))
+    for x, y in ((5, 9), (9, 12), (14, 8), (18, 11), (22, 9), (6, 14), (14, 14), (21, 14)):
+        a.stamp(['d'], x, y, {'d': R['gold'][3]})
+    for x, y in ((9, 8), (17, 14), (23, 12), (12, 11)):
+        a.stamp(['dd'], x, y, {'d': R['gold'][3]})
+    for x, y in ((12, 19), (16, 21), (20, 19), (23, 21), (17, 18)):
+        a.stamp(['d'], x, y, {'d': R['green'][3]})
     foam = ['#FFFFFF', '#F2FBFF', '#CDEBF8', '#9CC9E2']
-    for x, y, r in ((4.6, 21.4, 3.2), (10, 23.2, 2.9), (15, 24, 2.2)):
+    for x, y, r in ((4.4, 22.6, 3), (9.4, 24, 2.5)):
         fill(a, a.ell(x, y, r), foam, line=foam[3])
-    for x, y, rows in ((20, 1, ('.bbb.', 'bwbbb', 'bbbbs', 'bbbss', '.bss.')), (14, 3, ('.b.', 'bws', '.s.')), (4, 1, ('.bb.', 'bwbb', 'bbbs', '.ss.'))):
+    for x, y, rows in ((20, 0, ('.bbb.', 'bwbbb', 'bbbbs', 'bbbss', '.bss.')), (14, 2, ('.b.', 'bws', '.s.')), (4, 0, ('.bb.', 'bwbb', 'bbbs', '.ss.'))):
         a.stamp(list(rows), x, y, {'w': '#FFFFFF', 'b': '#D9F2FC', 's': '#9CC9E2'})
 
 

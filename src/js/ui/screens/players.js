@@ -4,7 +4,7 @@
 /** A kid as a saved game: the kid and the pet at home, the name and the counters. attrs = data-act and data-*; none = only information. */
 function playerCard(P, attrs, right) {
   const tag = attrs ? 'button' : 'div';
-  return '<' + tag + ' class="card pcard" ' + (attrs || '') + '><span class="pscene">' + Scenery.html(Engine.homeOf(P, P.activePet).scene, 2, 'still') + avatarFigure(P, 4) + petFigure(P.activePet, Engine.petWear(P), 4) + '</span>' +
+  return '<' + tag + ' class="card pcard" ' + (attrs || '') + '><span class="pscene">' + Scenery.html(Engine.homeOf(P, P.activePet).scene, 0, 'still') + avatarFigure(P, 'var(--ps)') + petFigure(P.activePet, Engine.petWear(P), 'var(--ps)') + '</span>' +
     '<span class="grow"><b class="pf t-m nm">' + esc(P.name) + '</b><span class="chips"><span class="pill">' + icon('star_s') + formatNumber(P.starsTotal) + '</span>' +
     '<span class="pill" title="' + t('players.streak', { n: P.streak }) + '">' + icon('fire_s') + P.streak + '</span></span></span>' + (right || '') + '</' + tag + '>';
 }

@@ -36,6 +36,9 @@ const Blocks = {
     const below = wide ? 28 : $('.gpad', s.root).offsetHeight + 20;
     s.cell = Math.max(7, Math.floor(Math.min((w - side) / R.W, (h - 64 - below) / R.H) / z));
     s.z = z;
+    const pet = $('.bkside .fig', s.root).style, back = !wide && +pet.getPropertyValue('--r'); // a cape or wings would go past the edge of a phone
+    pet.setProperty('--s', back ? 'calc(var(--ps)*.75)' : 'var(--ps)');
+    pet.left = back ? -back + 'px' : '';
     s.w = s.cell * R.W; s.h = s.cell * R.H;
     s.g = gameCanvas(s.cv, s.w, s.h, z);
     s.n = gameCanvas($('.bknext canvas', s.root), 38, 24, z);

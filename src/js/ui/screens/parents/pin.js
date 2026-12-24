@@ -34,7 +34,7 @@ SCREENS.pin = {
     const lock = Engine.pinLockSeconds(S);
     const home = ui.pinPrompt.home;
     const title = t(ui.pinPrompt.title || 'pin.title');
-    return '<div class="page ctr">' + (home ? adultHeader(title) : parentHeader(title, 'pin-back')) +
+    return '<div class="page ctr pinpage">' + (home ? adultHeader(title) : parentHeader(title, 'pin-back')) +
       '<p class="b">' + t('pin.enter') + '</p>' +
       '<p class="err" id="pin-msg" aria-live="polite">' + (lock ? t('pin.locked', { s: lock }) : ui.pinPrompt.msg) + '</p>' +
       keypad(ui.pad.buffer, { shake: ui.pad.shake, locked: !!lock }) +
@@ -58,7 +58,7 @@ SCREENS['pin-forgot'] = {
         '<input class="field" id="forgot-answer" autocomplete="off" maxlength="60" autofocus><p class="err">' + f.msg + '</p>' +
         '<button class="btn navy" data-act="forgot-check">' + t('common.confirm') + '</button></div>';
     }
-    return '<div class="page">' + top + '<p class="b center">' + t(f.first ? 'setup.pin2' : 'setup.pin1') + '</p><p class="err">' + f.msg + '</p>' +
+    return '<div class="page pinpage">' + top + '<p class="b center">' + t(f.first ? 'setup.pin2' : 'setup.pin1') + '</p><p class="err">' + f.msg + '</p>' +
       keypad(ui.pad.buffer, { shake: ui.pad.shake }) + '</div>';
   },
 };

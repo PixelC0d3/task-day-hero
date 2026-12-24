@@ -51,7 +51,7 @@ const CELEBRATIONS = {
     '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>',
   day: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.day') + '</h2>' +
     '<p class="streakbig">' + sprite('fire', 6, 'hop') + '<b>' + c.streak + '</b><span>' + tn('celeb.streak', c.streak).replace(c.streak, '') + '</span></p>' +
-    '<p class="b">' + icon('star_s') + ' ' + t('celeb.bonus', { n: c.bonus }) + '</p>' + (c.shield ? '<p class="b">' + icon('shield_s') + ' ' + t('celeb.shield') + '</p>' : '') + '<div>' + sprite(c.tier, 8, 'wob') + '</div>' +
+    '<p class="b">' + icon('star_s') + ' ' + t('celeb.bonus', { n: c.bonus }) + '</p>' + (c.shield ? '<p class="b">' + icon('shield_s') + ' ' + t('celeb.shield') + '</p>' : '') + '<div class="celeb-pic">' + sprite(c.tier, 8, 'wob') + '</div>' +
     '<p class="b big">' + t('celeb.box', { box: t('tier.' + c.tier) }) + '</p><div class="row ctr gap">' +
     '<button class="btn gold" data-act="celeb-box" data-b="' + c.box + '" autofocus>' + t('box.open') + '</button><button class="btn ghost" data-act="celeb-next" data-back>' + t('celeb.later') + '</button></div>',
   // c.xp: a new level of the pet (RF-NIV-02); without it, one more heart of friendship. The versions before 1.9 know only the second one, and show it for both.
@@ -66,7 +66,7 @@ const CELEBRATIONS = {
     '<button class="btn ghost" data-act="celeb-next" data-back>' + t('box.keep') + '</button></div>',
   party: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + t('celeb.party') + '</h2>' + celebStage(P, c.pet, '<i class="confetti" aria-hidden="true"></i>', { state: 'party' }) +
     '<p class="b big">' + t('celeb.party.text', { Pet: petWithArticle(c.pet, true), _g: petG(c.pet) }) + '</p><button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>',
-  trophy: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + tn('trophy.new', c.ids.length) + '</h2><ul class="trophy-list">' +
+  trophy: (P, c) => '<h2 class="pf t-l" id="celeb-t">' + tn('trophy.new', c.ids.length) + '</h2><ul class="trophy-list celeb-pic">' +
     c.ids.filter(id => ACHIEVEMENTS.some(a => a.id === id)).slice(0, 6).map(id => trophyBadge(ACHIEVEMENTS.find(a => a.id === id), true, 'popin')).join('') + '</ul>' +
     (c.ids.length > 6 ? '<p class="sub">' + t('trophy.more', { n: c.ids.length - 6 }) + '</p>' : '') +
     '<button class="btn gold" data-act="celeb-next" data-back autofocus>' + t('celeb.yay') + '</button>',

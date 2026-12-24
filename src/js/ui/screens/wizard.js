@@ -37,7 +37,7 @@ function wizardStepValid(w) {
   return true;
 }
 function nameMessage(v) {
-  if (!v.ok) return '<span class="err">' + t('wizard.name.' + v.code) + '</span>';
+  if (!v.ok) return '<span class="err">' + t('wizard.name.' + v.code, { n: RULES.nameMax }) + '</span>';
   return v.duplicate ? '<span class="warnmsg">' + t('wizard.name.dup') + '</span>' : '<span class="okmsg">' + t('wizard.name.ok') + '</span>';
 }
 /** Draft profile used to preview the character while it is being created. */

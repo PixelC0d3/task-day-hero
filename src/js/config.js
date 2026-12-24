@@ -23,7 +23,7 @@ const RULES = {
   shieldEvery: 7,          // RN-07 +1 shield at streak 7, 14, 21...
   maxProfiles: 6,          // RN-21
   maxTasksPerDay: 20,      // RN-21 per profile
-  nameMax: 12,             // RN-21
+  nameMax: 16,             // RN-21
   taskTitleMax: 60,        // RN-21
   familyNameMax: 24,       // RN-21
   taskStarsMin: 1,

@@ -34,15 +34,19 @@ function written(c, z) {
   const at = c.getBoundingClientRect(), text = document.createRange(), box = c.closest('.front') || c.parentElement;
   return [box.matches('.celeb-stage') ? [c.width / 2, 0, c.width, 22] : [], ...[...box.querySelectorAll('h1,.nm,.bubble,.ibtn,.fig')].flatMap(el => {
     text.selectNodeContents(el);
-    const gap = el.matches('.fig') ? -8 : 3; // a character has an empty border
-    return [...(el.matches('h1,.nm') ? text : el).getClientRects()].map(r => [(r.left - at.left) / z - gap, (r.top - at.top) / z - Math.min(0, gap), (r.right - at.left) / z + gap, (r.bottom - at.top) / z]);
+    const gap = el.matches('.fig') ? -8 : 3; // a character has empty sides; its head may have a hat (or the orange of Capi)
+    return [...(el.matches('h1,.nm') ? text : el).getClientRects()].map(r => [(r.left - at.left) / z - gap, (r.top - at.top) / z, (r.right - at.left) / z + gap, (r.bottom - at.top) / z]);
   })];
 }
 const clear = (p, x, y, d) => !(p.no || []).some(n => x < n[2] && x + d > n[0] && y < n[3] && y + d > n[1]);
 /** The moon at (x, base) or in the first clear place of the top, from the right; a small one when the big one does not fit. */
 function moon(p, x, base) {
-  for (const d of [22, 14]) for (let a = x, y = base; a > 3; a = y === base ? p.w - d - 6 : a - 6, y = d + 4) {
-    if (!clear(p, a, y - d, d)) continue;
+  for (const d of [22, 14]) {
+    const places = [[x, base]];
+    for (let a = p.w - d - 6; a > 3; a -= 6) places.push([a, d + 4]);
+    const place = places.find(([a, y]) => clear(p, a, y - d, d));
+    if (!place) continue;
+    const [a, y] = place;
     if (d > 14) return p.s('fullmoon', a, y);
     p.o(a + 7, y - 7, 7, 7, '#E6CB86'); p.o(a + 6, y - 8, 6, 6, '#FFF3C4');
     return p.r(a + 6, y - 10, 3, 2, '#F1DA97');

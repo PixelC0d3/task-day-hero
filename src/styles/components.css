@@ -105,6 +105,13 @@ button.chip{min-height:48px;padding:4px 10px;white-space:normal}
 .keypad button{min-height:62px;font-size:27px;padding-bottom:4px;display:grid;place-items:center}
 .keypad button:disabled{opacity:.4}
 .keypad .btn.ghost{font-size:15px}
+/* a lying phone: the words on one side, the numbers on the other */
+@media (orientation:landscape) and (max-height:500px){
+  .page.pinpage,.scr-setup .page{max-width:820px}
+  .pinpage{display:grid;grid-template:repeat(7,auto) 1fr/minmax(0,1fr) minmax(0,340px);column-gap:28px;justify-items:center}
+  .pinpage>.phead{justify-self:stretch}
+  .pinpage>.keypad{grid-area:1/2/9/3}
+}
 
 /* celebrations (T9, T10, T17) and the box (T10, T11) */
 .celeb{position:fixed;inset:0;z-index:60;display:flex;padding:20px 12px;overflow:auto;background:rgba(46,29,60,.8);animation:fade .2s}
@@ -139,6 +146,16 @@ button.chip{min-height:48px;padding:4px 10px;white-space:normal}
 .used>.ic{filter:grayscale(1) opacity(.5)}
 .confetti{position:absolute;inset:0;background:radial-gradient(circle,#F2C14E 2px,transparent 3px) 0 0/22px 26px,radial-gradient(circle,#E0457B 2px,transparent 3px) 11px 9px/26px 22px,radial-gradient(circle,#23877A 2px,transparent 3px) 5px 15px/30px 30px;animation:fall 1.6s linear infinite;pointer-events:none;opacity:.8}
 @media (max-height:699px){.celeb{padding:10px 12px}}
+/* a lying phone: the picture on one side, the words and the buttons on the other */
+@media (orientation:landscape) and (max-height:500px){
+  .celeb{padding:8px 12px}
+  .celeb-card{display:flex;flex-direction:column;justify-content:center;width:min(760px,100%);min-height:calc(100vh - 24px);padding:10px 16px 12px calc(44% + 14px)}
+  .celeb-card>*+*,.gameend .celeb-card>:not(.btn)+:not(.btn){margin-top:8px}
+  .celeb-card>.btn{margin-top:10px}
+  .celeb-stage,.gameend .celeb-stage,.celeb-pic,.boxtap{position:absolute;left:12px;top:12px;bottom:16px;width:43%;height:auto!important;margin:0!important}
+  .celeb-pic,.boxtap{display:flex;align-items:center;justify-content:center}
+  .celeb-pic>.sp,.boxtap .sp{--s:12!important}
+}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes reveal{0%,60%{filter:brightness(0)}100%{filter:none}}
 @keyframes squash{0%,100%{transform:none}25%{transform:translateY(calc(var(--z)*2))}60%{transform:translateY(calc(var(--z)*-5))}}

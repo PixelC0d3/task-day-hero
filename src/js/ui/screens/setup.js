@@ -20,7 +20,7 @@ const SETUP_STEPS = {
     choiceCard('phone', t('setup.where.together'), t('setup.where.together.text'), 'data-act="setup-where" data-w="together"') +
     choiceCard('cloud', t(Family.busy ? 'family.creating' : 'setup.where.own'), t('setup.where.own.text'), 'data-act="setup-where" data-w="own"' + (Family.busy ? ' disabled' : '')) + '</div>' +
     '<p class="err" role="alert">' + (st.msg || '') + '</p>',
-  pin: st => adultHeader(t(st.first ? 'setup.pin2' : 'setup.pin1')) + '<div class="ctr">' +
+  pin: st => '<div class="ctr pinpage">' + adultHeader(t(st.first ? 'setup.pin2' : 'setup.pin1')) +
     '<p class="err">' + (st.msg || '') + '</p>' + keypad(ui.pad.buffer, { shake: ui.pad.shake }) + '<p class="sub mt">' + t('setup.pin.note') + '</p></div>',
   question(st) {
     const options = SECURITY_QUESTIONS.map(k => '<option value="' + k + '"' + (st.q === k ? ' selected' : '') + '>' + t(k) + '</option>').join('') +

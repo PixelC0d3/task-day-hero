@@ -1,0 +1,7 @@
+# Text is always LF, here and in what GitHub Pages serves: sw.js checks the sum of every file (tools/sw.mjs).
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.woff2 binary
