@@ -26,6 +26,10 @@ versão nova quando abrir a página de novo.
 envio foi aceito e não entrou, o segundo entrou em um minuto e meio. Para ver o que está no ar, abra
 <https://itch.io/embed-upload/21511508>.
 
+Às vezes nem isso basta na hora. Em 23/12/2026, a 1.9.0 foi aceita às 17h15 e, seis horas e dois envios depois, a página ainda abria
+a 1.8.0, com o `butler status` mostrando ✓ (o ✓ só diz que o envio chegou). Depois do segundo envio, espere antes de mandar outro.
+Os apps instalados não dependem disso: eles se atualizam pelo GitHub Pages.
+
 Antes de uma versão nova, suba o `version` do `package.json` e o `APP.build` de `src/js/config.js`
 (é o número que aparece em Área dos pais → Ajustes → Sobre o app).
 
