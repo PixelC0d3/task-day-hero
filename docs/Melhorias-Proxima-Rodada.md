@@ -6,7 +6,7 @@ Dos 9 itens da lista anterior, 8 foram feitos na 1.10.0 (o que mudou está no [h
 
 ## Antes de começar
 
-- Abrir o app: `npm start`. Testes: `npm test` (89). Verificação geral: `npm run check`. Montar: `npm run build`.
+- Abrir o app: `npm start`. Testes: `npm test` (90). Verificação geral: `npm run check`. Montar: `npm run build`.
 - `sw.js` é gerado pelo `npm run sw`; não edite à mão. Ele leva a soma de cada arquivo: rode o comando depois de qualquer mudança no app, ou ninguém recebe a versão nova.
 - Toda mudança vale em português e inglês, nos tamanhos 360×640, 390×844, 820×1180 e 1280×800, e com o celular deitado (844×390 e 740×360).
 - Skills: use sempre `context-economy` antes de capturas de tela e arquivos grandes.

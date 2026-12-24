@@ -36,7 +36,7 @@ const LOOK_BODY = {
 function lookEditor(edit) {
   const parts = LOOK_BODY[edit.tab](edit.look, edit), at = Math.min(edit.part || 0, parts.length - 1);
   return '<div class="looked lk-' + edit.tab + (parts.length > 2 ? ' p3' : '') + '"><div class="look-top">' + Scenery.html('bedroom') + avatarFigure({ name: 'look', look: edit.look }, 'var(--ps)') +
-    '<button class="btn sm gold" data-act="look-random">' + icon('dice') + t('look.random') + '</button></div><div><div class="seg tabs" role="tablist">' +
+    '<button class="btn sm gold" data-act="look-random" aria-label="' + t('look.random') + '">' + icon('dice') + t('look.random') + '</button></div><div><div class="seg tabs" role="tablist">' +
     Object.keys(LOOK_TABS).map(id => '<button role="tab" data-act="look-tab" data-tab="' + id + '" aria-selected="' + (edit.tab === id) + '">' + icon(LOOK_TABS[id]) + t(id === 'ready' ? 'look.presets' : 'look.tab.' + id) + '</button>').join('') +
     '</div>' + (parts.length > 1 ? '<div class="seg lparts" role="tablist">' + parts.map(([title], i) => '<button role="tab" data-act="look-part" data-i="' + i + '" aria-selected="' + (i === at) + '">' + title + '</button>').join('') + '</div>' : '') +
     parts.map(([title, body], i) => '<div class="lpart' + (i === at ? ' on' : '') + '">' + (title ? '<h3 class="lbl">' + title + '</h3>' : '') + body + '</div>').join('') + '</div></div>';
